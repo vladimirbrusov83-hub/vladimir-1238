@@ -1,20 +1,23 @@
 # Vladimir, February 1238
 
+![The Golden Gate at dawn, Sunday 7 February](share.jpg)
+
 A snowy tabletop model of the Mongol siege of Vladimir, centred on the Golden Gate. Built with three.js 0.128.0; no build step.
 
-**Status: milestone 5 of 6.** Six scenes in about 4 minutes 20 seconds, with falling snow, breath, fire glow, captions, a guided tour, sound and names on tap. Phone tuning on real phones and the share image come next.
+Six scenes in about 4 minutes 20 seconds, with falling snow, breath, fire glow, captions, a guided tour, sound and names on tap. In English and Russian.
 
 ## Open it
 Double-click `index.html`. It needs an internet connection for three.js and the fonts.
 
 ## Controls
-Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide. The menu at top left jumps between views. Drag the time bar to any moment, or tap a number from 1 to 6 to jump to a scene. The camera moves with the scenes until you take hold of it; tapping a number hands it back. Tap a building or a group to see its name. Bottom bar: Play/Pause, Rotate, Tour (the camera follows the story by itself; dragging ends it), Speed, Top view (north is up). Sound is the button at top right, off until pressed.
+Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide. The menu at top left jumps between views. Drag the time bar to any moment, or tap a number from 1 to 6 to jump to a scene. The camera moves with the scenes until you take hold of it; tapping a number hands it back. Tap a building or a group to see its name. Bottom bar: Play/Pause, Rotate, Tour (the camera follows the story by itself; dragging ends it), Speed, Top view (north is up). Sound is the button at top right, off until pressed. The RU/EN button beside it changes the language; the first visit follows the language of the browser, and the choice is remembered.
 
-Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`, `city`, `cathedrals`, `river`, `camp`, `over`, `north`, `volga`, and the scene views `arrival`, `ride`, `works`, `night`, `breach`, `end`) opens on a view, `?t=26` starts at a moment (0 to 262 seconds), `?fixed` stops quality from stepping down.
+Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`, `city`, `cathedrals`, `river`, `camp`, `over`, `north`, `volga`, and the scene views `arrival`, `ride`, `works`, `night`, `breach`, `end`) opens on a view, `?t=26` starts at a moment (0 to 262 seconds), `?lang=ru` or `?lang=en` opens in that language, `?fixed` stops quality from stepping down.
 
 ## How it is built
 | File | What is in it |
 |---|---|
+| `js/lang.js` | the Russian text for every English line, and the language button |
 | `js/core.js` | seeded randomness, snow/stone/wood materials, instancing helpers |
 | `js/look.js` | the film look, carried over from [the gym diorama](https://github.com/vladimirbrusov83-hub/thegym) |
 | `js/plan.js` | the city plan as plain numbers: wall lines, gates, churches, streets, rivers |
@@ -34,5 +37,11 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 | `js/sky.js`, `js/main.js` | sky, sun, moon and torches; camera, buttons, main loop |
 
 +x is east, +z is south, 1 unit is 1 metre. Everything that moves is a function of the clock, so any moment can be drawn directly.
+
+## Phones
+Phones get fewer snowflakes, about 90 fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture still runs slowly, quality steps down by itself.
+
+## Before publishing
+`share.jpg` (1200 x 630) is the picture shown when a link is shared. The `og:image` line in `index.html` needs the full web address once the site has one; many apps ignore a short one.
 
 What is documented, disputed or guessed: see [SOURCES.md](SOURCES.md).

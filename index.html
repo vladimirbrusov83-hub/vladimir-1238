@@ -5,7 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vladimir, February 1238</title>
 <meta name="description" content="A snowy tabletop model of the siege of Vladimir, February 1238, seen from the Golden Gate. Drag, zoom and watch.">
-<link rel="icon" href="data:,">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vladimir, February 1238">
+<meta property="og:description" content="A snowy tabletop model of the siege of Vladimir, seen from the Golden Gate. In English and Russian.">
+<meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0f16">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -40,6 +48,7 @@ h1{padding-right:60px}
 #why{font-size:16px}
 .sound{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;z-index:5}
 .sound[hidden]{display:none}
+.lang{top:calc(max(14px,env(safe-area-inset-top)) + 52px);font:700 16px/1 "Alegreya Sans",system-ui,sans-serif}
 .sound .waves,.sound[aria-pressed=true] .cross{display:none}
 .sound[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
 .sound[aria-pressed=true] .waves{display:inline}
@@ -64,25 +73,39 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:480px){.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 238px)}.cap{min-height:80px;display:grid;align-content:center}#beat,#why{font-size:15.5px}#bSpeed span{display:none}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:48px}}
 @media (max-width:360px){h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
+/* a phone on its side: caption at the top, time and buttons in one row, so the scene stays in view */
+@media (max-height:480px) and (orientation:landscape){
+.top p{font-size:13px}h1{font-size:18px;padding:0;white-space:nowrap}.top{gap:10px}
+.lang{top:max(14px,env(safe-area-inset-top));right:calc(max(16px,env(safe-area-inset-right)) + 52px)}
+.cap{position:fixed;top:max(8px,env(safe-area-inset-top));left:calc(max(16px,env(safe-area-inset-left)) + 252px);right:calc(max(16px,env(safe-area-inset-right)) + 112px);margin:0;padding:6px 12px;min-height:0;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+#beat{font-size:15px}#why{font-size:14px}
+.clock{z-index:6;left:max(12px,env(safe-area-inset-left));transform:none;bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 388px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:0 12px 2px;border-radius:14px}
+.marks{height:34px}.marks button{height:34px;width:34px;margin-left:-17px;font-size:16px}#time{height:24px}
+.bar{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;bottom:max(16px,env(safe-area-inset-bottom));gap:5px;max-width:360px}
+.bar button{padding:0 11px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:44px}#bSpeed span{display:none}
+#chips{z-index:7}.hint{bottom:90px}
+}
 </style>
 </head>
 <body>
-<div id="msg">Laying the snow…</div>
+<div id="msg" data-t="Laying the snow…">Laying the snow…</div>
 <div id="stage"></div>
 <div class="hud">
   <div class="top">
-    <button id="burger" class="burger" aria-label="Views and about" aria-expanded="false" aria-controls="chips"><span></span><span></span><span></span></button>
-    <div><h1>Vladimir, February 1238</h1><p id="date"></p></div>
+    <button id="burger" class="burger" data-al="Views and about" aria-label="Views and about" aria-expanded="false" aria-controls="chips"><span></span><span></span><span></span></button>
+    <div><h1 data-t="Vladimir, February 1238">Vladimir, February 1238</h1><p id="date"></p></div>
   </div>
-  <nav id="chips" class="chips" aria-label="Views" hidden></nav>
+  <nav id="chips" class="chips" data-al="Views" aria-label="Views" hidden></nav>
 </div>
-<p id="hint" class="hint">Drag to turn, pinch or scroll to zoom, two fingers to slide</p>
+<p id="hint" class="hint" data-t="Drag to turn, pinch or scroll to zoom, two fingers to slide">Drag to turn, pinch or scroll to zoom, two fingers to slide</p>
 <div id="tag" class="tag" role="status" hidden></div>
+<button id="bLang" class="sound lang" aria-label="Переключить на русский">RU</button>
 <button id="bSound" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-<div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><div id="marks" class="marks" role="group" aria-label="Scenes"></div><input id="time" type="range" min="0" max="262" step="0.05" value="0" aria-label="Time"></div>
-<div class="bar"><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bTour" aria-pressed="false">Tour</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button><button id="bTop">Top view</button></div>
+<div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><div id="marks" class="marks" role="group" data-al="Scenes" aria-label="Scenes"></div><input id="time" type="range" min="0" max="262" step="0.05" value="0" data-al="Time" aria-label="Time"></div>
+<div class="bar"><button id="bPlay">Pause</button><button id="bRot" data-t="Rotate" aria-pressed="false">Rotate</button><button id="bTour" data-t="Tour" aria-pressed="false">Tour</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button><button id="bTop" data-t="Top view">Top view</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/lang.js"></script>
 <script src="js/core.js"></script>
 <script src="js/look.js"></script>
 <script src="js/plan.js"></script>

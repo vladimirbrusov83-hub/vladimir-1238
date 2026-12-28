@@ -53,7 +53,7 @@ function makeSound(ac, out){   // ac: a live or an offline audio context
 }
 function soundButton(btn, camera){   // the live side: nothing is created before the first press
   let ac = null, S = null, on = false, was = 0; const cam = () => { const e = camera.matrixWorld.elements; return {x:camera.position.x, y:camera.position.y, z:camera.position.z, rx:e[0], rz:e[2]}; };
-  const label = () => { btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on'); btn.title = on ? 'Sound on' : 'Sound off'; }; label();
+  const label = () => { btn.setAttribute('aria-pressed', on); const s = T(on ? 'Turn sound off' : 'Turn sound on'); btn.setAttribute('aria-label', s); btn.title = s; }; label(); relabel.push(label);
   btn.onclick = () => { on = !on; if (on && !ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) { on = false; btn.hidden = true; return; } ac = new C(); S = makeSound(ac, ac.destination); } if (on) ac.resume(); label(); };
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { S.open(false, ac.currentTime); ac.suspend(); } else if (on) ac.resume(); });
   return {state:() => ({made:!!ac, state:ac && ac.state, open:!!S && S.isOpen(), on}), graph:() => S && {ac, S}, tick(t, playing){ const dt = t - was, prev = was; was = t; if (!ac) return; const now = ac.currentTime; S.open(on && playing, now); if (!on || !playing) return; const c = cam(); S.layers(t, c, now); if (dt > 0 && dt < .6) for (const e of S.list) if (e[0] > prev && e[0] <= t) S.play(e[1], e[2], e[3], e[4], c, now + .01); }};

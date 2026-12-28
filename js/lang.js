@@ -1,0 +1,52 @@
+// English and Russian. Every text on the page is written in English in the code; T(text) gives it in the chosen language.
+'use strict';
+const RU = {
+  // header, buttons, messages
+  'Vladimir, February 1238':'Владимир, февраль 1238', 'Laying the snow…':'Падает снег…', 'Play':'Пуск', 'Pause':'Пауза', 'Replay':'Заново', 'Rotate':'Вращать', 'Tour':'Тур', 'Speed':'Скорость', 'Top view':'Сверху',
+  'Drag to turn, pinch or scroll to zoom, two fingers to slide':'Тяните, чтобы повернуть. Два пальца или колесо меняют масштаб', 'Views and about':'Виды и о модели', 'Views':'Виды', 'Scenes':'Сцены', 'Scene':'Сцена', 'Time':'Время', 'Turn sound on':'Включить звук', 'Turn sound off':'Выключить звук',
+  'Could not load the 3D library. Check your connection and reload.':'Не удалось загрузить 3D-библиотеку. Проверьте интернет и обновите страницу.', '3D view could not start on this device: ':'3D не запускается на этом устройстве: ', 'The 3D view stopped. Reload the page to start again.':'3D остановилось. Обновите страницу, чтобы начать снова.',
+  'Dates follow the Laurentian Chronicle. Other sources differ on the day the city fell: Friday 5, Sunday 7 or Monday 8 February. The figures are representative; the real numbers are not known.':'Даты даны по Лаврентьевской летописи. В других источниках день взятия города иной: пятница 5, воскресенье 7 или понедельник 8 февраля. Число фигур условное, настоящая численность неизвестна.',
+  'Tap a building or a group to see its name.':'Нажмите на здание или группу людей, чтобы узнать название.',
+  // scenes
+  'The army arrives':'Войско подходит', 'Camp, and the ride to Suzdal':'Стан и поход на Суздаль', 'Stone throwers go up':'Ставят камнемёты', 'A fence around the city':'Тын вокруг города', 'The assault':'Приступ', 'The New Town falls':'Новый город взят',
+  'Tuesday 2 February':'Вторник, 2 февраля', '3 to 5 February':'3–5 февраля', 'Saturday 6 February':'Суббота, 6 февраля', 'Saturday 6 February, night':'Суббота, 6 февраля, ночь', 'Sunday 7 February, dawn':'Воскресенье, 7 февраля, рассвет', 'Sunday 7 February, before midday':'Воскресенье, 7 февраля, до полудня',
+  // captions
+  'The Mongol army comes up to the Golden Gate':'Монгольское войско подходит к Золотым воротам', 'The city of the grand prince shuts itself in.':'Стольный город великого князя затворяется.',
+  'They ask: is Grand Prince Yuri in the city?':'Они спрашивают: в городе ли великий князь Юрий?', 'He is away, gathering an army. His sons Vsevolod and Mstislav hold Vladimir.':'Он уехал собирать войско. Город держат его сыновья Всеволод и Мстислав.',
+  'Both sides loose arrows':'Обе стороны пускают стрелы', 'The people of the city refuse to open, and shoot first.':'Владимирцы не открывают ворота и стреляют первыми.',
+  '“Do not shoot”, the Mongols call':'«Не стреляйте», кричат монголы', 'They have someone to show at the gate.':'Они хотят показать кого-то у ворот.',
+  'Their captive is Prince Vladimir, Yuri’s son':'Их пленник – княжич Владимир, сын Юрия', 'His brothers know him from the gate, and cannot help him.':'Братья узнают его с ворот, но помочь не могут.',
+  'The army camps in sight of the Golden Gate':'Войско встаёт станом напротив Золотых ворот', 'Its leaders have ridden all round the city first.':'Сначала они объехали весь город.',
+  'Part of the army rides north to Suzdal':'Часть войска уходит на север, к Суздалю', 'The rest stay to keep Vladimir shut in.':'Остальные стерегут Владимир.',
+  'The camp settles in for the siege':'Стан готовится к осаде', 'Night falls over the tents and fires.':'Над юртами и кострами опускается ночь.',
+  'The riders come back':'Всадники возвращаются', 'Suzdal has been taken and burned.':'Суздаль взят и сожжён.',
+  'Saturday: the siege works begin':'Суббота: начинаются осадные работы', 'From morning to evening they build shelters and stone throwers.':'С утра до вечера ставят укрытия и камнемёты.',
+  'The stone throwers are pulled by teams on ropes':'Камнемёты приводят в действие люди, тянущие верёвки', 'They are set up to break the log wall.':'Летопись зовёт эти машины «пороками». Ими будут ломать бревенчатую стену.',
+  'Shields and ladders stand ready at the ditch':'У рва стоят наготове щиты и лестницы', 'They will cover the people who attack in the morning.':'Утром щиты прикроют тех, кто пойдёт на приступ.',
+  'In the night a fence goes up round the whole city':'За ночь вокруг всего города ставят тын', 'Now nobody can leave, and no help can come in.':'Теперь из города не выйти, и помощь не пройдёт.',
+  'Torches burn along the fence until morning':'До утра вдоль тына горят факелы', 'The attack will come after the morning service.':'Приступ начнётся после заутрени.',
+  'Sunday: after the morning service the attack begins':'Воскресенье: после заутрени начинается приступ', 'The stone throwers aim at the timber, beside the stone gate.':'Камнемёты бьют по дереву, рядом с каменными воротами.',
+  'The log wall gives way':'Бревенчатая стена поддаётся', 'Arrows fly at the walkway to keep the defenders down.':'Стрелы не дают защитникам подняться на стену.',
+  'Brushwood and timber fill the ditch':'Ров заваливают хворостом и брёвнами', 'The chronicle calls it “primet”. It becomes the way across.':'Летопись зовёт это «приметом». По нему и перейдут ров.',
+  'They cross beside the gate, by the Church of the Saviour':'Они проходят рядом с воротами, у церкви Спаса', 'The Golden Gate itself is not broken open.':'Сами Золотые ворота не выбиты.',
+  'Others attack from the Lybed and the Klyazma':'Другие отряды наступают от Лыбеди и от Клязьмы', 'The city is struck from several sides at once.':'На город идут сразу с нескольких сторон.',
+  'The attackers come over the wall':'Нападающие переходят через стену', 'The defenders can no longer hold the New Town.':'Защитники больше не могут удержать Новый город.',
+  'The princes fall back to the middle town':'Князья отходят в Печерний город', 'Many people flee there with them.':'Туда же бегут многие жители.',
+  'Before midday the New Town is taken':'До полудня Новый город взят', 'It is set on fire.':'Его поджигают.',
+  'The city falls':'Город пал', 'Many who sheltered in the Dormition Cathedral die in the fire.':'Многие, кто укрылся в Успенском соборе, гибнут в огне.',
+  'The Golden Gate still stands today':'Золотые ворота стоят и сегодня', 'Its white stone walls were finished in 1164.':'Их белокаменные стены закончили в 1164 году.',
+  // views
+  'The Golden Gate':'Золотые ворота', 'Stone thrower':'Камнемёт', 'Log wall and ditch':'Стена и ров', 'Gate close up':'Ворота вблизи', 'Behind the wall':'За стеной', 'The whole city':'Весь город', 'The cathedrals':'Соборы', 'The breach':'Пролом', 'The camp':'Стан', 'Camp to city':'От стана к городу', 'Orinin Gate attack':'Приступ у Орининых ворот', 'Volga Gate attack':'Приступ у Волжских ворот', 'From the Klyazma':'С Клязьмы',
+  // names
+  'Church of the Saviour':'Церковь Спаса', 'Church of St George':'Церковь Святого Георгия', 'Dormition Cathedral':'Успенский собор', 'Cathedral of St Demetrius':'Дмитриевский собор', 'Nativity Monastery':'Рождественский монастырь', "Princess's Convent":'Княгинин монастырь', 'Church of the Exaltation, market':'Церковь Воздвижения на Торгу',
+  'Orinin Gate':'Оринины ворота', 'Copper Gate':'Медные ворота', 'Volga Gate':'Волжские ворота', 'Trade Gate':'Торговые ворота', 'Ivan Gate':'Ивановские ворота', 'Silver Gate':'Серебряные ворота',
+  'Tent of Batu Khan':'Юрта хана Батыя', 'Felt tents of the Mongol camp':'Войлочные юрты монгольского стана', 'Carts':'Повозки', 'Stone thrower, pulled by ropes':'Камнемёт с верёвочной тягой', 'Log houses':'Бревенчатые дома', 'Wooden shields on the move':'Передвижные деревянные щиты', 'The log wall':'Бревенчатая стена', 'The breach in the log wall':'Пролом в бревенчатой стене', 'The bridge':'Мост', 'The fence of the last night':'Тын, поставленный за ночь', 'The Klyazma, frozen':'Клязьма подо льдом', 'The Lybed, frozen':'Лыбедь подо льдом', 'The filled ditch':'Заваленный ров', 'The ditch':'Ров', 'The earth rampart':'Земляной вал', 'The New Town':'Новый город', 'The middle town':'Печерний город', 'The Vetchany town':'Ветчаный город', 'The Mongol camp':'Монгольский стан',
+  'Princes Vsevolod and Mstislav':'Князья Всеволод и Мстислав', 'Prince Vladimir, held captive':'Княжич Владимир, пленник', 'Mongol standard bearer':'Монгольский знаменосец', 'Warriors of the princes':'Княжеские дружинники', 'Town archers':'Городские лучники', 'Townsmen under arms':'Вооружённые горожане', 'Townspeople':'Горожане', 'Clergy':'Духовенство', 'Labourers of the besiegers':'Работники осаждающих', 'People of the camp':'Люди стана', 'Spare horses':'Запасные кони', 'Batu Khan':'Хан Батый', 'A Mongol commander':'Монгольский военачальник', 'Mongol horse archers':'Монгольские конные лучники', 'Mongol archers':'Монгольские лучники', 'Armoured Mongol riders':'Монгольские всадники в доспехах', 'Armoured Mongol warriors':'Монгольские воины в доспехах', 'Mongol riders':'Монгольские всадники',
+};
+let LANG = (() => { const q = location.search.match(/[?&]lang=(ru|en)\b/); if (q) return q[1]; try { const s = localStorage.getItem('lang'); if (s === 'ru' || s === 'en') return s; } catch (e) {} return /^ru\b/i.test(navigator.language || '') ? 'ru' : 'en'; })();   // asked for in the address, chosen before, or the phone's own language
+const MISSING = new Set(), T = s => { if (LANG === 'en' || !s) return s; if (RU[s] === undefined) { MISSING.add(s); return s; } return RU[s]; };
+const relabel = [];   // things to write again when the language changes
+function setLang(l){ LANG = l; try { localStorage.setItem('lang', l); } catch (e) {} if (/[?&]lang=/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&]lang=)\w+/, '$1' + l)); } catch (e) {} applyLang(); }
+function applyLang(){ document.documentElement.lang = LANG; document.title = T('Vladimir, February 1238'); document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); }); document.querySelectorAll('[data-al]').forEach(e => { e.setAttribute('aria-label', T(e.dataset.al)); });
+  const b = document.getElementById('bLang'); b.textContent = LANG === 'ru' ? 'EN' : 'RU'; b.lang = LANG === 'ru' ? 'en' : 'ru'; b.setAttribute('aria-label', LANG === 'ru' ? 'Switch to English' : 'Переключить на русский'); relabel.forEach(f => f()); }
+document.getElementById('bLang').onclick = () => setLang(LANG === 'ru' ? 'en' : 'ru'); applyLang();

@@ -92,3 +92,7 @@ function crowdGroups(){
 // the captors and the prince ride up, stop out of bowshot while arrows fly, then come close to the gate
 const parley = (z, back) => t => { const a = Math.min(26, 3 * t), b = clamp((t - 20.5) * 3, 0, 40), s = a + b, go = a < 26 || b > 0 && b < 40; return {x:-124 + s - back, z, yaw:PI / 2, gait:go ? 'trot' : 'stand', s:go ? s : undefined}; };
 function buildSideProps(scene){ const r = rng(1239); staging(scene, 'side-attacks', ramp(S4 + 6, S4 + 26), kit => { SHIELDS2.forEach((m, i) => { ORD = .05 + i * .07; mantlet(kit, m.x, m.z, m.yaw, r); }); LADDERS2.forEach((l, i) => { ORD = .8 + i * .05; ladder(kit, l); }); }, null, true); }
+
+// phones: fewer riders on the frozen rivers and in the reserve, fewer walkers in the middle town. Nobody with a part in the story is left out
+function lighter(groups){ groups.forEach(g => { let n = 0; if (['lybed', 'klyazma', 'horsemen'].includes(g.name)) { const keep = []; for (let i = 0; i < g.list.length; i++) { const f = g.list[i], q = g.list[i + 1]; if (f.horse && q && q.rider) { if (n++ % 3 !== 1) keep.push(f, q); i++; } else if (f.kind === 'pony' ? n++ % 3 !== 1 : true) keep.push(f); } g.list = keep; }
+  else if (g.name === 'middle') g.list = g.list.filter(f => !(f.kind === 'woman' || f.kind === 'townHands') || n++ % 3 !== 1); }); }
