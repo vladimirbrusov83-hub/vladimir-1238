@@ -1,6 +1,6 @@
 # Sources: what is known, what is argued about, what is guessed
 
-Covers milestones 1 and 2, plus findings that affect the later scenes. Figures are representative: the real numbers are not known reliably.
+Covers milestones 1 to 3, plus findings that affect the later scenes. Figures are representative: the real numbers are not known reliably.
 
 **Read directly**
 - [C] Chronicle texts for 1237-38 (Laurentian and others): http://samlib.ru/t/temezhnikow_e_a/mon1238.shtml
@@ -11,6 +11,8 @@ Covers milestones 1 and 2, plus findings that affect the later scenes. Figures a
 - [V2] N. N. Voronin, *The Defences of Vladimir in the 12th Century*: http://rusarch.ru/voronin6.htm
 - [V3] N. N. Voronin, *Vladimir, Bogolyubovo, Suzdal, Yuryev-Polskoy* (guide): http://rusarch.ru/voronin1.htm
 - [Z] S. V. Zagraevsky on the shapes of early church domes (opening pages and summary only): http://rusarch.ru/zagraevsky1.htm
+- [Ru] William of Rubruck, *Journey* (1253-55), Rockhill's translation, section on dwellings and carts: https://depts.washington.edu/silkroad/texts/rubruck.html
+- [Ca] John of Plano Carpini, *Journey* (1245-47), Rockhill's translation: https://depts.washington.edu/silkroad/texts/carpini.html
 
 **Found but not read:** F. Veselov's 2024 article on the Mongol "poroki" at Vladimir. Only its listing was reachable.
 
@@ -34,6 +36,8 @@ Covers milestones 1 and 2, plus findings that affect the later scenes. Figures a
 - Citadel of 1194-96: white stone wall 1 to 1.7 m thick; gate about 12 x 12.5 m with the church of Joachim and Anna above it. [R]
 - The eastern part had only timber buildings; 32 churches burned in the fire of 1185, so many were wooden. [V, V3]
 - A wooden Ascension monastery stood on the spur south-west of the walls. [V3]
+- Mongol dwellings: a round frame of sticks covered with white felt, sometimes blackened, a collar on top that serves as a chimney, decorated felt, door to the south, up to about 30 feet wide; carts with chests drawn up in two rows either side. Nobody camps directly south of Batu's own tent. [Ru]
+- Steppe horses dig through snow to feed, as our tethered horses do. [Ca]
 
 ## Disputed
 - **Dome shape.** We use the "warrior's helmet" form. Zagraevsky argues that this form was invented in the 17th century and that onion domes already existed by the later 13th.
@@ -48,6 +52,13 @@ Covers milestones 1 and 2, plus findings that affect the later scenes. Figures a
 - **How Vsevolod died.** The Hypatian account has him leave the city with gifts and be killed; Laurentian has him retreat to the middle town. [C]
 
 ## Artistic guesses
+- **The camp.** Rubruck describes Batu's home camp 15 years later, not a war camp in winter. Whether felt tents of this kind stood at Vladimir, how many, and where, is our guess. The chronicle says only that they camped by the Golden Gate.
+- **Batu at Vladimir**, his tent, its size and the horse-hair standards: the brief asks for them; the design is ours.
+- **Horses.** No measurement of a 13th-century Mongol horse was found. We use about 1.33 m at the shoulder, inside the range of the modern breed (1.22 to 1.42 m, search summaries only), drawn at the same slight oversize as the people.
+- Two of the three stone throwers, and which parts of the wall they aim at. The number of machines is not recorded in what we read.
+- The riders on the frozen Lybed and Klyazma, the wooden shields at the side gates, the timber sledges.
+- The people in the streets, the clergy and worshippers outside the Dormition, and all clothing of townspeople.
+- **Numbers:** about 210 people in the city, 450 outside and 150 horses stand in for far larger, uncertain figures.
 - **Distances in the city** are squeezed to about a third, and more in the far east, while buildings keep full size. So the churches look closer together than they were.
 - Heights without a source: the Dormition, the Nativity, St George, the Princess's Convent, the market church, the citadel wall and the river bluff (26 m here).
 - The Church of the Saviour's size and look: nothing of its walls survives, so it copies St George.
