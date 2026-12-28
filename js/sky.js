@@ -11,6 +11,7 @@ function makeSky(scene){
     vertexShader:'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
     fragmentShader:`varying vec3 vD; ${NOISE_GLSL} ${SKY_GLSL}
       void main(){ vec3 d = normalize(vD); vec3 c = dawn(d); float a = atan(d.z, d.x); float cl = vn(vec2(a * 3.5, d.y * 30.)) * .6 + vn(vec2(a * 9., d.y * 60.)) * .4;
+        { float b = atan(-d.z, -d.x), c2 = vn(vec2(b * 3.5 + 40., d.y * 30.)) * .6 + vn(vec2(b * 9. + 90., d.y * 60.)) * .4; cl = mix(cl, c2, smoothstep(2.2, 2.9, abs(a))); }   // no seam in the west, where the angle wraps round
         c *= 1. + .55 * smoothstep(.5, .85, cl) * smoothstep(-.2, -.1, d.y) * smoothstep(.36, .05, d.y);
         vec3 room = vec3(.0075, .0095, .0155); c = mix(room, c * .78, smoothstep(-.40, -.17, d.y)); gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
@@ -45,16 +46,17 @@ function makeLights(scene, small){
     const tx = 2 * w / sun.shadow.mapSize.x, a = Math.round(p.dot(right) / tx) * tx, b = Math.round(p.dot(up) / tx) * tx; c.set(0, 0, 0).addScaledVector(right, a).addScaledVector(up, b).addScaledVector(D, p.dot(D)); sun.target.position.copy(c); sun.position.copy(c).addScaledVector(D, 300); }   // moves in whole shadow pixels, so edges don't crawl
   follow(new THREE.Vector3(-20, 0, 0), 100); return {sun, city, hemi, fill, follow};
 }
-function makeTorches(scene, kit){   // on the gate deck, in the passage, along the walkway and among the besiegers
+function makeTorches(scene, kit, fires){   // on the gate deck, in the passage, along the walkway and among the besiegers
   const w = GATE.x0 + 2.2, list = [[w, GATE.deck + 1.9, -4.7], [w, GATE.deck + 1.9, 4.7], [GATE.x0 + 1.3, GATE.lower + 2.2, -2.45], [GATE.x0 + 1.3, GATE.lower + 2.2, 2.45]];
   for (const z of [-26.5, -44, 18, 48.5]) list.push([wallX(z) + WALL.inn - .2, WALL.floor + 1.95, z]); [[-66.5, 17], [-73.5, 40.5], [-67, -17], [-57, 5], [-61, 47]].forEach(([x, z]) => list.push([x, groundY(x, z) + 2.3, z]));
   list.forEach(([x, y, z], i) => { const h = i < 8 ? 1.7 : 2.3; kit.post(0x4a3626, x, y - h, z, h, .05); kit.post(0x2a211b, x, y - .15, z, .3, .1); });
+  (fires || []).forEach(f => list.push([f.x, snowY(f.x, f.z) + .35, f.z, f.s || 1.6]));   // camp fires: bigger flames, no post
   TORCHES = list; const g = new THREE.OctahedronGeometry(.2, 1).scale(1, 2.1, 1), m = new THREE.MeshBasicMaterial({color:0xffffff}); m.color.setRGB(9, 3.6, .75); const im = new THREE.InstancedMesh(g, m, list.length); im.frustumCulled = false; im.name = 'flames'; scene.add(im);
   const lamps = [[-10.3, 11.4, 0, 1.5, 15], [-9.6, 19.6, 0, 1.1, 12], [-66.5, 2.9, 17, 1.3, 13]].map(([x, y, z, k, d]) => { const l = new THREE.PointLight(0xff8a3c, k, d, 2); l.position.set(x, y, z); l.k = k; scene.add(l); return l; });
-  const mm = new THREE.Matrix4(); return {lamps, update(t){ list.forEach((p, i) => { const f = 1 + .16 * Math.sin(t * 11 + i * 2.1) + .1 * Math.sin(t * 23 + i); mm.makeScale(1, f, 1).setPosition(p[0] + .03 * Math.sin(t * 9 + i), p[1] + .22 * f, p[2]); im.setMatrixAt(i, mm); }); im.instanceMatrix.needsUpdate = true; lamps.forEach((l, i) => { l.intensity = l.k * (1 + .1 * Math.sin(t * 9 + i) + .07 * Math.sin(t * 17 + i * 3)); }); }};
+  const mm = new THREE.Matrix4(); return {lamps, update(t){ list.forEach((p, i) => { const f = 1 + .16 * Math.sin(t * 11 + i * 2.1) + .1 * Math.sin(t * 23 + i); mm.makeScale(p[3] || 1, f * (p[3] || 1), p[3] || 1).setPosition(p[0] + .03 * Math.sin(t * 9 + i), p[1] + .22 * f * (p[3] || 1), p[2]); im.setMatrixAt(i, mm); }); im.instanceMatrix.needsUpdate = true; lamps.forEach((l, i) => { l.intensity = l.k * (1 + .1 * Math.sin(t * 9 + i) + .07 * Math.sin(t * 17 + i * 3)); }); }};
 }
 function makePuffs(scene){
-  const N = 760, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv;
+  const N = 1500, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv;
   const a = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); a.setUsage(THREE.DynamicDrawUsage); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iP', a); g.setAttribute('iC', b);
   const m = new THREE.ShaderMaterial({transparent:true, depthWrite:false, vertexShader:`attribute vec4 iP, iC; varying vec4 vC; varying vec2 vU; varying float vS; void main(){ vC = iC; vU = uv - .5; vS = fract(iP.w * 7.3 + iP.x); vec4 p = viewMatrix * vec4(iP.xyz, 1.); p.xy += position.xy * iP.w * 2.; gl_Position = projectionMatrix * p; }`,
     fragmentShader:`varying vec4 vC; varying vec2 vU; varying float vS; ${NOISE_GLSL} void main(){ float d = length(vU) * 2.; float n = vn(vU * 5. + vS * 40.); float k = smoothstep(1., .15, d + (n - .5) * .55); gl_FragColor = vec4(vC.rgb * .62, vC.a * k);
