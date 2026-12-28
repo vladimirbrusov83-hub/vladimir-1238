@@ -41,6 +41,11 @@ THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begi
 		#endif
 		}
 		#endif`);
+// dull surfaces (snow, timber, stone, cloth) reflect the sky so blurred that it equals the light they already receive from it, so it is not worked out a second time
+THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(/radiance \+= getLightProbeIndirectRadiance\( geometry\.viewDir, geometry\.normal, ([^;]*);/, (m, rest) => `#ifdef ENVMAP_TYPE_CUBE_UV
+		if ( material.specularRoughness > .78 ) radiance += iblIrradiance * RECIPROCAL_PI; else
+	#endif
+	${m}`);
 function makeLights(scene, small){
   const D = new THREE.Vector3(...SUN_DIR), mk = (w, h, size, bias, nb) => { const l = new THREE.DirectionalLight(0xffbe8a, 0); l.castShadow = true; Object.assign(l.shadow.camera, {left:-w, right:w, top:h, bottom:-h, near:20, far:900}); l.shadow.mapSize.set(...size); l.shadow.bias = bias; l.shadow.normalBias = nb; scene.add(l, l.target); return l; };
   const sun = mk(104, 50, small ? [2048, 1024] : [4096, 2048], -.0005, .07), city = mk(400, 170, small ? [2048, 1024] : [4096, 2048], -.0012, .3); sun.intensity = 2.1; sun.shadow.camera.far = 620;

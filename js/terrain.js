@@ -76,7 +76,10 @@ function buildTerrain(scene, treads, later){   // later: ground worn only once t
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; if ((i + j) % 2) idx.push(a, d, b, b, d, e); else idx.push(a, d, e, a, e, b); }
   GRID = {xs, zs, H};
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('ice', new THREE.BufferAttribute(ice, 1)); g.setAttribute('trod', new THREE.BufferAttribute(trod, 1)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, winterMat({vertexColors:true, roughness:.88}, {ground:true, ice:true, trod:true})); m.receiveShadow = true; m.castShadow = true; m.name = 'ground'; scene.add(m);
+  const m = new THREE.Mesh(g, winterMat({vertexColors:true, roughness:.88}, {ground:true, ice:true, trod:true})); m.name = 'ground';
+  // drawn as tiles that share the same points, so the parts out of view cost nothing
+  const T = 110; for (let j0 = 0; j0 < nz; j0 += T) for (let i0 = 0; i0 < nx; i0 += T) { const ix = [], q = new THREE.BufferGeometry(), box = new THREE.Box3(), v = new THREE.Vector3(); for (let j = j0; j < Math.min(nz, j0 + T); j++) for (let i = i0; i < Math.min(nx, i0 + T); i++) { const k = (j * nx + i) * 6; for (let n = 0; n < 6; n++) { ix.push(idx[k + n]); v.fromArray(pos, idx[k + n] * 3); box.expandByPoint(v); } }
+    for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(new THREE.Uint32BufferAttribute(ix, 1)); q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); const o = new THREE.Mesh(q, m.material); o.receiveShadow = o.castShadow = true; o.name = 'ground'; o.renderOrder = 1; scene.add(o); }   // after the walls and houses: its costly surface is then worked out only where it shows
 
   // the model's case: walnut sides cut to the shape of the land, on a moulded base, like a museum piece
   const wood = new THREE.MeshStandardMaterial({color:0x38241a, roughness:.5, envMapIntensity:.6});

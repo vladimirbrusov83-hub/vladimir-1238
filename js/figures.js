@@ -212,12 +212,14 @@ function figureMaterials(){
   return {mat, depth};
 }
 let _fig = null;   // pose texture and materials are made once and shared by every group of people
+function share(b){   // corners used by two triangles are kept once, a third less work for every person drawn
+  const seen = new Map(), o = {p:[], n:[], c:[], x:[], ix:[]}; for (let i = 0; i < b.p.length; i += 3) { const v = ['p', 'n', 'c', 'x'].map(k => b[k].slice(i, i + 3)), key = v.map(q => q.map(e => Math.round(e * 1e4)).join()).join(); let j = seen.get(key); if (j === undefined) { j = o.p.length / 3; seen.set(key, j); o.p.push(...v[0]); o.n.push(...v[1]); o.c.push(...v[2]); o.x.push(...v[3]); } o.ix.push(j); } return o; }
 function buildFigures(scene, list, opt){   // opt: {name, seed, sphere:[x, y, z, r]}: a group with a sphere is skipped when it is out of view
   opt = opt || {}; if (!_fig) _fig = figureMaterials(); const {mat, depth} = _fig;   // list: {kind, at(t, o)} -> at() fills o with x, y, z, yaw, clip, ph (0..1), and optionally clip2/ph2/mix
   const r = rng(opt.seed || 3271), sets = [], col = new THREE.Color();
   const by = {}; list.forEach(f => { (by[f.kind] = by[f.kind] || []).push(f); });
-  for (const k in by) { const L = by[k], b = KIND[k](), g = new THREE.BufferGeometry(), w = WEAR[WEAR_OF[k]];
-    g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setAttribute('aux', new THREE.Float32BufferAttribute(b.x, 3));
+  for (const k in by) { const L = by[k], b = share(KIND[k]()), g = new THREE.BufferGeometry(), w = WEAR[WEAR_OF[k]];
+    g.setIndex(b.ix); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setAttribute('aux', new THREE.Float32BufferAttribute(b.x, 3));
     ['coat', 'legs', 'hat', 'shield', 'skin'].forEach((s, i) => { const a = new Float32Array(L.length * 3); L.forEach((f, j) => { const pal = w[s], v = f[s] !== undefined ? f[s] : r.pick(pal); col.setHex(v).multiplyScalar(s === 'skin' ? .84 : r.r(.82, 1.14)); a.set([col.r, col.g, col.b], j * 3); }); g.setAttribute('iC' + i, new THREE.InstancedBufferAttribute(a, 3)); });
     const anim = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 4), 4); anim.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iAnim', anim);
     const im = new THREE.InstancedMesh(g, mat, L.length); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.customDepthMaterial = depth; im.frustumCulled = true; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1); im.userData.moving = true; im.castShadow = im.receiveShadow = true; im.name = (opt.name || 'people') + '-' + k; scene.add(im);

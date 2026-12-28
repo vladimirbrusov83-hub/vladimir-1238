@@ -131,5 +131,5 @@ function makeLook(renderer, scene, camera, small){
     gradeM.uniforms.tB4.value = b4a.texture;
     run(gradeM, ldr); run(fxaaM, null);
   }
-  return {render, setSize, LOOK, u:gradeM.uniforms, set:v => { on = v; }, get on(){ return on; }, ao:v => { aoOn = v; gradeM.uniforms.aoAmt.value = v ? LOOK.ao : 0; }};
+  return {render, setSize, LOOK, u:gradeM.uniforms, set:v => { on = v; }, get on(){ return on; }, aoLight:() => { aoM.defines = {NEAR:6, WIDE:5}; aoM.needsUpdate = true; }, ao:v => { aoOn = v; gradeM.uniforms.aoAmt.value = v ? LOOK.ao : 0; }};
 }

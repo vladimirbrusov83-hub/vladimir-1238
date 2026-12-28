@@ -42,8 +42,8 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 
 +x is east, +z is south, 1 unit is 1 metre. Everything that moves is a function of the clock, so any moment can be drawn directly.
 
-## Phones
-Phones get smaller surface photos (0.8 MB instead of 3.7 MB), fewer snowflakes, about 85 fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture still runs slowly, quality steps down by itself.
+## Phones and slow computers
+Phones get smaller surface photos (0.8 MB instead of 3.7 MB), fewer snowflakes, about 85 fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture runs slowly, on a phone or a computer, quality steps down by itself in up to six steps (resolution, shadows, corner shading, surface detail). The browser remembers the step, and the next visit starts one step better. While paused with nothing moving, nothing is redrawn.
 
 ## Live site
 https://vladimir-1238.vercel.app/ is updated by every push to `main`. `share.jpg` (1200 x 630) is the picture shown when a link is shared.
