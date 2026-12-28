@@ -15,7 +15,9 @@ const VIEWS = {
   ride: {name:'The ride to Suzdal', wide:{pos:[-52, 36, 34], tgt:[-124, -2, -44]}, tall:{pos:[-50, 50, 34], tgt:[-118, 0, -42]}, hide:true},
   works: {name:'Building the machines', wide:{pos:[-117, 25, 63], tgt:[-66, 1, 8]}, tall:{pos:[-122, 36, 56], tgt:[-68, 1, 14]}, hide:true},
   night: {name:'The fence at night', wide:{pos:[-122, 42, 70], tgt:[-42, 2, -4]}, tall:{pos:[-136, 58, 62], tgt:[-44, 2, 2]}, hide:true},
-  breach: {name:'The breach', wide:{pos:[-74, 25, 74], tgt:[-16, 1, 28]}, tall:{pos:[-72, 34, 78], tgt:[-14, 5, 27]}},
+  breach: {name:'The breach', wide:{pos:[-58, 32, 68], tgt:[-6, 4, 30]}, tall:{pos:[-66, 40, 78], tgt:[-6, 5, 30]}},
+  inner: {name:'Inside the breach', wide:{pos:[33, 16, 17], tgt:[10, 3, 34]}, tall:{pos:[37, 22, 15], tgt:[11, 3, 33]}},
+  street: {name:'The street fight', wide:{pos:[56, 16, 3], tgt:[22, 0, 0]}, tall:{pos:[66, 24, -1], tgt:[24, 0, 0]}},
   end: {name:'The end', wide:{pos:[-150, 62, 112], tgt:[36, 0, -18]}, tall:{pos:[-190, 105, 130], tgt:[30, 0, -14]}, hide:true},
   camp: {name:'The camp', wide:{pos:[-104, 27, 4], tgt:[-146, 1, -52]}, tall:{pos:[-98, 38, 14], tgt:[-144, 1, -50]}},
   over: {name:'Camp to city', wide:{pos:[-206, 40, 18], tgt:[-80, 0, -10]}, tall:{pos:[-214, 50, 10], tgt:[-90, 0, -12]}},
@@ -37,7 +39,7 @@ function init(){
   [[ENGINE, 'main', 8], [ENGINE_N, 'north', 9], [ENGINE_S, 'south', 10]].forEach(([E, n, seed], i) => { const g0 = groundY(E.x, E.z); staging(scene, 'engine-' + n, ramp(S3 + 1.5 + i * 3, S3 + 21 + i * 3), k => buildEngine(k, E, seed), (x, y, z) => Math.hypot(x - E.w(-8.6, 0, 5.2)[0], z - E.w(-8.6, 0, 5.2)[2]) < 1.6 ? .97 : clamp(.04 + (y - g0) / 6, .02, 1)); });
   buildCamp(scene, SMOKES); buildSideProps(scene); buildTyn(scene); planFires(made); const torches = makeTorches(scene, kit, CAMP.fires); kit.build(scene, 'front-');
   L.city.shadow.autoUpdate = false;
-  const first = peopleList(), sets = [buildFigures(scene, first)], groups = crowdGroups(); if (small) lighter(groups); groups.forEach(g => sets.push(buildFigures(scene, g.list, g))); const list = first.concat(...groups.map(g => g.list)), people = {count:list.length, sets, update(t){ for (const s of sets) s.update(t); }}, action = buildAction(scene, list), camera = new THREE.PerspectiveCamera(34, 1, 1.5, 2600), breathing = {on:true}, puffs = makePuffs(scene, breathOf(sets, camera.position, breathing)), _lit = breathing.lit = puffs.lit, snow = makeSnow(scene, small), fires = makeFires(scene);
+  const first = peopleList(), sets = [buildFigures(scene, first)], groups = crowdGroups(); fightItOut(first, first.nDef, groups); if (small) lighter(groups); groups.forEach(g => sets.push(buildFigures(scene, g.list, g))); const list = first.concat(...groups.map(g => g.list)), people = {count:list.length, sets, update(t){ for (const s of sets) s.update(t); }}, action = buildAction(scene, list), camera = new THREE.PerspectiveCamera(34, 1, 1.5, 2600), breathing = {on:true}, puffs = makePuffs(scene, breathOf(sets, camera.position, breathing)), _lit = breathing.lit = puffs.lit, snow = makeSnow(scene, small), fires = makeFires(scene);
   // the city's own shadows are drawn only when the sun has moved or something has been built, and never include people
   const bakeTo = new THREE.WebGLRenderTarget(4, 4), bakeCam = new THREE.PerspectiveCamera(30, 1, 1, 10), movers = []; bakeCam.position.set(0, 900, 0); bakeCam.updateMatrixWorld(); scene.traverse(o => { if (o.userData.moving) movers.push(o); }); let baked = '', bakes = 0;
   function bake(){ movers.forEach(m => { m.castShadow = false; }); L.sun.shadow.autoUpdate = false; L.city.shadow.needsUpdate = true; const rt = renderer.getRenderTarget(); renderer.setRenderTarget(bakeTo); renderer.render(scene, bakeCam); renderer.setRenderTarget(rt); L.sun.shadow.autoUpdate = true; movers.forEach(m => { m.castShadow = true; }); bakes++; }

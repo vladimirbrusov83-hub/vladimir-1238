@@ -24,14 +24,7 @@ function ways(){   // made once, after the ground exists
   const north = [run(-61.5, 13, 2.7), run(-48.5, 23, 2.7)], south = [run(-50, 41, 2.7)], st = STREETS[0].pts.slice(1, 4), side = s => st.map(([x, z], i) => { const a = st[Math.max(0, i - 1)], b = st[Math.min(st.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return run(x - (b[1] - a[1]) / L * s, z + (b[0] - a[0]) / L * s); });
   WAYS = [over(LANES[0], north, [run(13, LANES[0]), run(14.1, 29.4), run(14.1, 1), run(16.4, -1.3), ...side(-1.3)]), over(LANES[1], north, [run(14.4, LANES[1]), run(15.75, 32), run(15.75, 3.4), run(17.8, 1.3), ...side(1.3)]),
     over(LANES[2], south, [run(14.8, LANES[2]), run(16.4, 38.2), run(16.4, 64)]), over(LANES[3], south, [run(13, LANES[3]), run(14.4, 40.8), run(14.4, 64)])];
-  WAYS.street = trail([[5, 0], [56, 0], [98, -22], [133.5, -44.6]]); return WAYS; }
-// men waiting in a block: the nearest goes first, straight to where the way begins, so nobody walks through anybody
-function crossing(men, pair, t0, gap){   // men: [{f, x, z, wait}]; pair: which two of the four ways they share
-  const W = ways(), P = W[pair[0]].P[0]; men.forEach(m => { m.d = Math.hypot(m.x - P.x, m.z - P.z); }); men.sort((a, b) => a.d - b.d); const v = 2.7, stopN = [0, 0];
-  men.forEach((m, i) => { const k = i % 2, R = W[pair[k]], arrive = Math.max(t0, S5 + 18 + men[0].d / v) + i * gap, go = arrive - m.d / v, yaw = Math.atan2(P.x - m.x, P.z - m.z), n = stopN[k]++, total = END - 13 - arrive, lead = Math.min(R.T, END - 16 - Math.max(t0, S5 + 18 + men[0].d / v)), stop = pair[0] === 0 ? R.timeAt(R.P[R.find(lead)].D - n * 2.3) : R.timeAt(R.D - 1 - n * 1.55);
-    const march = (t, o) => { if (t < arrive) { const u = t - go; o.x = m.x + Math.sin(yaw) * v * u; o.z = m.z + Math.cos(yaw) * v * u; o.y = snowY(o.x, o.z); o.yaw = yaw; if (arrive - t < .3) { const q = {}; R.at(0, q); o.yaw = turnBy(yaw, q.yaw, sstep(0, 1, 1 - (arrive - t) / .3)); } o.clip = 'charge'; o.ph = v * u / RUN_LEN; return; } const w = Math.min(t - arrive, stop); R.at(w, o); if (t - arrive > stop) { o.clip = 'guard'; o.ph = t * .15; } };
-    const falls = i % 9 === 4 ? arrive + (pair[0] ? 5 : 15) + (i % 3) * 1.4 : 0; m.f.acts.push(act(S5 - 1.4, go, m.wait, {out:0}), act(go, falls || END - 14 + (i % 7) * .5, march, {in:0, out:1.6, fall:!!falls})); }); }
-
+  WAYS.street = trail([[5, 0], [56, 0], [98, -22], [136.3, -48.8], [147.7, -51.2], [172, -68]]); return WAYS; }
 // ---------- the fence of the last night: sharpened stakes all round the city, open where Sunday's attack will pass ----------
 const TYN = {pts:null, jobs:[], fires:[]};
 const TYN_OPEN = [[-65.4, 1, 13], [-65.4, 35, 8]];                    // x, z, half width: at the road, and in front of the crossing
@@ -59,12 +52,12 @@ const fleeEnd = (s0, t0, v) => t0 + (ways().street.L - s0) / v;
 function storyOfTheGate(L, nDef, r){
   const o = {}, where = f => { offStage(o); f.at(0, o); return {x:o.x, z:o.z}; }, twice = [[11.5, 19.5]]; let bow = 0;
   L.forEach((f, i) => { const base = f.at, late = r() * .5; if (f.acts) return;
-    if (i < 5) { const t0 = S5 + 45 + [0, 0, 1.2, 1.2, 2.4][i], side = [-.75, .75, -.8, .8, 0][i]; staged(f, [act(0, S5 + 39.5 + i * .3, base), act(t0, fleeEnd(0, t0, 2.7), fleeing(0, side, t0, 2.7))]); }           // the princes and their guards leave the gate for the middle town
-    else if (i < nDef) { const p = where(f), gap = Math.abs(p.z - BREACH_Z); let end = p.x < -6 ? S5 + 54 + (i % 5) * .9 : S5 + 50 + gap / 5; const falls = p.x > -6 && gap < 9.8; if (falls) end = S5 + 45.5 + (i % 3) * .8;
-      if (f.A) f.A.win = twice.concat([[S5 + 1, end - 2]]);
-      if (f.drop) { const still = (t, q) => { base(t, q); q.dropping = t > S5 + 1; if (!q.dropping) { q.clip = 'stand'; q.ph = t * .15; } }; staged(f, [act(0, end, still, {fall:falls})]); }
-      else if (f.carrier) staged(f, i < 36 ? [act(S5 - 2, S5 + 30, base)] : [act(S3 + 1, S4 - .5, base), act(S5 - 2, S5 + 42, base)], late);
-      else staged(f, [act(0, end, base, {fall:falls})]); }
+    if (i < 5) { const t0 = S5 + 80 + [0, 0, 1.2, 1.2, 2.4][i], side = [-.75, .75, -.8, .8, 0][i]; staged(f, [act(0, S5 + 74 + i * .3, base), act(t0, fleeEnd(0, t0, 2.7), fleeing(0, side, t0, 2.7))]); }           // the princes and their guards leave the gate for the middle town
+    else if (i < nDef) { const p = where(f), gap = Math.abs(p.z - BREACH_Z); const end = END;
+      if (f.A) f.A.win = twice.concat([[S5 + 1, S6 + 18]]);
+      if (f.drop) { const still = (t, q) => { base(t, q); q.dropping = t > S5 + 1 && t < S6 + 10; if (!q.dropping) { q.clip = 'stand'; q.ph = t * .15; } }; staged(f, [act(0, end, still)]); }
+      else if (f.carrier) staged(f, i < 36 ? [act(S5 - 2, S5 + 16, base)] : [act(S3 + 1, S4 - .5, base), act(S5 - 2, S5 + 15, base)], late);
+      else staged(f, [act(0, end, base)]); }
     else if (f.A) { const A = f.A, k = bow++, z = (k % 2 ? 1 : -1) * (12 + Math.floor(k / 2) * 3.1), B = Object.assign({}, A, {x:-104, z, y:snowY(-104, z), tx:-14, ty:undefined, tz:z * .35, hy:12, yaw:yawTo(-104, z, -14, z * .35), win:[[13, 19.5]]}); ARCHERS.push(B); A.win = [[S5 + 1, S6 + 16]]; const shoot = bowman(B, 'shootUp');
       staged(f, [act(0, 44.6, (t, q) => { if (t < 12) { q.x = -122 + 1.5 * t; q.z = z; q.y = snowY(q.x, z); q.yaw = PI / 2; q.clip = 'walk'; q.ph = 1.5 * t / WALK_LEN; } else shoot(t, q); }), act(S5 - 1.6, S6 + 22, base)], late); }
     else if (f.bundle) staged(f, [act(S5 - 1.6, S5 + 24, base)], late);

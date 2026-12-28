@@ -2,13 +2,13 @@
 'use strict';
 // steady layers: how loud each one is at each moment of the story
 const BEDS = {
-  wind: curve([[0, .5], [46, .6], [56, .85], [88, .55], [122, .7], [150, .6], [156, .4], [220, .45], [241, .85], [END, 1]]),
+  wind: curve([[0, .5], [46, .6], [56, .85], [88, .55], [122, .7], [150, .6], [156, .4], [S6, .45], [S6 + 26, .85], [END, 1]]),
   camp: curve([[0, 0], [S2 + 8, 0], [S2 + 16, .8], [S3, .6], [S4 + 4, 1], [S5 - 2, .9], [S5 + 6, .3], [S6, .25], [S6 + 12, 0], [END, 0]]),
-  burn: curve([[0, 0], [S6, 0], [S6 + 10, 1], [S6 + 15, .9], [S6 + 21, 0], [END, 0]]),
-  crowd: curve([[0, .35], [9, .5], [20, .15], [32, .2], [46, .3], [52, .4], [88, .45], [118, .35], [124, .15], [S5 - 1, .15], [S5 + 6, .6], [S5 + 26, .95], [S6 + 4, .8], [S6 + 20, .1], [S6 + 22, 0], [END, 0]]),
+  burn: curve([[0, 0], [S6, 0], [S6 + 10, 1], [S6 + 18, .9], [S6 + 26, 0], [END, 0]]),
+  crowd: curve([[0, .35], [9, .5], [20, .15], [32, .2], [46, .3], [52, .4], [88, .45], [118, .35], [124, .15], [S5 - 1, .15], [S5 + 6, .6], [S5 + 26, .95], [S5 + 50, 1], [S6 + 12, 1], [S6 + 21, .4], [S6 + 26, 0], [END, 0]]),
   hooves: curve([[0, .5], [10, .5], [11.5, 0], [21, 0], [22, .3], [33, .3], [35, .22], [44, .22], [46, 0], [S2 + 5.4, 0], [S2 + 6, 1], [S2 + 15, .9], [S2 + 19, 0], [S2 + 21, 0], [S2 + 22.5, .9], [S2 + 33, .8], [S2 + 35, 0], [END, 0]]),
 };
-const BED_AT = {camp:[-140, -40], hooves:t => t < 46 ? [-90, 0] : [-98, -70], crowd:t => t < 46 ? [-60, 0] : t < 154 ? [-80, 0] : t < 220 ? [-30, 30] : [60, 0], burn:[75, -40]};
+const BED_AT = {camp:[-140, -40], hooves:t => t < 46 ? [-90, 0] : [-98, -70], crowd:t => t < 46 ? [-60, 0] : t < 154 ? [-80, 0] : t < S6 ? [0, 33] : [28, 6], burn:[75, -40]};
 // single sounds: [second, what, x, z, loudness]
 function soundList(){ const E = [], r = rng(4711); E.push([4.1, 'creak', -8, 0, .7], [6.6, 'creak', -8, 0, .6], [9.4, 'thud', -8, 0, 1], [9.75, 'thud', -8, 0, .5]);
   for (let t = 15.4; t < 19.8; t += r.r(.18, .5)) E.push([t, 'arrow', -40, r.r(-20, 20), r.r(.3, .7)]);
@@ -18,7 +18,8 @@ function soundList(){ const E = [], r = rng(4711); E.push([4.1, 'creak', -8, 0, 
   for (const M of ENGINES) for (const S of M.shots) E.push([S.t0 - .75, 'creak', M.x, M.z, .8], [S.t0, 'fling', M.x, M.z, .9], [S.hit, 'crash', S.p1[0], S.p1[2], 1]);
   for (let t = S5 + 8; t < S5 + 26; t += r.r(.4, 1)) E.push([t, 'stake', -30, 35, r.r(.3, .6)]);
   for (let t = S5 + 4; t < S6 + 6; t += r.r(.3, 1.1)) E.push([t, 'arrow', -20, r.r(-50, 50), r.r(.15, .4)]);
-  for (let t = S5 + 32; t < S6 + 12; t += r.r(.3, .9)) E.push([t, 'knock', r.r(-20, 14), r.r(28, 42), r.r(.25, .6)]);
+  // every blow of the battle that can be told apart: iron on iron, or on a wooden shield
+  for (const G of [BREACH, GATE_N, GATE_S]) { const B = []; for (const a of G.A) for (const e of a.ev) if (e[1] !== 'parry' && e[1] !== 'reel') B.push([e[0] + .42, a, e[0]]); B.sort((p, q) => p[0] - q[0]); let last = -9; for (const [t, a, t0] of B) { if (t - last < .11) continue; last = t; const i = clamp((t0 - G.t0) / REC, 0, a.X.length - 1) | 0; E.push([t, r() < .55 ? 'clash' : 'knock', a.X[i], a.Z[i], r.r(.18, .5)]); } }
   return E.sort((a, b) => a[0] - b[0]); }
 function makeSound(ac, out){   // ac: a live or an offline audio context
   const R = ac.sampleRate, r = rng(31), buf = (s, fn) => { const b = ac.createBuffer(1, Math.floor(s * R), R); fn(b.getChannelData(0)); return b; }, level = (d, peak) => { let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); if (m) for (let i = 0; i < d.length; i++) d[i] *= peak / m; };
@@ -42,6 +43,7 @@ function makeSound(ac, out){   // ac: a live or an offline audio context
     arrow:(w, v, P) => hit(w, noise, filt('bandpass', 2300 + r() * 900, 5), v * .55, .22, P),
     knock:(w, v, P) => { tone(w, 520 + r() * 260, 260, v * .5, .06, P, 'triangle'); hit(w, noise, filt('bandpass', 1300, 2), v * .55, .05, P); },
     stake:(w, v, P) => { tone(w, 210 + r() * 60, 95, v * .8, .13, P, 'triangle'); hit(w, noise, filt('lowpass', 800), v * .4, .07, P); },
+    clash:(w, v, P) => { const f = 1500 + r() * 1700; tone(w, f, f * .97, v * .2, .16, P, 'triangle'); tone(w, f * 1.53, f * 1.5, v * .1, .1, P); hit(w, noise, filt('bandpass', 2600, 3), v * .4, .04, P); },
     bell:(w, v, P) => [[1, 1, 3.4], [2.02, .5, 2.2], [2.76, .4, 1.6], [4.1, .2, .9], [.5, .5, 3.8]].forEach(([k, a, l]) => tone(w, 294 * k, 293 * k, v * a * .32, l, P)),
     fling:(w, v, P) => { hit(w, noise, filt('bandpass', 420, 1.5), v * 1.2, .55, P); tone(w, 120, 60, v * .7, .25, P); },
     crash:(w, v, P) => { tone(w, 130, 38, v * 1.5, .7, P); hit(w, noise, filt('lowpass', 1500), v * 1.5, .5, P); for (let i = 0; i < 7; i++) hit(w + .05 + r() * .5, noise, filt('bandpass', 700 + r() * 1500, 5), v * .6 * r(), .09, P); },

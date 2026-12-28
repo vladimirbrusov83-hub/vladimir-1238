@@ -4,7 +4,7 @@
 
 A snowy tabletop model of the Mongol siege of Vladimir, centred on the Golden Gate. Built with three.js 0.128.0; no build step.
 
-Six scenes in about 4 minutes 20 seconds, with falling snow, breath, fire glow, captions, a guided tour, sound and names on tap. In English and Russian.
+Six scenes in about 4 minutes 50 seconds, with falling snow, breath, fire glow, captions, a guided tour, sound and names on tap. In English and Russian.
 
 ## Open it
 Live: https://vladimir-1238.vercel.app/
@@ -14,7 +14,7 @@ Or double-click `index.html`. It needs an internet connection for three.js and t
 ## Controls
 Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide. The menu at top left jumps between views. Drag the time bar to any moment, or tap a number from 1 to 6 to jump to a scene. The camera moves with the scenes until you take hold of it; tapping a number hands it back. Tap a building or a group to see its name. Bottom bar: Play/Pause, Rotate, Tour (the camera follows the story by itself; dragging ends it), Speed, Top view (north is up). Sound is the button at top right, off until pressed. The RU/EN button beside it changes the language; the first visit follows the language of the browser, and the choice is remembered.
 
-Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`, `city`, `cathedrals`, `river`, `camp`, `over`, `north`, `volga`, and the scene views `arrival`, `ride`, `works`, `night`, `breach`, `end`) opens on a view, `?t=26` starts at a moment (0 to 262 seconds), `?lang=ru` or `?lang=en` opens in that language, `?fixed` stops quality from stepping down.
+Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`, `city`, `cathedrals`, `river`, `camp`, `over`, `north`, `volga`, and the scene views `arrival`, `ride`, `works`, `night`, `breach`, `inner`, `street`, `end`) opens on a view, `?t=26` starts at a moment (0 to 290 seconds), `?lang=ru` or `?lang=en` opens in that language, `?fixed` stops quality from stepping down.
 
 ## How it is built
 | File | What is in it |
@@ -25,6 +25,7 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 | `js/plan.js` | the city plan as plain numbers: wall lines, gates, churches, streets, rivers |
 | `js/story.js` | the story clock: scenes, short lines of text, light through the days, what is built when |
 | `js/acts.js` | the crossing, the night fence, the escape to the middle town, the fires |
+| `js/battle.js` | the assault: every fighter picks an opponent, strikes, parries, falls back or falls; worked out once at loading, then looked up by the clock |
 | `js/air.js` | falling snow, breath, flames and the light round fires |
 | `js/sound.js` | sound made in the browser from noise and tones, no recordings |
 | `js/tour.js` | camera path of the tour, names shown on tap |

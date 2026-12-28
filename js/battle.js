@@ -1,0 +1,90 @@
+// The assault as a real fight. Everyone in it chooses an opponent, strikes, parries, gives ground and falls. It is worked out ONCE when the page
+// loads, in tenths of a second and always with the same dice, and written down; after that any moment is simply looked up, forwards or backwards.
+'use strict';
+const LYING = {dieB:1.3, dieF:1.5, sink:1.8, toKnee:1.1}, AFTER = {sink:'hurt', toKnee:'kneel'}, ACTION_T = {stab:.95, slash:.95, parry:.7, reel:.7};
+// w seconds after being struck down. The body follows the slope it lies on
+function lay(o, w, how, H, hw){ const T = LYING[how]; o.basket = o.full = o.dropping = false; o.toss = -1; o.pull = 0; o.clip2 = null; o.vis = 1; o.down = true; if (w > T && AFTER[how]) { o.clip = AFTER[how]; o.ph = w * .22; } else { o.clip = how; o.ph = Math.min(1, w / T); }
+  o.tip = 0; if (H && (how === 'dieB' || how === 'dieF')) { const s = how === 'dieB' ? -1.5 : 1.5, y1 = H(o.x + Math.sin(o.yaw) * s, o.z + Math.cos(o.yaw) * s); o.tip = clamp(-Math.atan((y1 - o.y) / s), -.8, .8) * sstep(.3, .8, w / T); } }
+
+const REC = .2, STEP = .1;
+class Arena {
+  constructor(o){ Object.assign(this, {A:[], rest:[]}, o); this.r = rng(this.seed); }
+  add(f, side, x, z, yaw, more){ const r = this.r, spear = !['sword', 'townAxe', 'noyan', 'prince'].includes(f.kind); const a = Object.assign({f, side, x, z, yaw, x0:x, z0:z, spear, reach:spear ? 2.25 : 1.75, hp:side === 'def' ? 2 : 2, skill:.4, sight:9, go:this.t0, next:0, hit:null, busy:0, d:0, v:0, k:0, ev:[], X:[], Z:[], W:[], D:[], C:[], up:true, size:1}, more); this.A.push(a); f.fighter = a; return a; }
+  post(a, t){ if (!a.posts) return null; let p = null; for (const q of a.posts) if (t >= q.t) p = q; return p; }
+  strike(a, e, t){ a.next = t + this.r.r(1.25, 2.5); a.ev.push([t, a.spear ? 'stab' : 'slash']); a.hit = {e, t:t + .42}; }
+  land(a, t){ const e = a.hit.e; a.hit = null; if (!e.up || Math.hypot(e.x - a.x, e.z - a.z) > a.reach + .8) return; if (this.r() < a.skill * (this.edge ? this.edge(a, e, t) : 1)) { if (--e.hp <= 0) this.fell(e, t, a); else { e.busy = t + .5; e.hit = null; e.ev.push([t, 'reel']); } } else if (t >= e.next - 1.2 && !(e.ev.length && t < e.ev[e.ev.length - 1][0] + .7)) { e.ev.push([t - .1, 'parry']); e.next = Math.max(e.next, t + .5); } }
+  fell(e, t, by){ const r = this.r, q = r(); e.up = false; e.how = q < .42 ? 'dieB' : q < .7 ? 'dieF' : q < .88 ? 'sink' : 'toKnee'; e.t1 = t; const p = this.settle(e, r); e.rx = p[0]; e.rz = p[1]; e.ryaw = p[2] === undefined ? e.yaw : p[2]; this.rest.push(e); }
+  // where a body comes to lie: near the spot, but not on top of another
+  settle(e, r){ if (this.special) { const p = this.special(e, r); if (p) return p; } for (let i = 0; i < 26; i++) { const a = r() * TAU, d = i * .1, x = e.x + Math.cos(a) * d, z = e.z + Math.sin(a) * d, q = {x, z}; this.keep(q, true); if (this.rest.every(b => Math.hypot(b.rx - q.x, b.rz - q.z) > 1.35)) return [q.x, q.z]; } return [e.x, e.z]; }
+  run(){ const n = Math.ceil((END - this.t0) / STEP); for (let i = 0; i <= n; i++) { const t = this.t0 + i * STEP; if (i % 2 === 0) this.write(); this.step(t); } this.write(); return this; }
+  write(){ for (const a of this.A) if (a.up || a.X.length === 0) { a.X.push(a.x); a.Z.push(a.z); a.W.push(a.yaw); a.D.push(a.d); a.C.push(a.c || 'ready'); } }
+  step(t){ const L = this.A.filter(a => a.up), r = this.r; for (const a of L) a.y = this.H(a.x, a.z);
+    for (const a of L) { if (!a.up) continue; if (a.hit && t >= a.hit.t) this.land(a, t); if (this.danger) { const p = this.danger(a, t); if (p && r() < p * STEP) { this.fell(a, t); continue; } }
+      const P = this.post(a, t); let foe = null, fd = 1e9; if (!(P && P.flee) && t >= a.go && !(this.calm && t > this.calm)) for (const e of L) { if (e.side === a.side || !e.up || t < e.go && !e.posts) continue; const d = Math.hypot(e.x - a.x, e.z - a.z); if (d < fd && d < a.sight && Math.abs(e.y - a.y) < 2 && (!this.sees || this.sees(a, e, d))) { fd = d; foe = e; } }
+      let tx = a.x, tz = a.z, v = 0, face = null; const still = t < a.busy;
+      if (foe && fd <= a.reach) { face = foe; if (!still && t >= a.next && !a.hit) this.strike(a, foe, t); if (fd < a.reach - .75) { tx = 2 * a.x - foe.x; tz = 2 * a.z - foe.z; v = .7; } }
+      else if (foe && (!P || Math.hypot(foe.x - P.x, foe.z - P.z) < P.leash)) { tx = foe.x; tz = foe.z; v = 1.9; face = foe; }
+      else if (P && P.flee) { const q = P.way[a.k]; if (q) { tx = q[0]; tz = q[1]; v = P.v || 3.1; if (Math.hypot(tx - a.x, tz - a.z) < 1.2) a.k++; } else face = {x:a.x + Math.sin(P.yaw), z:a.z + Math.cos(P.yaw)}; }
+      else if (P) { const d = Math.hypot(P.x - a.x, P.z - a.z), g = d > .3 ? this.via ? this.via(a, P) : [P.x, P.z] : null; if (g) { tx = g[0]; tz = g[1]; v = foe && d < 9 ? 1.15 : d > 3 ? 2.7 : 1.3; if (foe && d < 9) face = foe; } if (!g || !v) face = foe || {x:a.x + Math.sin(P.yaw), z:a.z + Math.cos(P.yaw)}; }
+      else if (t >= a.go) { const q = a.way[a.k]; if (q) { tx = q[0]; tz = q[1]; v = 2.7; if (Math.hypot(tx - a.x, tz - a.z) < (q[2] || 1)) a.k++; } else if (foe) face = foe; }
+      if (still) v = 0; let vx = 0, vz = 0; const L0 = Math.hypot(tx - a.x, tz - a.z); if (v && L0 > .02) { v = Math.min(v, L0 / STEP) * (this.pace ? this.pace(a) : 1); vx = (tx - a.x) / L0 * v; vz = (tz - a.z) / L0 * v; }
+      if (t >= a.go || a.posts) { let px = 0, pz = 0; for (const e of L) { if (e === a || !e.up || Math.abs(e.y - a.y) > 1.6) continue; const dx = a.x - e.x, dz = a.z - e.z, d = Math.hypot(dx, dz) || .01, R = e.side === a.side ? 1.12 : 1.25; if (d < R) { px += dx / d * (R - d) * 4; pz += dz / d * (R - d) * 4; if (v > .5 && e.side === a.side) { const s = (dx * vz - dz * vx) > 0 ? 1 : -1; px += -vz / v * s * -.35; pz += vx / v * s * -.35; } } }
+        for (const b of this.rest) { const dx = a.x - b.rx, dz = a.z - b.rz, d = Math.hypot(dx, dz) || .01; if (d < 1) { px += dx / d * (1 - d) * 2.2; pz += dz / d * (1 - d) * 2.2; } } const m = Math.hypot(px, pz), M = 2.2; if (m > M) { px *= M / m; pz *= M / m; } if (v || m > .3) { vx += px; vz += pz; } }
+      const sp = Math.hypot(vx, vz), cap = 3.3; if (sp > cap) { vx *= cap / sp; vz *= cap / sp; } a.vx = lerp(a.vx || 0, vx, .45); a.vz = lerp(a.vz || 0, vz, .45); const ox = a.x, oz = a.z; a.x += a.vx * STEP; a.z += a.vz * STEP; this.keep(a, false); const mx = a.x - ox, mz = a.z - oz, go = Math.hypot(mx, mz) / STEP; a.v = lerp(a.v, go, .4);
+      let w = face ? Math.atan2(face.x - a.x, face.z - a.z) : a.v > .35 ? Math.atan2(mx, mz) : a.yaw; const dw = ((w - a.yaw + PI * 3) % TAU + TAU) % TAU - PI; a.yaw += clamp(dw, -.55, .55); const along = mx * Math.sin(a.yaw) + mz * Math.cos(a.yaw); a.d += Math.abs(along) > .3 * go * STEP ? Math.sign(along) * go * STEP : go * STEP;
+      a.c = a.v > .45 ? this.steep && this.steep(a) ? 'climb' : 'charge' : a.spear ? 'ready' : 'readyS'; } }
+  at(a){ const H = this.H, t0 = this.t0, h = hash2(a.x0, a.z0); return (t, o) => { const down = !a.up && t >= a.t1, u = clamp(((down ? a.t1 : t) - t0) / REC, 0, a.X.length - 1.001), i = Math.floor(u), f = u - i, j = Math.min(i + 1, a.X.length - 1); o.x = lerp(a.X[i], a.X[j], f); o.z = lerp(a.Z[i], a.Z[j], f); o.yaw = turnBy(a.W[i], a.W[j], f);
+      if (down) { const w = t - a.t1, k = sstep(0, 1, w / Math.max(1.1, Math.hypot(a.rx - o.x, a.rz - o.z) / 2.6)); o.x = lerp(o.x, a.rx, k); o.z = lerp(o.z, a.rz, k); o.yaw = turnBy(o.yaw, a.ryaw, k); o.y = H(o.x, o.z); lay(o, w, a.how, H); return; }
+      o.y = H(o.x, o.z); for (let n = a.ev.length - 1; n >= 0; n--) { const e = a.ev[n]; if (e[0] > t) continue; const T = ACTION_T[e[1]]; if (t < e[0] + T) { o.clip = e[1]; o.ph = (t - e[0]) / T; return; } break; }
+      o.clip = a.C[i]; o.ph = o.clip === 'charge' ? lerp(a.D[i], a.D[j], f) / RUN_LEN + h : o.clip === 'climb' ? lerp(a.D[i], a.D[j], f) / 1.5 + h : t * .4 + h; }; }
+}
+
+// ---------- the breach: over the filled ditch, across the wall, down among the houses, and along the street ----------
+const FIGHT = S5 + 24, WAITING2 = [];   // attackers: {f, x, z, wait, side: which pair of ladders}
+const LINE1 = S5 + 75, LINE2 = S6 + 3, LAST = S6 + 21;   // when the line at the foot of the bank, the wall of shields, and the men in the street give way
+const S_OF = p => p.x - wallX(p.z), inGap = z => z > 29.6 && z < 40.6;
+function breachH(x, z){ const s = x - wallX(z), W0 = ways()[0]; if (s <= UPL0 || s >= DNL0 || Math.abs(z) < 7) return W0.floor(x, z); if (s < UPL1) return inGap(z) ? lerp(bankY(UPL0, z), WALL.floor + .07, (s - UPL0) / (UPL1 - UPL0)) : snowY(x, z); if (s <= DNL1) return WALL.floor + .07; return inGap(z) ? lerp(WALL.floor + .07, bankY(DNL0, z), (s - DNL1) / (DNL0 - DNL1)) : snowY(x, z); }
+const nearLane = z => LANES.reduce((b, l) => Math.abs(l - z) < Math.abs(b - z) ? l : b, LANES[0]);
+function alongStreet(x, z){ const P = STREETS[0].pts; let b = null, bd = 1e9; for (let i = 0; i < 4; i++) { const s = segDist(x, z, P[i], P[i + 1]); if (s.d < bd) { bd = s.d; b = [lerp(P[i][0], P[i + 1][0], s.u), lerp(P[i][1], P[i + 1][1], s.u), s.d]; } } return b; }
+const BREACH = new Arena({name:'breach', seed:7021, t0:FIGHT, H:breachH, calm:S6 + 25,
+  sees:(a, e, d) => d < 5 || (a.x < 18) === (e.x < 18),
+  edge:(a, e, t) => a.side === 'def' ? t < S5 + 46 ? 1.2 : 1.1 : t < S5 + 44 ? .7 : a.x > 5 ? 1.2 : 1.15,
+  danger:(a, t) => a.side === 'att' ? a.x > -58 && a.x < -3 ? .0075 : 0 : a.deck ? .006 : 0,
+  steep:a => { const s = S_OF(a); return s > -13 && s < UPL1; }, pace:a => { const s = S_OF(a); return s > -13 && s < DNL0 && !(s > UPL1 && s < DNL1) ? .74 : 1; },
+  via(a, P){ if (a.x < 17.9 && P.x > 18 && Math.abs(a.z) > 2.6) return [15, 1.2]; return [P.x, P.z]; },
+  keep(p){ const s = S_OF(p); if (p.x < -44) return; if (p.deck) { p.x = clamp(s, -1.3, 1.05) + wallX(p.z); p.z = clamp(p.z, 12, 60); return; }
+    if (s < DNL0 + .3) { if (s > UPL0 - .6 && s < UPL1 + .15 || s > DNL1 - .15) { const l = nearLane(p.z); p.z = clamp(p.z, l - .22, l + .22); } else p.z = clamp(p.z, 29.9, 40.2); return; }
+    if (p.x < 11.8 && Math.abs(p.z - 35) < 7.5) { p.z = clamp(p.z, 28.8, 41.4); return; } const st = alongStreet(p.x, p.z), dS = Math.max(0, st[2] - 2.75), cx = clamp(p.x, 11.8, p.z > 27.6 && p.z < 36.2 ? 20.5 : 17.5), cz = clamp(p.z, -14, 60), dY = Math.hypot(p.x - cx, p.z - cz); if (dS === 0 || dY === 0) return; if (dY <= dS) { p.x = cx; p.z = cz; } else { const k = 2.75 / st[2]; p.x = st[0] + (p.x - st[0]) * k; p.z = st[1] + (p.z - st[1]) * k; } },
+  special(e, r){ const s = S_OF(e); if (e.x < -44) return null; if (s < UPL1 - .1) { const l = nearLane(e.z), side = r() < .5 ? -1 : 1, x = s > -8 ? wallX(e.z) - 6.4 - r() * 5.5 : e.x; for (let i = 0; i < 14; i++) { const z = l + side * 1.35 * (i % 2 ? -1 : 1), q = x - Math.floor(i / 2) * 1.1; if (this.rest.every(b => Math.hypot(b.rx - q, b.rz - z) > 1.3)) return [q, z]; } return [x, l + side * 1.35]; }
+    if (s < DNL1 + .2) { for (let i = 0; i < 30; i++) { const z = clamp(e.z + (i % 2 ? 1 : -1) * i * .22, 22, 48), o = [.75, -.75, 0][i % 3]; if (this.rest.every(b => Math.abs(b.rx - wallX(z) - o) > .7 || Math.abs(b.rz - z) > 2)) return [wallX(z) + o, z, r() < .5 ? 0 : PI]; } return null; }
+    if (s < DNL0 + .3) { return [wallX(e.z) + DNL0 + .8 + r() * 1.6, nearLane(e.z) + (r() < .5 ? -1.35 : 1.35)]; } return null; }});
+const TOWN_WAY = (() => { let W = null; return () => { if (W) return W; W = [[15, 1.2]]; const P = STREETS[0].pts; W.push(P[1], P[2], [136.3, -48.8], [147.7, -51.2]); return W; }; })();
+const flight = (t, n, v) => ({t, flee:true, v, yaw:2.2, way:TOWN_WAY().map(([x, z], i) => [x, z + ((n % 3) - 1) * (x > 130 ? .5 : .8)]).concat([[168 - (n % 7) * 2, -65 + (n % 7) * 1.1 + ((n % 3) - 1) * 1.1]])});
+function fightersOfTheTown(T, r){   // the group added for the battle: they wait from dawn, and are the ones who hold the breach
+  T.days = at => [act(S5 - 1, FIGHT, at, {out:0})]; const W = -PI / 2; let n = 0;
+  const join = (kind, x, z, yaw, y, more) => { const f = T.still(kind, x, z, yaw, kind === 'sword' || kind === 'townAxe' ? 'sword' : 'spear', y === undefined ? {late:0} : {y, late:0}); const q = {}; f.base(FIGHT, q); const a = BREACH.add(f, 'def', q.x, q.z, q.yaw, more); f.acts.push(act(FIGHT, END + 9, BREACH.at(a), {in:0})); return a; };
+  // on the wall: they step into the gap as soon as the last stone has struck
+  [17, 18.6, 22.2, 25.7, 28.7, 42.2, 45, 48, 49.6, 53].forEach((z, i) => { const g = [30.9, 33.6, 32.2, 30.9, 33.6, 36.4, 39.2, 37.8, 36.4, 39.2][i]; join(i % 3 === 1 ? 'sword' : i % 3 ? 'townSpear' : 'guard', wallX(z) + .6, z, W, WALL.floor + .07, {deck:true, hp:2, skill:.5, sight:5, posts:[{t:FIGHT, x:wallX(g) + (i % 5 > 2 || i === 2 || i === 7 ? .55 : -.75), z:g, yaw:W, leash:3.4}]}); });
+  // at the foot of the bank: three ranks of townsmen with some of the princes' men
+  for (let i = 0; i < 27; i++) { const c = i % 9, k = Math.floor(i / 9), x = 13.3 + k * 1.45, z = 28.9 + c * 1.55 + (k % 2) * .5; n++; const l2 = i % 5 - 2; join(['townSpear', 'townAxe', 'guard', 'townSpear', 'townSpear', 'townAxe', 'sword'][i % 7], x, z, W, undefined, {hp:2, posts:[{t:FIGHT, x, z, yaw:W, leash:4.6}, {t:LINE1 + (i % 4) * .4, x:14.7 + l2 * 1.15, z:4.4 + Math.floor(i / 5) * .4, yaw:0, leash:2.6}, flight(LINE2 - 2 + (i % 6) * .4, n, 3.0)]}); } }
+function princesMen(list){   // 18 armoured men who wait behind the gate, then close the way to the street, then hold the street itself
+  list.forEach((f, i) => { const q = {}; f.at(FIGHT, q); const c = i % 5 - 2, k = Math.floor(i / 5), a = BREACH.add(f, 'def', q.x, q.z, q.yaw, {hp:3, skill:.5, posts:[{t:FIGHT, x:q.x, z:q.z, yaw:-PI / 2, leash:0}, {t:S5 + 62 + i * .12, x:14.7 + c * 1.18, z:13.2 - k * 1.4, yaw:0, leash:3}, {t:LINE2 + (i % 5) * .3, x:27 + k * 1.4, z:c * 1.15, yaw:-PI / 2, leash:3}, flight(LAST + (i % 4) * .5, i, 2.8)]}); const b = f.base; staged(f, [act(0, FIGHT, b, {out:0}), act(FIGHT, END + 9, BREACH.at(a), {in:0})], 0); }); }
+function stormers(men, pair){ const north = pair === 0; const P = north ? [-49, 24] : [-50, 41]; men.forEach(m => { m.d = Math.hypot(m.x - P[0], m.z - P[1]); }); men.sort((a, b) => a.d - b.d); const start = [];
+  men.forEach((m, i) => { const l = LANES[(north ? 0 : 2) + i % 2], late = i * (north ? .3 : .42), before = !north ? [[-50, 41, 2]] : m.x < -66 ? [[-69, m.z > -20 ? -4 : -8, 3], [-59, 6, 2.5], [-49, 24, 2]] : [[-59, 6, 2.5], [-49, 24, 2]];
+    const way = [...before, [-42.5, l, .8], [-12, l, .8], [wallX(l), l, .6], [wallX(l) + 5, l, .7], [14.5, l, 1.4], [15, 14, 2], [15.2, 1.6, 2], [30, (i % 3 - 1) * 1.4, 2], [50 - (i % 12) * 1.5, (i % 3 - 1) * 1.7, 1]];
+    const a = BREACH.add(m.f, 'att', m.x, m.z, PI / 2, {way, go:FIGHT + late, hp:m.f.kind === 'noyan' ? 9 : 2, skill:m.f.kind === 'noyan' ? .75 : .42}); m.f.acts.push(act(S5 - 1.4, FIGHT, m.wait, {out:0}), act(FIGHT, END + 9, BREACH.at(a), {in:0})); }); }
+
+// ---------- the side gates ----------
+const onSnow = (x, z) => snowY(x, z);
+const GATE_N = new Arena({name:'orinin', seed:811, t0:S5 + 20, H:onSnow, calm:S6 + 25, danger:(a, t) => a.side === 'att' ? a.x > -44 && a.x < -9 ? .01 : 0 : .002, edge:(a, e, t) => a.side === 'def' ? .85 : t < S5 + 60 ? .55 : .8, keep(p){ if (p.x > -39) p.z = clamp(p.z, -103, -98.4); p.x = Math.min(p.x, .2); }});
+const GATE_S = new Arena({name:'volga', seed:812, t0:S5 + 20, H:onSnow, calm:S6 + 25, danger:(a, t) => a.side === 'att' ? a.z < 146 && a.z > 135 ? .01 : 0 : .002, edge:(a, e, t) => a.side === 'def' ? .85 : t < S5 + 60 ? .55 : .8, keep(p){ p.z = Math.max(p.z, 132); if (p.z < 144) p.x = clamp(p.x, 129.5, 143.5); }});
+function sideFight(G, T, holders, men, wayOf){ men.forEach((f, i) => { const q = {}; f.base(G.t0, q); const a = G.add(f, 'att', q.x, q.z, q.yaw, {go:G.t0 + 1 + i * .55, way:wayOf(q, i)}), b = f.base; staged(f, [act(S5 - 1.2, G.t0, b, {out:0}), act(G.t0, END + 9, G.at(a), {in:0})], 0); });
+  T.days = at => [act(S5 - 1, G.t0, at, {out:0})]; holders.forEach(([x, z, yaw], i) => { const kind = ['guard', 'townSpear', 'townAxe', 'townSpear', 'sword'][i % 5], f = T.still(kind, x, z, yaw, i % 5 === 2 || i % 5 === 4 ? 'sword' : 'spear', {late:0, side:'def'}), a = G.add(f, 'def', x, z, yaw, {hp:4, skill:.42, posts:[{t:0, x, z, yaw, leash:3.4}]}); f.acts.push(act(G.t0, END + 9, G.at(a), {in:0})); }); }
+
+// ---------- those who fall at their places: archers on the wall, men behind the wooden shields, crews ----------
+function struck(f, td, how, along){ const was = f.at, A = f.A; f.struck = td; if (A && A.win) A.win = A.win.filter(w => w[0] < td).map(w => [w[0], Math.min(w[1], td - .4)]); f.at = (t, o) => { if (t < td) { was(t, o); return; } was(td - .02, o); if (o.vis < .5) return; const k = sstep(0, 1, (t - td) / .9), high = o.y > snowY(o.x, o.z) + .6; if (along !== undefined) o.yaw = turnBy(o.yaw, along, k); lay(o, t - td, how, high ? null : snowY); }; }
+function losses(first, nDef, groups){ const r = rng(9091), hows = ['dieB', 'dieF', 'dieB', 'sink', 'toKnee', 'dieB'], G = n => groups.find(g => g.name === n).list; let k = 0; const hit = (f, a, b, along) => struck(f, r.r(a, b), hows[k++ % 6], along);
+  first.forEach((f, i) => { if (f.fighter || f.kind === 'prince' || f.bundle || f.rope || f.struck) return; const o = {}; f.at(S5 + 10, o); if (i < nDef) { if (f.carrier || o.vis < .5) return; const wall = o.x > -4 && Math.abs(o.z) > 9, gap = Math.abs(o.z - BREACH_Z); if (wall && gap < 17) hit(f, S5 + 27 + gap * .9, S5 + 40 + gap * 1.6, i % 2 ? 0 : PI); else if (wall ? r() < .4 : o.x < -11 && r() < .4) hit(f, S5 + 12, S6 + 14, wall ? (i % 2 ? 0 : PI) : undefined); } else if (f.A && r() < .35) hit(f, S5 + 8, S6 + 6); });
+  G('walls').forEach(f => { const o = {}; f.at(S5 + 10, o); if (o.x < 170 && r() < .34) hit(f, S5 + 12, S6 + 16, o.yaw + PI / 2); });
+  for (const n of ['north', 'volga', 'lybed']) G(n).forEach(f => { if (f.A && !f.fighter && r() < .3) hit(f, S5 + 10, S6 + 8); }); G('west').forEach(f => { if (f.kind === 'labour' && !f.rope && !f.sledge && r() < .1) hit(f, S5 + 14, S6); }); }
+function fightItOut(first, nDef, groups){ BREACH.run(); GATE_N.run(); GATE_S.run(); losses(first, nDef, groups); }

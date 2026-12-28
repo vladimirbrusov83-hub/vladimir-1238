@@ -54,7 +54,8 @@ function tower(kit, x, z, yaw, o){   // a square log tower. o.gate: the road run
   for (let i = 0; i * st < h; i++) { const yy = i * st + .2, half = G && yy < gh, c = () => r.pick(LOGS);
     for (const k of [-1, 1]) { kit.log(c(), 0, yy, k * s / 2, s + .7, rad, 0); if (half) for (const q of [-1, 1]) kit.log(c(), k * s / 2, yy + st / 2, q * (s / 4 + G / 2), s / 2 - G + .3, rad, PI / 2); else kit.log(c(), k * s / 2, yy + st / 2, 0, s + .7, rad, PI / 2); }
     if (half) for (const q of [-1, 1]) kit.log(c(), 0, yy, q * G, s, rad, 0); }
-  if (G) { kit.put('black', 0xffffff, .2, gh / 2, 0, .3, gh, G * 2); kit.put('box', 0x6b523a, -s / 2 + .5, gh / 2, 0, .2, gh, G * 1.9); }
+  if (G && o.open) for (const q of [-1, 1]) kit.put('box', 0x6b523a, -s / 2 - 1.1, gh / 2, q * (G + .1), G * 1.8, gh, .16);   // its leaves stand open: this is the way out for those who can get away
+  else if (G) { kit.put('black', 0xffffff, .2, gh / 2, 0, .3, gh, G * 2); kit.put('box', 0x6b523a, -s / 2 + .5, gh / 2, 0, .2, gh, G * 1.9); }
   const o2 = s + 1.5; for (const k of [-1, 1]) { kit.put('box', 0x5e4733, 0, h + .55, k * o2 / 2, o2, 1.1, .16); kit.put('box', 0x5e4733, k * o2 / 2, h + .55, 0, .16, 1.1, o2); for (const q of [-1, 1]) kit.post(0x57432f, k * o2 / 2 * .96, h, q * o2 / 2 * .96, 2.7, .14); for (let i = -1; i < 2; i++) { kit.put('black', 0xffffff, k * (s / 2 + .22), h * .72, i * s * .3, .08, .5, .22); kit.put('black', 0xffffff, i * s * .3, h * .72, k * (s / 2 + .22), .22, .5, .08); } }
   kit.put('box', 0x57432f, 0, h + .05, 0, o2, .16, o2); kit.put('pyr', 0x5a4a3c, 0, h + 2.7 + 1.9, 0, o2 + 1, 3.8, o2 + 1); kit.at = null;
 }
@@ -72,7 +73,7 @@ function buildCityWalls(kit){
         const an = .48; for (const s of [-1, 1]) { kit.put('box', r.pick(LOGS), -.08 + s * .98, floor + 3.1, 0, 2.25, .12, len + .1, 0, 0, -s * an); kit.put('snow', 0xffffff, -.08 + s * .96, floor + 3.3, 0, 2.2, .4, len + .05, 0, 0, -s * an); }
         kit.at = null; } } }
   const yawOn = (k, x, z) => { const P = LINES[k].pts, o = {}; lineDist(x, z, P, o); const i = Math.min(P.length - 2, Math.floor(o.at)); return Math.atan2(-(P[i + 1][0] - P[i][0]), -(P[i + 1][1] - P[i][1])); };
-  for (const k in GATES) { const g = GATES[k]; g.yaw = yawOn(g.line, g.x, g.z); if (!g.stone) tower(kit, g.x, g.z, g.yaw, {gate:true, s:7.6, h:k === 'volga' ? 11 : 10}); }
+  for (const k in GATES) { const g = GATES[k]; g.yaw = yawOn(g.line, g.x, g.z); if (!g.stone) tower(kit, g.x, g.z, g.yaw, {gate:true, open:k === 'trade', s:7.6, h:k === 'volga' ? 11 : 10}); }
   [[52, 111, 'south'], [84, 124, 'volga'], [170, 84, 'volga'], [176, 58, 'midSouth'], [222, 20, 'midSouth'], [304, -106, 'midEast'], [250, -178, 'midEast'], [122, -160, 'midNorth'], [32, -144, 'north'], [374, -154, 'eastSouth'], [330, -204, 'eastNorth'], [12, 79, 'south']].forEach(([x, z, k]) => tower(kit, x, z, yawOn(k, x, z), {s:6.2, h:k === 'volga' ? 10 : 8}));
 }
 function buildStoneworks(scene){

@@ -19,11 +19,13 @@ const TOUR = [
   [S5 + 6, [-48, 19, 60], [-6, 8.5, 33], [-50, 20, 62], [-9, 7, 34]],                      // the wall gives way
   [S5 + 22, [-64, 18, 62], [-28, -1, 35], [-60, 17, 60], [-26, 0, 35]],                    // the ditch fills
   [S5 + 30, [-70, 20, 66], [-24, -4, 33], [-52, 18, 64], [-10, 5, 34]],
-  [S5 + 43, [-84, 22, -136], [-28, 0, -98], [-76, 18, -130], [-24, 1, -98]],                // from the Lybed side
-  [S5 + 53, [-46, 21, 62], [-4, 8, 34], [-36, 23, 58], [0, 9, 32]],
-  [S6, [74, 19, -44], [58, -1, -2], [100, 21, -54], [84, -1, -14]],                               // back toward the middle town
-  [S6 + 10, [-6, 48, 84], [66, 0, -20], [-30, 52, 98], [58, 0, -22]],
-  [S6 + 21, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14]],
+  [S5 + 41, [-23, 20, 53], [0, 11, 34], [-17, 18.5, 49], [0, 11, 35]],                      // hand to hand on the wall
+  [S5 + 53, [-34, 13, -128], [-7, 0, -100], [-27, 11, -121], [-5, 0, -100]],                // at the Orinin Gate
+  [S5 + 63, [31, 14, 17], [10, 3, 34], [29, 12, 20], [12, 1, 33]],                         // the fight at the foot of the bank
+  [S5 + 78, [10.5, 14, -11], [15, 0, 14], [10, 12, -10], [15, 0, 11]],                       // the wall of shields
+  [S6 + 3, [47, 13, 4], [24, 0, 0], [52, 14, 0], [28, 0, 0]],                             // the street
+  [S6 + 14, [-6, 48, 84], [60, 0, -16], [-30, 52, 98], [56, 0, -20]],
+  [S6 + 26, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14]],
 ];
 const TURN = TOUR.map((s, i) => i ? clamp(Math.hypot(s[1][0] - TOUR[i - 1][3][0], s[1][2] - TOUR[i - 1][3][2]) / 30, 2.4, 5) : 0);   // seconds to pass from the shot before
 function tourAt(t, tall, calm, out, low){
@@ -35,7 +37,7 @@ function tourAt(t, tall, calm, out, low){
   out.pos.set(...p); out.tgt.set(...q); return out; }
 
 // ---------- names. A line from the eye is walked forward until it meets a building, a person or the ground ----------
-const PEOPLE = {prince:'Princes Vsevolod and Mstislav', captive:'Prince Vladimir, held captive', standard:'Mongol standard bearer', guard:'Warriors of the princes', sword:'Warriors of the princes', townBow:'Town archers', townSpear:'Townsmen under arms', townAxe:'Townsmen under arms', townHands:'Townspeople', woman:'Townspeople', priest:'Clergy', labour:'Labourers of the besiegers', camper:'People of the camp', pony:'Spare horses'};
+const PEOPLE = {noyan:'Möngke, grandson of Genghis Khan', prince:'Princes Vsevolod and Mstislav', captive:'Prince Vladimir, held captive', standard:'Mongol standard bearer', guard:'Warriors of the princes', sword:'Warriors of the princes', townBow:'Town archers', townSpear:'Townsmen under arms', townAxe:'Townsmen under arms', townHands:'Townspeople', woman:'Townspeople', priest:'Clergy', labour:'Labourers of the besiegers', camper:'People of the camp', pony:'Spare horses'};
 function makeNamer(sets, camera, height){
   const V = []; const add = (name, x, z, r, y0, y1, a, b) => V.push({name, x, z, r, y0, y1, a:a || 0, b:b || 1e9});
   const tops = {saviour:22, george:22, dormition:34, demetrius:29, nativity:24, convent:22, market:17}; for (const k in SITES) { const s = SITES[k]; add(s.name, s.x, s.z, Math.max(s.w, s.d) * .56, groundY(s.x, s.z), groundY(s.x, s.z) + tops[k]); } for (const k in GATES) { const q = GATES[k]; add(q.name, q.x, q.z, 4.6, groundY(q.x, q.z) - 1, groundY(q.x, q.z) + 13); }

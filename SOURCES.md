@@ -13,6 +13,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - [Z] S. V. Zagraevsky on the shapes of early church domes (opening pages and summary only): http://rusarch.ru/zagraevsky1.htm
 - [Ru] William of Rubruck, *Journey* (1253-55), Rockhill's translation, section on dwellings and carts: https://depts.washington.edu/silkroad/texts/rubruck.html
 - [Ca] John of Plano Carpini, *Journey* (1245-47), Rockhill's translation: https://depts.washington.edu/silkroad/texts/carpini.html
+- [RD] Rashid al-Din, *Collection of Chronicles*, vol. II (Russian translation), with its notes: https://www.vostlit.info/Texts/rus16/Rasidaddin_3/text2.phtml and https://www.vostlit.info/Texts/rus16/Rasidaddin_3/primtext2.phtml
 
 **Found but not read:** F. Veselov's 2024 article on the Mongol "poroki" at Vladimir. Only its listing was reachable.
 
@@ -40,8 +41,11 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - Steppe horses dig through snow to feed, as our tethered horses do. [Ca]
 - First day: they ask for Prince Yuri, the people of Vladimir shoot first and the Mongols answer, "do not shoot", then the captive Prince Vladimir is shown; they ride round the whole city and camp in sight of the Golden Gate. [C]
 - The New Town was set on fire, and the princes and people fled to the middle town. Bishop, princess and many others died in the Dormition. We show only distant smoke and one line of text. [C]
+- The people of the city "began to fight hard" while the engines beat the wall and arrows flew "without number"; Prince Vsevolod saw the battle growing fiercer. (Hypatian Chronicle, in [C])
 
 ## Disputed
+- **How long and how hard they fought inside the wall.** Laurentian says the New Town was taken soon, before midday, and that the princes and people fled to the middle town. Hypatian stresses hard fighting. We show a hard fight that ends in the same retreat. [C]
+- **"They fought fiercely", and Möngke fighting in person.** Rashid al-Din says this of "the city of Yuri the Great", taken in eight days. We take it to be Vladimir, Grand Prince Yuri's city, but the editor's note 197 suggests it might be read as Torzhok. The captions say "probably". [RD]
 - **Dome shape.** We use the "warrior's helmet" form. Zagraevsky argues that this form was invented in the 17th century and that onion domes already existed by the later 13th.
 - **The Dormition's four side domes.** One chronicle says Vsevolod gilded them (a later compilation quoted in [R]); Rappoport describes lead sheets on them. We show lead.
 - **The galleries of St Demetrius.** Built with the church, or about 1220, or in the 1230s; their western side is uncertain. [R]
@@ -54,6 +58,8 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - **How Vsevolod died.** The Hypatian account has him leave the city with gifts and be killed; Laurentian has him retreat to the middle town. [C]
 
 ## Artistic guesses
+- **The battle itself.** That there was hard fighting is recorded; how it went is not. The stand in the gap, the line at the foot of the bank, the wall of shields, the men holding the street, the fights outside the Orinin and Volga gates, and Möngke's place in them are ours.
+- **The dead and wounded.** No source we read counts them. Who falls, where and how many is decided by dice in the program. No blood is shown, and nobody unarmed is shown being killed.
 - **Weather.** We found no record of when it snowed. Snow over the camp and on the last night is ours.
 - **Sound.** All invented, including the bell before Sunday's service. No voices speak words.
 - **Reasons in the captions.** The events follow the chronicle; short reasons such as "nobody can leave" or "to keep the defenders down" are our plain reading.
@@ -69,7 +75,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - Two of the three stone throwers, and which parts of the wall they aim at. The number of machines is not recorded in what we read.
 - The riders on the frozen Lybed and Klyazma, the wooden shields at the side gates, the timber sledges.
 - The people in the streets, the clergy and worshippers outside the Dormition, and all clothing of townspeople.
-- **Numbers:** about 210 people in the city, 450 outside and 150 horses stand in for far larger, uncertain figures.
+- **Numbers:** about 280 people in the city, 450 outside and 150 horses stand in for far larger, uncertain figures.
 - **Distances in the city** are squeezed to about a third, and more in the far east, while buildings keep full size. So the churches look closer together than they were.
 - Heights without a source: the Dormition, the Nativity, St George, the Princess's Convent, the market church, the citadel wall and the river bluff (26 m here).
 - The Church of the Saviour's size and look: nothing of its walls survives, so it copies St George.

@@ -52,6 +52,22 @@ Object.assign(CLIP, {
   charge: gait(.62, 1.3, .24, a => Object.assign({}, SPEAR, SHIELD, {lsx:-.8, lsz:.12, le:-1.2, rsx:-.5, wx:.5})),
   climb: t => { const s = Math.sin(TAU * t), a = Math.max(0, s), b = Math.max(0, -s); return {tor:.36, head:-.45, lhx:-.35 - a * .95, lk:.45 + a * 1.1, rhx:-.35 - b * .95, rk:.45 + b * 1.1, lsx:-2.0 - b * .5, le:-.5, lsz:.15, rsx:-2.0 - a * .5, re:-.5, rsz:-.15, wx:.3}; },
 });
+// fighting, falling, wounded
+const READY = {tor:.16, lhx:-.6, lk:.75, rhx:.05, rk:.65, rsx:-.3, rsz:-.25, re:-1.3, wx:1.35, lsx:-.95, lsz:.1, le:-1.0}, READY_S = {tor:.12, lhx:-.5, lk:.6, rhx:.1, rk:.5, rsx:-1.0, rsz:-.3, re:-1.5, wx:-.1, lsx:-.9, lsz:.1, le:-1.0};
+const DOWN_B = {hy:.4, pitch:-1.52, lsx:-.2, lsz:1.0, le:-.3, rsx:.1, rsz:-1.15, re:-.35, lhx:-.12, lhz:.2, lk:.25, rhx:.05, rhz:-.22, rk:.05, head:.1, hdy:.5, wx:1.57, wy:.5, vx:-1.5};
+const DOWN_F = {hy:.42, pitch:1.5, lsx:-2.2, lsz:.5, le:-.5, rsx:-.5, rsz:-.8, re:-.6, lhx:.05, lhz:.22, lk:.1, rhx:-.15, rhz:-.15, rk:.4, head:-.1, hdy:.8, wx:1.57, wy:-.4, vx:1.5};
+const HURT = {hy:.44, lhx:-1.5, lhz:.3, lk:.35, rhx:-1.55, rhz:-.25, rk:1.1, tor:-.1, head:.45, rsx:-.35, rsz:.3, re:-1.5, lsx:.5, lsz:.35, le:-.1, wx:1.57, wy:.7, vx:-1.4}, KNEEL = {hy:1.5, lhx:-1.45, lk:1.45, rhx:.02, rk:1.5, tor:.42, head:.4, rsx:-.7, rsz:-.1, re:-1.1, wx:-.1, lsx:-.35, lsz:-.25, le:-1.4, vx:.3};
+Object.assign(CLIP, {
+  ready:  t => Object.assign({}, READY, {hdy:br(t, .15), lk:.75 + br(t, .06), tor:.16 + br(t, .03)}), readyS: t => Object.assign({}, READY_S, {hdy:br(t, .15), lk:.6 + br(t, .06), wx:-.1 + br(t, .12)}),
+  stab:   keyed([[0, READY], [.28, Object.assign({}, READY, {rsx:.35, re:-1.5, twist:-.3, tor:.05})], [.44, Object.assign({}, READY, {rsx:-1.3, re:-.12, wx:1.45, twist:.25, tor:.42, lhx:-.95, lk:.85, rhx:.5, rk:.12})], [.6, Object.assign({}, READY, {rsx:-1.25, re:-.15, wx:1.45, twist:.2, tor:.4, lhx:-.95, lk:.85, rhx:.5, rk:.12})], [1, READY]]),
+  slash:  keyed([[0, READY_S], [.28, Object.assign({}, READY_S, {rsx:-2.75, re:-.9, wx:-.8, tor:-.12, twist:-.25})], [.44, Object.assign({}, READY_S, {rsx:-1.0, re:-.12, wx:1.75, tor:.46, twist:.25, lhx:-.9, lk:.85, rhx:.45, rk:.12})], [.6, Object.assign({}, READY_S, {rsx:-.8, re:-.12, wx:1.9, tor:.46, twist:.25, lhx:-.9, lk:.85, rhx:.45, rk:.12})], [1, READY_S]]),
+  parry:  keyed([[0, READY], [.2, Object.assign({}, READY, {lsx:-1.6, le:-.75, lsz:.0, tor:-.05, wx:.7, rhx:.35, rk:.3})], [.6, Object.assign({}, READY, {lsx:-1.55, le:-.8, lsz:.0, tor:-.02, wx:.7, rhx:.35, rk:.3})], [1, READY]]),
+  reel:   keyed([[0, READY], [.25, Object.assign({}, READY, {tor:-.35, head:-.3, twist:.4, lsx:-.2, lsz:.7, rsx:.2, rsz:-.7, wx:.5, rhx:.5, rk:.3})], [1, READY]]),
+  dieB:   keyed([[0, READY], [.3, Object.assign({}, READY, {tor:-.4, head:-.3, lsx:-.6, lsz:.8, rsx:-.3, rsz:-.8, wx:.9, lhx:-.9, lk:1.4, rhx:-.4, rk:1.3})], [.72, DOWN_B], [1, DOWN_B]]),
+  dieF:   keyed([[0, READY], [.35, Object.assign({}, KNEEL, {lhx:-.5, lk:1.9, rhx:-.2, rk:1.75, hy:1.4, tor:.7})], [.78, DOWN_F], [1, DOWN_F]]),
+  sink:   keyed([[0, READY], [.45, KNEEL], [1, HURT]]), hurt: t => Object.assign({}, HURT, {head:.45 + br(t, .12), tor:-.1 + br(t, .05), hdy:br(t * 2, .12)}),
+  toKnee: keyed([[0, READY], [1, KNEEL]]), kneel: t => Object.assign({}, KNEEL, {head:.4 + br(t, .1), tor:.42 + br(t, .06)}),
+});
 // ---------- horses ----------
 // Same trick, other joints. Heights in the same units as people: withers about 1.33 m in life, drawn at the people's scale.
 const HL = {hip:2.75, up:1.35, low:1.4, fz:1.38, bz:-1.42, sx:.42};
@@ -75,7 +91,7 @@ const SEAT = 4.72, RIDE = {zo:.05, lhx:-.95, rhx:-.95, lhz:.5, rhz:-.5, lk:1.0, 
 const RIDER_ARMS = {spear:{rsx:-.3, rsz:-.28, re:-1.3, lsx:-.45, lsz:.05, le:-.85}, bow:{lsx:-.4, lsz:.3, le:-.75, vx:.75, rsx:-.5, rsz:-.02, re:-.8}, point:{rsx:-1.5, rsz:-.15, re:-.08, wx:1.45, lsx:-.45, lsz:.05, le:-.85}, bound:{rsx:-.55, rsz:.34, re:-.95, lsx:-.55, lsz:-.34, le:-.95, head:.3}};
 for (const g of ['stand', 'walk', 'trot', 'canter']) for (const a in RIDER_ARMS) CLIP['r_' + g + '_' + a] = t => Object.assign({hy:SEAT + horsePose(g, t).dy, tor:.04 + (g === 'trot' ? .1 : g === 'canter' ? .22 : 0), hdy:br(t, g === 'stand' ? .35 : .08)}, RIDE, RIDER_ARMS[a]);
 const FRAMES = 32, BONES = 13, CLIP_ROW = {}; Object.keys(CLIP).concat(Object.keys(HCLIP)).forEach((k, i) => { CLIP_ROW[k] = i * FRAMES; });
-const LOOPED = new Set(['stand', 'spear', 'sword', 'guard', 'walk', 'run', 'haul', 'basket', 'shootUp', 'shootLow', 'shootDown', 'drop', 'point', 'carryBeam', 'warm', 'sit', 'pray', 'groom', 'lead', 'hammer', 'charge', 'climb'].concat(Object.keys(CLIP).filter(k => k.startsWith('r_')), Object.keys(HCLIP)));
+const LOOPED = new Set(['stand', 'spear', 'sword', 'guard', 'walk', 'run', 'haul', 'basket', 'shootUp', 'shootLow', 'shootDown', 'drop', 'point', 'carryBeam', 'warm', 'sit', 'pray', 'groom', 'lead', 'hammer', 'charge', 'climb', 'ready', 'readyS', 'hurt', 'kneel'].concat(Object.keys(CLIP).filter(k => k.startsWith('r_')), Object.keys(HCLIP)));
 function boneMatrices(p0){   // same joint tree as the gym: body > torso > neck, shoulders > elbows > hands; body > hips > knees
   const p = Object.assign({}, STAND, p0); if (p.hy === null) p.hy = hipY(p);
   const M = (x, y, z, rx, ry, rz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new THREE.Vector3(1, 1, 1));
@@ -135,9 +151,10 @@ const KIND = {   // ----- defenders -----
   townHands:() => furHat(person({skirt:1.0, cuff:0xd8cdb6, beard:'hat', mitt:0x5a4632}), 'hat', 'hat*.8'),
   // ----- attackers -----
   bowman: () => quiver(bow(person({skirt:1.35, tache:true, belt:0xb08a3e, boot:0x2f2620, mitt:0x4b3a2c}).box('neck', 1.26, .4, 1.26, 0, .95, 0, 0x6e4c30).cyl('neck', .1, .56, .62, 6, 0, 1.44, 0, 'hat').box('neck', .22, .7, .34, .62, .45, -.1, 0x6e4c30).box('neck', .22, .7, .34, -.62, .45, -.1, 0x6e4c30), 1.65, true)),
-  lancer: () => { const b = person({skirt:1.3, tache:true, coat:'coat', belt:0x6e2018, boot:0x2f2620, mitt:0x4b3a2c}); for (let i = 0; i < 5; i++) b.box('torso', 1.24, .24, .74, 0, .42 + i * .3, 0, i % 2 ? 'hat' : 'hat*.72', .45);   // rows of small plates
+  lancer: lord => { const b = person({skirt:1.3, tache:true, coat:'coat', belt:0x6e2018, boot:0x2f2620, mitt:0x4b3a2c}); for (let i = 0; i < 5; i++) b.box('torso', 1.24, .24, .74, 0, .42 + i * .3, 0, i % 2 ? 'hat' : 'hat*.72', .45);   // rows of small plates
     for (const S of ['L', 'R']) { b.box(S + 's', .7, .26, .72, 0, -.02, 0, 'hat*.72', .45).box(S + 's', .7, .26, .72, 0, -.34, 0, 'hat', .45).box(S + 'h', .7, .26, .8, 0, -.25, 0, 'hat*.72', .45).box(S + 'h', .7, .26, .8, 0, -.62, 0, 'hat', .45); }
-    helm(aventail(b, 0x6a625a), 0x8f8d8a, .8, .7).box('neck', .16, .8, .16, 0, 2.45, 0, 0x7a1d18); return round(spear(b, 8.2, 0xaab0b8), 1.05); },
+    helm(aventail(b, 0x6a625a), 0x8f8d8a, .8, .7).box('neck', .16, .8, .16, 0, 2.45, 0, 0x7a1d18); return round(lord === true ? b : spear(b, 8.2, 0xaab0b8), 1.05); },
+  noyan: () => { const b = KIND.lancer(true); return b.box('torso', 1.5, 1.7, .16, 0, .6, -.5, 0x8a2320).box('right', .13, 2.4, .05, 0, 1.5, 0, 0xd6dae0, .9).box('right', .6, .12, .16, 0, .28, 0, 0xe0ac45, .9); },   // a commander in gilded plates, with a sword
   // a stocky steppe horse: big head, short legs, thick mane, winter coat. Slots: coat = body, hat = mane, tail and lower legs, shield = saddle cloth
   horse: saddle => { const b = new Body(); b.box('barrel', 1.32, 1.5, 3.3, 0, 3.5, 0, 'coat').box('barrel', 1.2, 1.42, .8, 0, 3.55, 1.75, 'coat').box('barrel', 1.38, 1.45, 1.1, 0, 3.6, -1.5, 'coat').box('barrel', 1.0, .3, 2.6, 0, 2.68, -.1, 'coat*.8');
     b.box('hneck', .62, 2.3, 1.05, 0, .95, .02, 'coat').box('hneck', .22, 2.35, .5, 0, 1.15, -.62, 'hat').box('hneck', .7, .5, .8, 0, .1, .1, 'coat');
@@ -171,8 +188,9 @@ Object.assign(WEAR, {
   women:{coat:[0x7a3a35, 0x44596a, 0x8a6a45, 0x5e6a4a, 0x9a8468, 0x6a4a5a], legs:[0x4b4238], hat:[0xd8cfc0, 0xc9b7a0, 0x9c3a30, 0xe2dccf, 0x8a6a52], shield:[0], skin:SKIN_E},
   clergy:{coat:[0x2f2a2c, 0x3a2f2c, 0x35303a], legs:[0x2a2624], hat:[0x8a8078, 0x5a4636, 0x3d2c20], shield:[0x241f20], skin:SKIN_E},
 });
+WEAR.noyan = {coat:[0x7a2420], legs:[0x3a2a26], hat:[0xc79a40], shield:[0xb08a3e], skin:[0xcf9f74]};
 WEAR.captive = {coat:[0xd8cdb8], legs:[0x4a3a34], hat:[0x6a4426], shield:[0], skin:[0xf0d4c0]};
-const WEAR_OF = {captive:'captive', pony:'horse', saddled:'horse', camper:'mongol', woman:'women', priest:'clergy', guard:'druz', sword:'druz', prince:'prince', townBow:'town', townSpear:'town', townAxe:'town', townHands:'town', bowman:'mongol', lancer:'lamel', labour:'labour', chief:'mongol', standard:'mongol'};
+const WEAR_OF = {noyan:'noyan', captive:'captive', pony:'horse', saddled:'horse', camper:'mongol', woman:'women', priest:'clergy', guard:'druz', sword:'druz', prince:'prince', townBow:'town', townSpear:'town', townAxe:'town', townHands:'town', bowman:'mongol', lancer:'lamel', labour:'labour', chief:'mongol', standard:'mongol'};
 
 const FIG_VS = `
   attribute vec3 aux; attribute vec4 iAnim; varying float vVis; attribute vec3 iC0, iC1, iC2, iC3, iC4; uniform sampler2D poses; uniform vec2 poseSize;

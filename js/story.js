@@ -1,7 +1,7 @@
 // The story clock: 0 to END seconds, six scenes. Who is on stage when, what has been built by then, and what light it stands in.
 // Nothing here remembers anything: ask for any second and you get the same picture, forwards or backwards.
 'use strict';
-const S1 = 0, S2 = 46, S3 = 88, S4 = 122, S5 = 154, S6 = 220, END = 262;
+const S1 = 0, S2 = 46, S3 = 88, S4 = 122, S5 = 154, S6 = 240, END = 290;
 const SCENES = [
   {t:S1, name:'The army arrives', date:'Tuesday 2 February', view:'arrival'},
   {t:S2, name:'Camp, and the ride to Suzdal', date:'3 to 5 February', view:'ride'},
@@ -30,12 +30,15 @@ const BEATS = [
   [S5 + 11.5, 'The log wall gives way', 'Arrows fly at the walkway to keep the defenders down.'],
   [S5 + 21.5, 'Brushwood and timber fill the ditch', 'The chronicle calls it “primet”. It becomes the way across.'],
   [S5 + 30, 'They cross beside the gate, by the Church of the Saviour', 'The Golden Gate itself is not broken open.'],
-  [S5 + 44, 'Others attack from the Lybed and the Klyazma', 'The city is struck from several sides at once.'],
-  [S5 + 54, 'The attackers come over the wall', 'The defenders can no longer hold the New Town.'],
-  [S6, 'The princes fall back to the middle town', 'Many people flee there with them.'],
-  [S6 + 10, 'Before midday the New Town is taken', 'It is set on fire.'],
-  [S6 + 22, 'The city falls', 'Many who sheltered in the Dormition Cathedral die in the fire.'],
-  [S6 + 33, 'The Golden Gate still stands today', 'Its white stone walls were finished in 1164.'],
+  [S5 + 41, 'The defenders step into the gap', 'On top of the wall they fight hand to hand.'],
+  [S5 + 53, 'Others attack from the Lybed and the Klyazma', 'At the Orinin Gate and the Volga Gate the defenders stand their ground.'],
+  [S5 + 64, 'The fight comes down into the city', 'Townsmen and the princes’ men meet the attackers at the foot of the bank.'],
+  [S5 + 71.5, '“They fought fiercely”', 'Rashid al-Din, historian of the Mongol khans, on “the city of Yuri the Great”, probably Vladimir.'],
+  [S5 + 79, 'A wall of shields closes the way to the street', 'The same history says Möngke, grandson of Genghis Khan, fought in person.'],
+  [S6 + 2, 'The princes fall back to the middle town', 'Their men hold the street so that others can get away.'],
+  [S6 + 14, 'Before midday the New Town is taken', 'It is set on fire. The dead and wounded of both sides lie where they fell.'],
+  [S6 + 27, 'The city falls', 'Many who sheltered in the Dormition Cathedral die in the fire.'],
+  [S6 + 40, 'The Golden Gate still stands today', 'Its white stone walls were finished in 1164.'],
 ];
 const beatAt = t => { let b = BEATS[0]; for (const q of BEATS) if (t >= q[0]) b = q; return b; };
 const sceneAt = t => { let k = 0; SCENES.forEach((s, i) => { if (t >= s.t) k = i; }); return k; };
