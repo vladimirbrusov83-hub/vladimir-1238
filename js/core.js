@@ -53,6 +53,7 @@ function winterMat(o, w){
         float gl = step(.9965, h21(floor(vWP.xz * 14.))) * clamp(1. - length(fwidth(vWP.xz)) * 9., 0., 1.); roughnessFactor = mix(roughnessFactor, .18, gl); }` : ''}
       ${w.snow ? `{ float n = vn(vWP.xz * 1.9 + vWP.y) * .6 + vn(vWP.xz * 6.3 + vWP.y * 3.) * .4;
         float s = smoothstep(.52, .74, wn.y + (n - .5) * .5) * ${w.snow.toFixed(2)};
+        s = mix(s, ${(.42 * w.snow).toFixed(3)} * smoothstep(-.3, .5, wn.y + .3), smoothstep(.22, .8, fwidth(wn.y)));   // logs thinner than a pixel get an even dusting, not sparkle
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.60, .66, .75), s); roughnessFactor = mix(roughnessFactor, .85, s); metalnessFactor *= 1. - s; }` : ''}`);
   };
   return m;

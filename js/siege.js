@@ -12,8 +12,8 @@ function beamAngle(c){   // c = seconds into the cycle
   if (c < 5.05) return A_REST; if (c < 5.9) { const u = (c - 5.05) / .85; return lerp(A_REST, A_END, Math.pow(u, 2.1) * (1.55 - .55 * u)); }
   if (c < 7.1) { const u = (c - 5.9) / 1.2; return lerp(A_END, 1.35, smooth(u)) + Math.sin(u * 9) * .1 * (1 - u); }
   return c < 8.8 ? lerp(1.35, A_REST, smooth((c - 7.1) / 1.7)) : A_REST; }
-function slingAngle(c){ const D = PI / 180; if (c < 5.05) return 4 * D; if (c < ENGINE.release) return lerp(4, 262, Math.pow((c - 5.05) / (ENGINE.release - 5.05), 1.5)) * D;
-  if (c < 6.3) return lerp(262, 400, smooth((c - ENGINE.release) / (6.3 - ENGINE.release))) * D; if (c < 7.3) return lerp(400, 450, smooth(c - 6.3)) * D; return c < 8.8 ? lerp(450, 364, smooth((c - 7.3) / 1.5)) * D : 4 * D; }   // 0 = toward the city, 90 = straight down
+function slingAngle(c){ const D = PI / 180; if (c < 5.05) return 171 * D; if (c < ENGINE.release) return lerp(171, 262, Math.pow((c - 5.05) / (ENGINE.release - 5.05), 1.5)) * D;
+  if (c < 6.3) return lerp(262, 400, smooth((c - ENGINE.release) / (6.3 - ENGINE.release))) * D; if (c < 7.3) return lerp(400, 450, smooth(c - 6.3)) * D; return c < 8.8 ? lerp(450, 531, smooth((c - 7.3) / 1.5)) * D : 171 * D; }   // 0 = toward the city, 90 = straight down
 function engineState(c){ const a = beamAngle(c), s = slingAngle(c), E = ENGINE, tip = [-Math.cos(a) * E.long, E.axle + Math.sin(a) * E.long], butt = [Math.cos(a) * E.short, E.axle - Math.sin(a) * E.short];
   const pouch = [tip[0] + Math.cos(s) * E.sling, Math.max(.35, tip[1] - Math.sin(s) * E.sling)]; return {a, tip, butt, pouch}; }
 const SHOTS = Array.from({length:LOOP / ENGINE.cycle}, (_, k) => { const r = rng(500 + k), p0 = (() => { const s = engineState(ENGINE.release); return eng(s.pouch[0], s.pouch[1], 0); })();
@@ -31,8 +31,8 @@ function buildEngine(kit){
   for (const s of [-1.5, 1.5]) { b([-3.6, .22, s], [3.4, .22, s], .2); b([-2.7, .3, s], [0, E.axle + .25, s], .17); b([2.7, .3, s], [0, E.axle + .25, s], .17); b([-1.55, 2.5, s], [1.55, 2.5, s], .11); b([0, .3, s], [0, E.axle, s], .14); }
   for (const f of [-3.3, 0, 3.1]) b([f, .3, -1.8], [f, .3, 1.8], .17);
   b([-1.4, 2.55, -1.5], [-1.4, 2.55, 1.5], .1); b([1.4, 2.55, -1.5], [1.4, 2.55, 1.5], .1); b([-2.6, .4, -1.5], [-.15, 5, 1.4], .07); b([-2.6, .4, 1.5], [-.15, 5, -1.4], .07);
-  b([0, E.axle, -1.9], [0, E.axle, 1.9], .13); b([-8.6, .1, -.45], [-2, .1, -.45], .1); b([-8.6, .1, .45], [-2, .1, .45], .1);   // axle and the trough the sling slides along
-  for (let i = 0; i < 26; i++) { const p = eng(-8.6 + r.r(-1, 1), 0, 3.6 + r.r(-.9, .9)); kit.put('box', r.pick([0x8c8a86, 0x9a968e, 0x77767a]), p[0], groundY(p[0], p[2]) + .2 + (i % 4 === 0 ? .32 : 0), p[2], .5, .42, .46, r() * 3, r() * 3, r()); }   // the heap of stones
+  b([0, E.axle, -1.9], [0, E.axle, 1.9], .13); b([-9.0, .1, -.45], [-3.4, .1, -.45], .1); b([-9.0, .1, .45], [-3.4, .1, .45], .1);   // axle and the trough the sling slides along
+  for (let i = 0; i < 26; i++) { const p = eng(-8.6 + r.r(-1, 1), 0, 5.2 + r.r(-.9, .9)); kit.put('box', r.pick([0x8c8a86, 0x9a968e, 0x77767a]), p[0], groundY(p[0], p[2]) + .2 + (i % 4 === 0 ? .32 : 0), p[2], .5, .42, .46, r() * 3, r() * 3, r()); }   // the heap of stones
 }
 
 // ---------- who is where. at(t, o) fills in position, facing and pose ----------
@@ -68,13 +68,13 @@ function peopleList(){
   const nDef = L.length;
   // ===== ATTACKERS: 80 =====
   const A = {side:'att'}, gy = (x, z) => surfaceY(x, z);
-  for (let i = 0; i < 16; i++) { const row = Math.floor(i / 4), f = 2.55 + row * 1.12 + (i % 2) * .12, s = (i % 4 - 1.5) * 1.18, p = eng(f, 0, s), lag = r.r(-.05, .05);            // rope crew
+  for (let i = 0; i < 16; i++) { const row = Math.floor(i / 4), f = 4.15 + row * 1.12 + (i % 2) * .12, s = (i % 4 - 1.5) * 1.18, p = eng(f, 0, s), lag = r.r(-.05, .05);            // rope crew
     const fig = add('labour', (t, o) => { const c = (t % ENGINE.cycle) - lag; o.x = p[0]; o.z = p[2]; o.y = gy(o.x, o.z); o.yaw = -aim - PI / 2; const k = c < 4.4 ? 0 : c < 5.05 ? 0 : c < 5.75 ? Math.pow((c - 5.05) / .7, 1.4) : c < 6.6 ? 1 : c < 8.2 ? 1 - smooth((c - 6.6) / 1.6) : 0;
       const idle = c < 3.6 ? 1 : c < 4.5 ? 1 - smooth((c - 3.6) / .9) : c > 8.2 ? smooth(clamp((c - 8.2) / .8, 0, 1)) : 0; if (idle > 0) { o.clip = 'pull'; o.ph = 0; o.clip2 = 'stand'; o.ph2 = 0; o.mix = idle; } else { o.clip = 'pull'; o.ph = k; } o.pull = k; }, {side:'att', rope:{f, s, i}}); }
-  { const near = eng(-3.2, 0, 1.15), far = eng(-3.6, 0, 3.4);                                                                                     // the loader steps in, sets the stone, steps clear
+  { const near = eng(-8.0, 0, 1.0), far = eng(-8.2, 0, 3.1);                                                                                     // the loader steps in, sets the stone, steps clear
     add('labour', (t, o) => { const c = t % ENGINE.cycle; const go = c < 1 ? 0 : c < 2.3 ? (c - 1) / 1.3 : c < 3.9 ? 1 : c < 4.8 ? 1 - (c - 3.9) / .9 : 0; o.x = lerp(far[0], near[0], go); o.z = lerp(far[2], near[2], go); o.y = gy(o.x, o.z); const inw = yawTo(far[0], far[2], near[0], near[2]);
       o.yaw = c > 3.9 && c < 4.9 ? inw + PI : inw; if (c > 2.3 && c < 3.9) { o.clip = 'load'; o.ph = (c - 2.3) / 1.6; } else if (go > 0 && go < 1) { o.clip = 'walk'; o.ph = go * 2.35 / WALK_LEN; } else { o.clip = 'stand'; o.ph = t * .15; } }, A);
-    const m = eng(2.2, 0, 4.6); add('chief', (t, o) => { const c = t % ENGINE.cycle; o.x = m[0]; o.z = m[2]; o.y = gy(o.x, o.z); o.yaw = yawTo(m[0], m[2], ...(([a, , b]) => [a, b])(eng(3, 0, 0))); if (c > 3.6 && c < 6.1) { o.clip = 'signal'; o.ph = (c - 3.6) / 2.5; } else { o.clip = 'stand'; o.ph = t * .15; } }, A); }   // 18
+    const m = eng(2.6, 0, 4.4); add('chief', (t, o) => { const c = t % ENGINE.cycle; o.x = m[0]; o.z = m[2]; o.y = gy(o.x, o.z); o.yaw = yawTo(m[0], m[2], ...(([a, , b]) => [a, b])(eng(3, 0, 0))); if (c > 3.6 && c < 6.1) { o.clip = 'signal'; o.ph = (c - 3.6) / 2.5; } else { o.clip = 'stand'; o.ph = t * .15; } }, A); }   // 18
   MANTLETS.forEach(m => { for (const s of [-.72, .72]) { const x = m.x - 1.5 - r() * .3, z = m.z + s; archer('bowman', x, gy(x, z), z, wallX(m.z) - 1, 13, m.z * .9 + r.r(-6, 6), 'att'); } });                                                                  // 20 archers behind 10 wooden shields
   for (let i = 0; i < 24; i++) { const x = -73 - Math.floor(i / 8) * 2.3 + r.r(-.25, .25), z = -36 + (i % 8) * 2.25 + r.r(-.25, .25); still('lancer', x, gy(x, z), z, PI / 2 + r.r(-.1, .1), r() < .25 ? 'guard' : 'spear', A); }                             // armoured men waiting for the way to open
   { const R = pathLoop(PRIMET_PATH), n = 10; for (let i = 0; i < n; i++) add('labour', (t, o) => { const s0 = t * 1.25 + i * R.L / n, s = R.at(s0, o); o.y = gy(o.x, o.z); const full = s > R.L - 2 || s < PRIMET_DROP; o.full = full; o.toss = s >= PRIMET_DROP ? (s - PRIMET_DROP) / 1.25 : -1;
@@ -112,7 +112,7 @@ const _v = new THREE.Vector3(), _X = new THREE.Vector3(1, 0, 0), _m = new THREE.
 function buildAction(scene, people){
   const wood = new Movers(scene, SHAPE.log, MAT.woodDry, 8, 'engine-beam'); for (let i = 0; i < 8; i++) wood.color(i, i < 2 ? 0xa98c62 : 0x8a6c48);
   const rope = new Movers(scene, SHAPE.box, MAT.woodDry, 48, 'ropes'); for (let i = 0; i < 48; i++) rope.color(i, 0xd6c49a);
-  const stoneG = paint(new THREE.IcosahedronGeometry(1, 0), () => 1), stones = new Movers(scene, stoneG, new THREE.MeshStandardMaterial({color:0x9a968e, roughness:.95}), 16, 'stones');
+  const stoneG = paint(new THREE.IcosahedronGeometry(1, 0), () => 1), stones = new Movers(scene, stoneG, new THREE.MeshStandardMaterial({color:0x9a968e, roughness:.95}), 24, 'stones');
   const loose = new Movers(scene, SHAPE.log, MAT.wood, LOOSE.length, 'loose-logs'); LOOSE.forEach((l, i) => loose.color(i, l.c));
   const chips = new Movers(scene, SHAPE.box, MAT.woodDry, 90, 'splinters'); for (let i = 0; i < 90; i++) chips.color(i, [0xc7a878, 0x8a6c48, 0xa88a5c][i % 3]);
   const arrows = new Movers(scene, SHAPE.box, MAT.woodDry, 80, 'arrows'); for (let i = 0; i < 80; i++) arrows.color(i, 0xd8c8a0);
@@ -130,7 +130,9 @@ function buildAction(scene, people){
     crew.forEach(p => { p.at(t, o); const k = o.clip2 ? 0 : o.pull, R = p.rope, h = lerp(2.42, .98, k), f = R.f - lerp(.24, .6, k); const top = eng(s.butt[0], s.butt[1], R.s * .42), hand = eng(f, h, R.s); rope.bar(top, hand, .042); const tail = eng(R.f - .45, .06, R.s + .22); if (h > .3) rope.bar(hand, tail, .035); }); rope.end();
     // the stone, and those that already fell
     stones.begin(); const st = stoneAt(t); if (st) stones.put(_m.compose(_p.set(...st.p), _q.setFromAxisAngle(spin, st.spin), _s.set(.36, .33, .35)));
-    SHOTS.forEach(S => { const w = t - S.hit; if (w > 0) { const f = fallenStone(S, w); stones.put(_m.compose(_p.set(f[0], f[1], f[2]), _q.setFromAxisAngle(spin, f[3]), _s.set(.4, .36, .38))); } }); stones.end();
+    SHOTS.forEach(S => { const w = t - S.hit; if (w > 0) { const f = fallenStone(S, w); stones.put(_m.compose(_p.set(f[0], f[1], f[2]), _q.setFromAxisAngle(spin, f[3]), _s.set(.4, .36, .38))); } });
+    droppers.forEach(p => { const D = p.drop, u = ((t + D.off) / D.T) % 1, w = (u - .56) * D.T; let f, y; if (w < 0) { const k = smooth(clamp(u / .35, 0, 1)), q = smooth(clamp((u - .5) / .06, 0, 1)); f = lerp(lerp(.8, .3, k), .85, q); y = D.p.y + lerp(lerp(.75, 2.3, k), 1.95, q); }   // heaved up from the walkway, then over the breastwork and down the bank
+      else { const v = Math.min(w, 1.35); f = .85 + 3.6 * v; y = Math.max(groundY(D.p.x - f, D.p.z) + .15, D.p.y + 1.95 + .6 * v - .5 * G9 * v * v); } const sc = .23 * (u > .93 ? (1 - u) / .07 : u < .04 ? u / .04 : 1); if (sc > .002) stones.put(_m.compose(_p.set(D.p.x - f, y, D.p.z), _q.setFromAxisAngle(spin, w > 0 ? Math.min(w, 1.35) * 4 : 0), _s.set(sc, sc, sc))); }); stones.end();
     // wall logs: in place until struck, then they tumble down the outer bank and stay there
     loose.begin(); LOOSE.forEach(l => { const w = l.hit === null ? -1 : t - l.hit; if (w <= 0) { qa.copy(l.q).multiply(base); loose.put(_m.compose(l.p, qa, _s.set(l.len, l.r, l.r))); return; }
       const u = Math.min(w, 1.5 + l.k), vx = -2.2 - l.k * 3.4, x = l.p.x + vx * u, z = l.p.z + (l.k - .4) * 2 * u, y = Math.max(groundY(x, z) + .16, l.p.y + 1.6 * u - .5 * G9 * u * u); const e = groundY(x - 1, z) - groundY(x + 1, z);
@@ -146,7 +148,6 @@ function buildAction(scene, people){
       if (show) for (let i = 0; i < 5; i++) { _q.setFromEuler(_e.set(tip, yaw, 0, 'YXZ')); const a = i / 5 * TAU; _p.set(x, y + Math.sin(a) * .15, z); _p.x += Math.cos(yaw) * 0 + Math.sin(yaw) * Math.cos(a) * .16; _p.z += Math.cos(yaw) * Math.cos(a) * .16; packs.put(_m.compose(_p, _q, _s.set(1.75, .085, .085))); } }); packs.end();
     baskets.begin(); runners.forEach(p => { p.at(t, o); if (!o.basket) return; const x = o.x + Math.sin(o.yaw) * .52, z = o.z + Math.cos(o.yaw) * .52; _q.setFromAxisAngle(_v.set(0, 1, 0), o.yaw); baskets.put(_m.compose(_p.set(x, o.y + 1.12, z), _q, _s.set(.62, .34, .42))); baskets.put(_m.compose(_p.set(x, o.y + 1.3, z), _q, _s.set(.5, .16, .32))); });
     baskets.end();
-    // stones dropped from the wall
   }};
 }
 // ---------- soft puffs: snow dust where the stone lands, smoke from the houses and torches. Each is a pure function of time ----------

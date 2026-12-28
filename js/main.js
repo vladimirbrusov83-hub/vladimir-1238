@@ -43,7 +43,7 @@ function init(){
   // quality steps down by itself when frames are slow
   let slow = 0, level = 0; const STEPS = [() => look && look.ao(false), () => { ratio = Math.min(ratio, 1); renderer.setPixelRatio(ratio); fit(); }, () => { L.sun.shadow.mapSize.set(1024, 512); if (L.sun.shadow.map) { L.sun.shadow.map.dispose(); L.sun.shadow.map = null; } }, () => look && look.set(false)];
   const fixed = /[?&]fixed\b/.test(Q);   // for measuring: keep full quality
-  function set(t){ clock = ((t % LOOP) + LOOP) % LOOP; people.update(clock); action.update(clock); torches.update(clock); puffs.update(clock); }
+  function set(t){ clock = ((t % LOOP) + LOOP) % LOOP; people.update(clock); action.update(clock); torches.update(clock); puffs.update(clock); const f = clamp(Math.min(clock, LOOP - clock) / .9, 0, 1).toFixed(2); if (stage.style.opacity !== f) stage.style.opacity = f; }   // dips to dark where the stretch repeats
   function draw(dt){ if (look) look.render(dt); else renderer.render(scene, camera); }
   let last = performance.now(), dirty = true;
   function frame(){ requestAnimationFrame(frame); const now = performance.now(), raw = (now - last) / 1000, dt = Math.min(.1, raw); last = now; if (document.hidden || window.__hold) return;

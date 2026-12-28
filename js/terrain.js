@@ -22,7 +22,7 @@ function groundY(x, z){
   const d = Math.abs(x - ditchX(z)); if (d < DITCH.half + 1.5) { const k = d < 3 ? 1 : 1 - sstep(3, DITCH.half + 1.5, d) * .15 - .85 * clamp((d - 3) / (DITCH.half - 2), 0, 1); y -= DITCH.depth * Math.max(0, k); }
   return y;
 }
-const BRIDGE = {x0:-52, x1:-25.5, y:.42, half:2.6};
+const BRIDGE = {x0:-52, x1:-23.6, y:.3, half:2.6};
 const onBridge = (x, z) => x > BRIDGE.x0 && x < BRIDGE.x1 && Math.abs(z) < BRIDGE.half + .5;
 const surfaceY = (x, z) => onBridge(x, z) ? BRIDGE.y : groundY(x, z);
 

@@ -34,7 +34,7 @@ function makeLights(scene, small){
 }
 function makeTorches(scene, kit){   // on the gate deck, in the passage, along the walkway and among the besiegers
   const w = GATE.x0 + 2.2, list = [[w, GATE.deck + 1.9, -4.7], [w, GATE.deck + 1.9, 4.7], [GATE.x0 + 1.3, GATE.lower + 2.2, -2.45], [GATE.x0 + 1.3, GATE.lower + 2.2, 2.45]];
-  for (const z of [-26.5, -44, 18, 48.5]) list.push([wallX(z) + WALL.inn - .2, WALL.floor + 1.95, z]); [[-66.5, 17], [-71.5, 32], [-67, -17], [-57, 5], [-61, 47]].forEach(([x, z]) => list.push([x, groundY(x, z) + 2.3, z]));
+  for (const z of [-26.5, -44, 18, 48.5]) list.push([wallX(z) + WALL.inn - .2, WALL.floor + 1.95, z]); [[-66.5, 17], [-73.5, 40.5], [-67, -17], [-57, 5], [-61, 47]].forEach(([x, z]) => list.push([x, groundY(x, z) + 2.3, z]));
   list.forEach(([x, y, z], i) => { const h = i < 8 ? 1.7 : 2.3; kit.post(0x4a3626, x, y - h, z, h, .05); kit.post(0x2a211b, x, y - .15, z, .3, .1); });
   TORCHES = list; const g = new THREE.OctahedronGeometry(.2, 1).scale(1, 2.1, 1), m = new THREE.MeshBasicMaterial({color:0xffffff}); m.color.setRGB(9, 3.6, .75); const im = new THREE.InstancedMesh(g, m, list.length); im.frustumCulled = false; im.name = 'flames'; scene.add(im);
   const lamps = [[-10.3, 11.4, 0, 1.5, 15], [-9.6, 19.6, 0, 1.1, 12], [-66.5, 2.9, 17, 1.3, 13]].map(([x, y, z, k, d]) => { const l = new THREE.PointLight(0xff8a3c, k, d, 2); l.position.set(x, y, z); l.k = k; scene.add(l); return l; });
