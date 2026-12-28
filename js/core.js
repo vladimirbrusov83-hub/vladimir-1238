@@ -27,19 +27,20 @@ const NOISE_GLSL = `
 // a normal three.js material that also knows about winter: snow settles on whatever faces up; stone gets courses of blocks; wood gets grain
 function winterMat(o, w){
   const m = new THREE.MeshStandardMaterial(Object.assign({roughness:.9, metalness:0}, o));
-  w = Object.assign({snow:0, ashlar:false, grain:false, ground:false}, w);
+  w = Object.assign({snow:0, ashlar:false, grain:false, ground:false, ice:false}, w);
   m.customProgramCacheKey = () => 'winter' + JSON.stringify(w);
   m.onBeforeCompile = sh => {
-    sh.vertexShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-      vec4 wp_ = vec4(transformed, 1.); vLP = position; vSeed = 0.;
+    sh.vertexShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'attribute float ice; varying float vIce;\n' : '') + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wp_ = vec4(transformed, 1.); vLP = position; vSeed = 0.; ${w.ice ? 'vIce = ice;' : ''}
       #ifdef USE_INSTANCING
         wp_ = instanceMatrix * wp_; vSeed = fract(dot(instanceMatrix[3].xyz, vec3(1.37, 2.11, .73)));
         vLP *= vec3(length(instanceMatrix[0].xyz), 1., 1.);
       #endif
       vWP = (modelMatrix * wp_).xyz;`);
-    sh.fragmentShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + NOISE_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    sh.fragmentShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'varying float vIce;\n' : '') + NOISE_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec3 wn = inverseTransformDirection(normal, viewMatrix);
-      ${w.grain ? `{ float g = vn(vec2(vLP.x * 1.1 + vSeed * 60., (vLP.y * 5. + vLP.z * 7.) * 1.6)) * .6 + vn(vec2(vLP.x * 4. + vSeed * 90., (vLP.y * 13. + vLP.z * 9.) * 1.6)) * .4;
+      ${w.grain ? `{ float k = smoothstep(.2, .7, fwidth(wn.y)); wn = normalize(mix(wn, vec3(wn.x, .1, wn.z) + 1e-4, k)); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }   // far away, a stack of round logs shades like a flat wall instead of flickering
+        { float g = vn(vec2(vLP.x * 1.1 + vSeed * 60., (vLP.y * 5. + vLP.z * 7.) * 1.6)) * .6 + vn(vec2(vLP.x * 4. + vSeed * 90., (vLP.y * 13. + vLP.z * 9.) * 1.6)) * .4;
         diffuseColor.rgb *= .62 + .72 * g; }` : ''}
       ${w.ashlar ? `{ vec3 a = abs(wn); vec2 u = a.y > .75 ? vWP.xz : (a.x > a.z ? vWP.zy : vWP.xy);
         float rh = .46, r = floor(u.y / rh), bw = .8 + .35 * h21(vec2(r, 3.)), cx = u.x / bw + h21(vec2(r, 9.)) * 7., c = floor(cx);
@@ -49,8 +50,11 @@ function winterMat(o, w){
         diffuseColor.rgb *= .86 + .22 * vn(u * vec2(.35, .16)); diffuseColor.rgb *= mix(vec3(.80, .79, .78), vec3(1.), smoothstep(-.5, 3.5, vWP.y + 2. * vn(u * .8))); }` : ''}
       ${w.ground ? `{ float fine = vn(vWP.xz * 3.1) * .5 + vn(vWP.xz * 9.) * .5; diffuseColor.rgb *= .93 + .13 * fine;
         vec3 bump = vec3(vn(vWP.xz * 1.7) - vn(vWP.xz * 1.7 + vec2(.35, 0.)), 0., vn(vWP.xz * 1.7) - vn(vWP.xz * 1.7 + vec2(0., .35)));
+        vec2 q = vWP.xz * vec2(.22, .5) + 11.; bump += vec3(vn(q) - vn(q + vec2(.12, 0.)), 0., vn(q) - vn(q + vec2(0., .2))) * 1.1; diffuseColor.rgb *= .9 + .14 * vn(q * .6);   // wind-packed drifts
         normal = normalize(normal + (viewMatrix * vec4(bump * .34, 0.)).xyz);
         float gl = step(.9965, h21(floor(vWP.xz * 14.))) * clamp(1. - length(fwidth(vWP.xz)) * 9., 0., 1.); roughnessFactor = mix(roughnessFactor, .18, gl); }` : ''}
+      ${w.ice ? `if (vIce > .01) { float dr = vn(vWP.xz * vec2(.045, .07)) * .6 + vn(vWP.xz * vec2(.16, .22) + 7.) * .3 + vn(vWP.xz * .7) * .1, bare = smoothstep(.34, .48, dr) * vIce;   // wind has swept parts of the river bare
+        float crack = smoothstep(.035, .0, abs(vn(vWP.xz * .11 + 3.) - .5)) * .35; vec3 deep = vec3(.115, .185, .235) * (1. + crack); diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(.40, .49, .60), vIce * .85), deep, bare); roughnessFactor = mix(roughnessFactor, .2, bare); }` : ''}
       ${w.snow ? `{ float n = vn(vWP.xz * 1.9 + vWP.y) * .6 + vn(vWP.xz * 6.3 + vWP.y * 3.) * .4;
         float s = smoothstep(.52, .74, wn.y + (n - .5) * .5) * ${w.snow.toFixed(2)};
         s = mix(s, ${(.42 * w.snow).toFixed(3)} * smoothstep(-.3, .5, wn.y + .3), smoothstep(.22, .8, fwidth(wn.y)));   // logs thinner than a pixel get an even dusting, not sparkle
@@ -61,11 +65,12 @@ function winterMat(o, w){
 const MAT = {
   wood:  winterMat({color:0xffffff, vertexColors:true, roughness:.92}, {snow:.95, grain:true}),
   woodDry: winterMat({color:0xffffff, vertexColors:true, roughness:.9}, {grain:true}),
-  stone: winterMat({color:0xd9cfbb, roughness:.86}, {snow:.9, ashlar:true}),
+  stone: winterMat({color:0xd7d0c1, roughness:.86}, {snow:.9, ashlar:true}),
   trim:  winterMat({color:0xdfd6c4, roughness:.84}, {snow:.9}),
   dark:  new THREE.MeshStandardMaterial({color:0x14110f, roughness:1}),
   gold:  winterMat({color:0xe2a63a, roughness:.27, metalness:1}, {snow:0}),
   copper:winterMat({color:0xdc9636, roughness:.34, metalness:.9, emissive:0x7a4410, emissiveIntensity:.32}, {snow:0}),
+  lead:  winterMat({color:0x8d959e, roughness:.5, metalness:.45}, {snow:.75}),
   iron:  new THREE.MeshStandardMaterial({color:0x4b4d52, roughness:.5, metalness:.8}),
   snow:  winterMat({color:0xc6d0de, roughness:.85}, {ground:true}),
 };
@@ -79,11 +84,14 @@ const SHAPE = {
   box: paint(new THREE.BoxGeometry(1, 1, 1), () => 1),
   cone: paint(new THREE.ConeGeometry(1, 1, 7), (x, y) => .75 + .5 * (y + .5)),
 };
-SHAPE.snowcap = (() => { const g = new THREE.BoxGeometry(1, 1, 1, 9, 1, 5), p = g.attributes.position;   // a soft pillow of snow, flat underneath
+const snowcap = (nx, nz) => { const g = new THREE.BoxGeometry(1, 1, 1, nx, 1, nz), p = g.attributes.position;   // a soft pillow of snow, flat underneath
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ex = 1 - Math.pow(Math.abs(x) * 2, 6), ez = 1 - Math.pow(Math.abs(z) * 2, 5);
     if (y > 0) p.setXYZ(i, x * .985, -.5 + (.25 + .75 * Math.sqrt(Math.max(0, ex * ez))) * (.82 + .3 * noise2(x * 5 + 3, z * 4 + 9)), z * .985);
     else p.setXYZ(i, x, y, z); }
-  g.computeVertexNormals(); return g; })();
+  g.computeVertexNormals(); return g; };
+SHAPE.snowcap = snowcap(9, 5); SHAPE.snowLo = snowcap(4, 3);
+SHAPE.logLo = paint(new THREE.CylinderGeometry(1, 1, 1, 5).rotateZ(PI / 2), (x, y, z, nx) => Math.abs(nx) > .9 ? [2.3, 1.95, 1.5] : 1);     // lighter shapes for the parts of the city you only see from afar
+SHAPE.pyr = paint(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(PI / 4), () => 1);
 
 class Bucket {   // many copies of one shape, one draw call
   constructor(geo, mat, o){ this.geo = geo; this.mat = mat; this.o = o || {}; this.m = []; this.c = []; }
@@ -93,7 +101,7 @@ class Bucket {   // many copies of one shape, one draw call
     im.frustumCulled = false; im.castShadow = this.o.cast !== false; im.receiveShadow = true; im.name = name || ''; scene.add(im); this.mesh = im; return im; }
 }
 class Kit {   // logs, planks, snow caps and cones for everything wooden in the model
-  constructor(){ this.b = {log:new Bucket(SHAPE.log, MAT.wood), box:new Bucket(SHAPE.box, MAT.wood), snow:new Bucket(SHAPE.snowcap, MAT.snow), cone:new Bucket(SHAPE.cone, MAT.wood),
+  constructor(lo){ this.lo = lo; this.b = {log:new Bucket(lo ? SHAPE.logLo : SHAPE.log, MAT.wood), box:new Bucket(SHAPE.box, MAT.wood), snow:new Bucket(lo ? SHAPE.snowLo : SHAPE.snowcap, MAT.snow), pyr:new Bucket(SHAPE.pyr, MAT.wood), cone:new Bucket(SHAPE.cone, MAT.wood),
     dry:new Bucket(SHAPE.box, MAT.woodDry), stick:new Bucket(SHAPE.log, MAT.woodDry), black:new Bucket(SHAPE.box, MAT.dark, {cast:false})}; this.at = null; }
   put(kind, c, x, y, z, sx, sy, sz, rx, ry, rz){ const m = mtx(x, y, z, rx, ry, rz, sx, sy, sz); if (this.at) m.premultiply(this.at); return this.b[kind].add(m, c); }
   log(c, x, y, z, len, r, ry, rz){ return this.put('log', c, x, y, z, len, r, r, 0, ry, rz); }
@@ -101,7 +109,8 @@ class Kit {   // logs, planks, snow caps and cones for everything wooden in the 
   beam(c, a, b, r, kind){ const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(); d.divideScalar(L);
     const m = new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d), new THREE.Vector3(L, r, r));
     if (this.at) m.premultiply(this.at); return this.b[kind || 'log'].add(m, c); }
-  build(scene){ for (const k in this.b) this.b[k].build(scene, 'kit-' + k); }
+  build(scene, name){ for (const k in this.b) { const b = this.b[k]; if (!b.m.length) continue; b.geo = b.geo.clone();   // its own copy, so each quarter of the city can be skipped when it is out of view
+      const box = new THREE.Box3(), v = new THREE.Vector3(); b.m.forEach(m => box.expandByPoint(v.setFromMatrixPosition(m))); b.geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); b.geo.boundingSphere.radius += 9; b.build(scene, 'kit-' + (name || '') + k).frustumCulled = true; } }
 }
 const LOGS = [0x6d5138, 0x7a5c40, 0x5e4733, 0x84684a, 0x6a5444, 0x57432f, 0x75604c];
 
