@@ -11,6 +11,10 @@ const VIEWS = {
   town: {name:'Behind the wall', wide:{pos:[62, 30, -40], tgt:[14, 6, 4]}, tall:{pos:[72, 38, -46], tgt:[14, 7, 4]}},
   city: {name:'The whole city', wide:{pos:[-135, 215, 335], tgt:[158, -25, -28]}, tall:{pos:[-235, 400, 520], tgt:[132, -25, -20]}},
   cathedrals: {name:'The cathedrals', wide:{pos:[128, 38, 92], tgt:[206, 8, -22]}, tall:{pos:[112, 52, 116], tgt:[206, 8, -22]}},
+  camp: {name:'The camp', wide:{pos:[-104, 27, 4], tgt:[-146, 1, -52]}, tall:{pos:[-98, 38, 14], tgt:[-144, 1, -50]}},
+  over: {name:'Camp to city', wide:{pos:[-206, 40, 18], tgt:[-80, 0, -10]}, tall:{pos:[-214, 50, 10], tgt:[-90, 0, -12]}},
+  north: {name:'Orinin Gate attack', wide:{pos:[-78, 19, -133], tgt:[-26, 0, -98]}, tall:{pos:[-92, 32, -138], tgt:[-28, 0, -99]}},
+  volga: {name:'Volga Gate attack', wide:{pos:[88, 0, 192], tgt:[134, -20, 138]}, tall:{pos:[88, 10, 206], tgt:[133, -20, 138]}},
   river: {name:'From the Klyazma', wide:{pos:[92, 2, 214], tgt:[190, 2, 14]}, tall:{pos:[84, 14, 250], tgt:[186, 0, 20]}},
 };
 function init(){
@@ -19,12 +23,13 @@ function init(){
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x5d6480, 125, 900); scene.environment = makeEnv(renderer); makeSky(scene); const L = makeLights(scene, small);
   // ground worn by feet and sledges: the road, the town street, the engine, the fetching path
   const line = (z0, w, xa, xb) => (x, z) => x > xa && x < xb ? sstep(w, w * .4, Math.abs(z - z0)) : 0, spot = (cx, cz, R) => (x, z) => sstep(R, R * .35, Math.hypot(x - cx, z - cz));
-  buildTerrain(scene, [line(0, 3.4, -176, 57), (x, z) => { if (x < 56 && Math.abs(z) < 40) return 0; let v = 0; for (const s of STREETS) { const d = lineDist(x, z, s.pts); v = Math.max(v, sstep(s.w + 1.2, s.w * .5, d)); } return v * .9; }, line(BREACH_Z, 4.2, -72, -36), spot(ENGINE.x, ENGINE.z, 10), (x, z) => x > 12.6 && x < 18 && Math.abs(z) < 60 ? .75 : 0, spot(-76, -28, 13), ...MANTLETS.map(m => spot(m.x - 1.5, m.z, 3))]);
-  const kit = new Kit(); buildGate(scene, kit); buildWall(kit, scene); buildBridge(kit); SMOKES = buildTown(kit); buildTrees(kit); buildEngine(kit); buildSiegeProps(kit); const torches = makeTorches(scene, kit); kit.build(scene, 'front-');
+  buildTerrain(scene, [line(0, 3.4, -176, 57), (x, z) => { if (x < 56 && Math.abs(z) < 40) return 0; let v = 0; for (const s of STREETS) { const d = lineDist(x, z, s.pts); v = Math.max(v, sstep(s.w + 1.2, s.w * .5, d)); } return v * .9; }, line(BREACH_Z, 4.2, -72, -36), spot(ENGINE.x, ENGINE.z, 10), (x, z) => x > 12.6 && x < 18 && Math.abs(z) < 60 ? .75 : 0, spot(-76, -28, 13), ...MANTLETS.map(m => spot(m.x - 1.5, m.z, 3)), ...CAMP.fires.map(f => spot(f.x, f.z, 4.5)), ...CAMP.lines.map(l => (x, z) => x > l.x0 - 2 && x < l.x1 + 2 ? sstep(4.5, 2, Math.abs(z - l.z)) * .8 : 0), spot(BATU.x, BATU.z + 11, 9), spot(ENGINE_N.x, ENGINE_N.z, 10), spot(ENGINE_S.x, ENGINE_S.z, 10), (x, z) => { const d = Math.max(Math.abs(x + 105.5) - 6, Math.abs(z - 47) - 41); return x < -95 && z > 2 ? sstep(2.6, .8, Math.abs(d)) * .8 : 0; }, spot(-141, 23, 14), spot(-141, 41, 14), spot(-59, -101, 9), spot(118, 155, 9), line(-10, 2.4, -160, -108)]);
+  const kit = new Kit(); buildGate(scene, kit); buildWall(kit, scene); buildBridge(kit); SMOKES = buildTown(kit); buildTrees(kit); buildEngine(kit, ENGINE); buildSiegeProps(kit); const torches = makeTorches(scene, kit, CAMP.fires); kit.build(scene, 'front-');
   buildChurches(scene); const kits = {newTown:new Kit(true), middle:new Kit(true), east:new Kit(true), walls:new Kit(true), woods:new Kit(true)}; buildCityWalls(kits.walls); buildStoneworks(scene); const made = buildCityHouses(kits, SMOKES); buildSpur(kits.walls, SMOKES); const firs = buildWoods(kits.woods);
   for (const k in kits) kits[k].build(scene, k + '-'); mergeStatic(scene);
+  for (const [E, n] of [[ENGINE_N, 'north'], [ENGINE_S, 'south']]) { const g = new THREE.Group(), k = new Kit(); g.name = 'engine-' + n; buildEngine(k, E, n === 'north' ? 9 : 10); k.build(g, 'engine-' + n + '-'); scene.add(g); } buildCamp(scene, SMOKES); buildSideProps(scene);
   { L.sun.castShadow = true; renderer.setRenderTarget(new THREE.WebGLRenderTarget(4, 4)); renderer.render(scene, new THREE.PerspectiveCamera(30, 1, 1, 10)); renderer.setRenderTarget(null); L.city.shadow.autoUpdate = false; }   // the city's own shadows are drawn once, before anything that moves is added
-  const list = peopleList(), people = buildFigures(scene, list), action = buildAction(scene, list), puffs = makePuffs(scene);
+  const first = peopleList(), sets = [buildFigures(scene, first)], groups = crowdGroups(); groups.forEach(g => sets.push(buildFigures(scene, g.list, g))); const list = first.concat(...groups.map(g => g.list)), people = {count:list.length, sets, update(t){ for (const s of sets) s.update(t); }}, action = buildAction(scene, list), puffs = makePuffs(scene);
 
   const camera = new THREE.PerspectiveCamera(34, 1, 1.5, 2600); let look = null;
   try { look = makeLook(renderer, scene, camera); if (/[?&]plain\b/.test(Q)) look.set(false); } catch (e) { console.warn('film look off:', e.message); look = null; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputEncoding = THREE.sRGBEncoding; }
@@ -58,7 +63,7 @@ function init(){
     if (fly) { fly.u = Math.min(1, fly.u + dt / 1.6); const k = smooth(fly.u); camera.position.lerpVectors(fly.p0, fly.v.pos, k); controls.target.lerpVectors(fly.t0, fly.v.tgt, k); if (fly.u >= 1) fly = null; }
     controls.update(); const p = camera.position, g = p.x > LAND.x0 && p.x < LAND.x1 && p.z > LAND.z0 && p.z < LAND.z1 ? groundY(p.x, p.z) + 1.2 : LAND.base + 1; if (p.y < g) p.y = g; draw(dt); }
   set(clock); draw(0); msg.remove(); frame();
-  window.__v = {made, firs, renderer, scene, camera, controls, people, list, look, L, set, draw, VIEWS, level:() => level, clock:() => clock, info:() => renderer.info};
+  window.__v = {first, groups, action, made, firs, renderer, scene, camera, controls, people, list, look, L, set, draw, VIEWS, level:() => level, clock:() => clock, info:() => renderer.info};
 }
 try { init(); } catch (e) { console.error(e); msg.textContent = '3D view could not start on this device: ' + e.message; }
 })();
