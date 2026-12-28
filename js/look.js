@@ -1,6 +1,6 @@
 // The film look, carried over from the gym diorama (github.com/vladimirbrusov83-hub/thegym) and retuned for metres and snow:
 // corner shadows (ambient occlusion), glow, colour grade, edge smoothing.
-function makeLook(renderer, scene, camera){
+function makeLook(renderer, scene, camera, small){
   const gl2 = renderer.capabilities.isWebGL2, ftype = gl2 ? THREE.HalfFloatType : THREE.UnsignedByteType, L = THREE.LinearFilter;
   const target = (o) => new THREE.WebGLRenderTarget(1, 1, Object.assign({type:ftype, minFilter:L, magFilter:L, format:THREE.RGBAFormat, depthBuffer:false}, o));
   const main = target({depthBuffer:true}); main.depthTexture = new THREE.DepthTexture(1, 1); main.depthTexture.type = THREE.UnsignedIntType;
@@ -12,33 +12,34 @@ function makeLook(renderer, scene, camera){
   const shader = (fs, u) => new THREE.ShaderMaterial({vertexShader:VS, fragmentShader:'varying vec2 vUv;\n' + fs, uniforms:u, depthTest:false, depthWrite:false});
   const run = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(qScene, qCam); };
   const V2 = () => ({value:new THREE.Vector2()});
-  const LOOK = {exposure:1.0, ao:.85, aoRadius:1.5, bloom:.22, threshold:1.5, sat:1.12, contrast:.26, vignette:.34};
+  const LOOK = {exposure:1.0, ao:.94, aoRadius:1.5, aoWide:8, knee:.3, bloom:.22, threshold:1.5, sat:1.12, contrast:.26, vignette:.34};
 
   // corner shadows: for each pixel, how much of the half-sphere above the surface is blocked by nearby geometry (depth only, so
   // see-through walls that stop writing depth don't count)
   const aoM = shader(`
-    uniform sampler2D tDepth; uniform mat4 proj, invProj; uniform vec2 texel; uniform float radius;
+    uniform sampler2D tDepth; uniform mat4 proj, invProj; uniform vec2 texel; uniform float radius, wide;
     vec3 vpos(vec2 uv){ vec4 p = invProj * vec4(vec3(uv, texture2D(tDepth, uv).x) * 2. - 1., 1.); return p.xyz / p.w; }
     void main(){
-      if (texture2D(tDepth, vUv).x >= 1.) { gl_FragColor = vec4(1.); return; }
-      vec3 P = vpos(vUv);
-      vec3 px = vpos(vUv + vec2(texel.x, 0.)) - P, nx = P - vpos(vUv - vec2(texel.x, 0.));
-      vec3 py = vpos(vUv + vec2(0., texel.y)) - P, ny = P - vpos(vUv - vec2(0., texel.y));
+      vec2 at = (floor(vUv / texel - .25) + .5) * texel;   // this pass is half size, so its pixels fall between four depth pixels: always take the same one, or flat ground stripes
+      if (texture2D(tDepth, at).x >= 1.) { gl_FragColor = vec4(1.); return; }
+      vec3 P = vpos(at);
+      vec3 px = vpos(at + vec2(texel.x, 0.)) - P, nx = P - vpos(at - vec2(texel.x, 0.));
+      vec3 py = vpos(at + vec2(0., texel.y)) - P, ny = P - vpos(at - vec2(0., texel.y));
       vec3 N = normalize(cross(abs(px.z) < abs(nx.z) ? px : nx, abs(py.z) < abs(ny.z) ? py : ny));
       float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
       vec3 T = normalize(cross(N, abs(N.y) < .9 ? vec3(0., 1., 0.) : vec3(1., 0., 0.))), B = cross(N, T);
-      float occ = 0., bias = .02 - P.z * .0015;
-      for (int i = 0; i < 12; i++) {
-        float fi = float(i), u = (fi + .5) / 12., a = n * 6.2831853 + fi * 2.3999632;
+      float occ = 0., occW = 0., bias = .02 - P.z * .0015;
+      for (int i = 0; i < NEAR + WIDE; i++) {   // first the creases (radius), then the broad shade under eaves, along walls and between houses (wide)
+        bool big = i >= NEAR; float R = big ? wide : radius, fi = float(big ? i - NEAR : i), u = (fi + .5) / float(big ? WIDE : NEAR), a = n * 6.2831853 + fi * 2.3999632;
         vec3 dir = T * cos(a) * sqrt(u) + B * sin(a) * sqrt(u) + N * sqrt(1. - u);
-        vec3 S = P + dir * radius * mix(.12, 1., fract(fi * .618 + n));
+        vec3 S = P + dir * R * mix(.12, 1., fract(fi * .618 + n));
         vec4 c = proj * vec4(S, 1.); vec2 suv = c.xy / c.w * .5 + .5;
         if (suv.x < 0. || suv.x > 1. || suv.y < 0. || suv.y > 1.) continue;
         float sz = vpos(suv).z;
-        occ += step(S.z + bias, sz) * smoothstep(0., 1., radius / abs(P.z - sz));
+        float o = step(S.z + bias * (big ? 3. : 1.), sz) * smoothstep(0., 1., R / abs(P.z - sz)); if (big) occW += o; else occ += o;
       }
-      gl_FragColor = vec4(vec3(1. - occ / 12.), 1.);
-    }`, {tDepth:{value:main.depthTexture}, proj:{value:new THREE.Matrix4()}, invProj:{value:new THREE.Matrix4()}, texel:V2(), radius:{value:LOOK.aoRadius}});
+      gl_FragColor = vec4(vec3((1. - occ / float(NEAR)) * pow(1. - .9 * occW / float(WIDE), 1.9)), 1.);
+    }`, {tDepth:{value:main.depthTexture}, proj:{value:new THREE.Matrix4()}, invProj:{value:new THREE.Matrix4()}, texel:V2(), radius:{value:LOOK.aoRadius}, wide:{value:LOOK.aoWide}}); aoM.defines = small ? {NEAR:8, WIDE:6} : {NEAR:12, WIDE:12};
   // soften the noisy result without bleeding across edges (a person in front of a wall keeps a clean outline)
   const blurAoM = shader(`
     uniform sampler2D tAO, tDepth; uniform vec2 texel; uniform float near, far;
@@ -63,12 +64,13 @@ function makeLook(renderer, scene, camera){
       gl_FragColor = vec4(c, 1.); }`, {tIn:{value:null}, dir:V2()});
   // the grade: corner shadows in, glow added, filmic tone curve, a touch more colour, cool shadows / warm highlights, soft vignette
   const gradeM = shader(`
-    uniform sampler2D tColor, tAO, tB4, tB8; uniform float exposure, aoAmt, bloom, sat, contrast, vig, aspect;
+    uniform sampler2D tColor, tAO, tB4, tB8; uniform float exposure, aoAmt, bloom, sat, contrast, vig, aspect, knee;
     vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
     vec3 toSRGB(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }
     void main(){
       vec3 c = texture2D(tColor, vUv).rgb;
-      c *= mix(1., texture2D(tAO, vUv).r, aoAmt);
+      float b = max(c.r, max(c.g, c.b)); c *= mix(1., texture2D(tAO, vUv).r, aoAmt * mix(1., .62, smoothstep(.5, 1.5, b)));   // direct sun reaches into corners, so they darken less there
+      b = max(c.r, max(c.g, c.b)); if (b > knee) c *= (knee + (b - knee) / (1. + (b - knee) * 1.15)) / b;   // sunlit snow keeps its relief instead of burning out to white
       c += (texture2D(tB4, vUv).rgb + texture2D(tB8, vUv).rgb) * bloom;
       c = aces(c * exposure * 1.6);
       float l = dot(c, vec3(.2126, .7152, .0722));
@@ -79,7 +81,7 @@ function makeLook(renderer, scene, camera){
       vec2 d = (vUv - .5) * vec2(aspect, 1.); c *= 1. - vig * smoothstep(.2, 1.1, dot(d, d) * 1.6);
       c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
       gl_FragColor = vec4(c, 1.);
-    }`, {tColor:{value:main.texture}, tAO:{value:aoB.texture}, tB4:{value:b4b.texture}, tB8:{value:b8b.texture}, exposure:{value:LOOK.exposure},
+    }`, {tColor:{value:main.texture}, tAO:{value:aoB.texture}, tB4:{value:b4b.texture}, tB8:{value:b8b.texture}, exposure:{value:LOOK.exposure}, knee:{value:LOOK.knee},
       aoAmt:{value:LOOK.ao}, bloom:{value:LOOK.bloom}, sat:{value:LOOK.sat}, contrast:{value:LOOK.contrast}, vig:{value:LOOK.vignette}, aspect:{value:1}});
   // smoothing of jagged edges (FXAA), straight to the screen
   const fxaaM = shader(`

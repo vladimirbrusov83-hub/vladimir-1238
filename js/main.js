@@ -49,7 +49,7 @@ function init(){
     const e = envs[l.envKind]; if (scene.environment !== e) scene.environment = e; const k = l.envKind === 'night' ? l.env * 5 : l.env; mats.forEach((b, m) => { m.envMapIntensity = b * k; }); const g = clamp(.10 + l.env * .9, 0, 1); puffs.lit.set(g, g * (l.stars > .5 ? 1.05 : 1), g * (l.stars > .5 ? 1.25 : 1)); return l; }
 
   let look = null;
-  try { look = makeLook(renderer, scene, camera); if (/[?&]plain\b/.test(Q)) look.set(false); } catch (e) { console.warn('film look off:', e.message); look = null; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputEncoding = THREE.sRGBEncoding; }
+  try { look = makeLook(renderer, scene, camera, small); if (/[?&]plain\b/.test(Q)) look.set(false); } catch (e) { console.warn('film look off:', e.message); look = null; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputEncoding = THREE.sRGBEncoding; }
   const controls = new THREE.OrbitControls(camera, renderer.domElement); Object.assign(controls, {enableDamping:true, dampingFactor:.08, screenSpacePanning:false, minDistance:9, maxDistance:1600, maxPolarAngle:1.5, autoRotateSpeed:.4});
   const tall = () => innerWidth < innerHeight, V = k => { const v = VIEWS[k][tall() ? 'tall' : 'wide']; return {pos:new THREE.Vector3(...v.pos), tgt:new THREE.Vector3(...v.tgt)}; };
   camera.position.copy(V('hero').pos); controls.target.copy(V('hero').tgt); controls.update();
