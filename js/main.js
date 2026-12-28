@@ -9,7 +9,7 @@ const VIEWS = {
   wall: {name:'Log wall and ditch', wide:{pos:[-45, 21, 58], tgt:[-6, 9, 31]}, tall:{pos:[-52, 24, 64], tgt:[-6, 9, 30]}},
   gate: {name:'Gate close up', wide:{pos:[-43, 17, 21], tgt:[-8, 13.5, 0]}, tall:{pos:[-55, 20, 24], tgt:[-8, 14, 0]}},
   town: {name:'Behind the wall', wide:{pos:[62, 30, -40], tgt:[14, 6, 4]}, tall:{pos:[72, 38, -46], tgt:[14, 7, 4]}},
-  city: {name:'The whole city', wide:{pos:[-135, 215, 335], tgt:[158, -25, -28]}, tall:{pos:[-180, 350, 470], tgt:[172, -25, -30]}},
+  city: {name:'The whole city', wide:{pos:[-135, 215, 335], tgt:[158, -25, -28]}, tall:{pos:[-235, 400, 520], tgt:[132, -25, -20]}},
   cathedrals: {name:'The cathedrals', wide:{pos:[128, 38, 92], tgt:[206, 8, -22]}, tall:{pos:[112, 52, 116], tgt:[206, 8, -22]}},
   river: {name:'From the Klyazma', wide:{pos:[92, 2, 214], tgt:[190, 2, 14]}, tall:{pos:[84, 14, 250], tgt:[186, 0, 20]}},
 };
