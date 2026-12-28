@@ -2,6 +2,8 @@
 // round arch about 14 m high, a timber fighting deck across the passage, an open deck with broad battlements, a small one-domed church set back to the east.
 // Left out on purpose: the round corner towers and the side buildings (after 1795).
 'use strict';
+const GATE_LEAVES = [], gateAt = t => (1 - sstep(4, 9.5, t)) * 1.5;   // the leaves swing shut as the army comes into sight, and stay shut
+const setGate = t => { const a = gateAt(t); GATE_LEAVES.forEach(l => { l.g.rotation.y = l.s * a; }); };
 function archShape(w, h, a, s){   // a wall w wide and h high with a round-headed opening, half-width a, springing at height s
   const p = new THREE.Shape(); p.moveTo(-w / 2, 0); p.lineTo(-a, 0); p.lineTo(-a, s); p.absarc(0, s, a, PI, 0, true); p.lineTo(a, 0); p.lineTo(w / 2, 0); p.lineTo(w / 2, h); p.lineTo(-w / 2, h); p.closePath(); return p; }
 const ext = (shape, d) => new THREE.ExtrudeGeometry(shape, {depth:d, bevelEnabled:false, curveSegments:14});
@@ -64,9 +66,10 @@ function buildGate(scene, kit){
   G.top = church(scene, {x:-1.7, y:G.deck, z:0, w:9.7, d:8.4, h:4.3, drum:2.15, drumH:3.6});
   // the smaller arch the gate leaves close against, and the leaves themselves: oak under sheets of gilded copper
   const sm = archShape(a * 2 + .8, 8.3, a - .45, 5.1); solid(scene, alongX(ext(sm, .85)), MAT.stone, G.x0 + 3.0, 0, 0); block(scene, MAT.trim, G.x0 + 3.42, 8.2, 0, 1.0, .22, a * 2 + .5);
-  [-1, 1].forEach(s => { block(scene, MAT.copper, G.x0 + 4.05, .05, s * 1.36, .22, 7.75, 2.66);
-    for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) { block(scene, MAT.gold, G.x0 + 3.92, .22 + i * 1.09, s * (.74 + j * 1.24), .08, .93, 1.08); solid(scene, new THREE.SphereGeometry(.13, 8, 6), MAT.gold, G.x0 + 3.88, .69 + i * 1.09, s * (.74 + j * 1.24)); }
-    block(scene, MAT.iron, G.x0 + 3.86, 3.6, s * .16, .1, .5, .12); });
+  [-1, 1].forEach(s => { const L = new THREE.Group(), hz = s * 2.69, X = G.x0 + 4.16; GATE_LEAVES.push({g:L, s}); const at = (x, z) => [x - X, s * z - hz];   // each leaf hangs on its hinge
+    const add = (mat, x, y, z, w, h, d) => { const q = at(x, z); block(L, mat, q[0], y, q[1], w, h, d); }; add(MAT.copper, G.x0 + 4.05, .05, 1.36, .22, 7.75, 2.66);
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) { add(MAT.gold, G.x0 + 3.92, .22 + i * 1.09, .74 + j * 1.24, .08, .93, 1.08); const q = at(G.x0 + 3.88, .74 + j * 1.24); solid(L, new THREE.SphereGeometry(.13, 8, 6), MAT.gold, q[0], .69 + i * 1.09, q[1]); }
+    add(MAT.iron, G.x0 + 3.86, 3.6, .16, .1, .5, .12); mergeStatic(L); L.traverse(o => { o.userData.moving = o.isMesh; }); L.position.set(X, 0, hz); scene.add(L); });
   // the timber fighting deck across the passage: beams in sockets, planks, a breast-high log front
   for (let i = 0; i < 6; i++) kit.log(r.pick(LOGS), G.x0 + .9 + i * 1.75, G.lower - .28, 0, a * 2 + .6, .2, PI / 2);
   for (let i = 0; i < 12; i++) kit.put('box', r.pick(LOGS), G.x0 + 4.8, G.lower - .05, -a + .23 + i * .46, 9.4, .1, .43);

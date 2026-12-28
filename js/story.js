@@ -12,11 +12,11 @@ const SCENES = [
 ];
 // what is happening, one plain line at a time (the full captions come later)
 const BEATS = [
-  [0, 'The Mongol army comes up to the Golden Gate. The city has shut its gates'], [11, 'They ask if Grand Prince Yuri is in the city. Both sides loose arrows'], [20, 'They call: do not shoot'], [33, 'They show the captive Prince Vladimir. His brothers know him from the gate'],
+  [0, 'The Mongol army comes up to the Golden Gate'], [4, 'The city shuts its gates'], [10, 'They ask for Grand Prince Yuri. He is away, gathering an army'], [15.5, 'Both sides loose arrows'], [20, 'They call: do not shoot'], [33, 'They show the captive Prince Vladimir. His brothers know him from the gate'],
   [S2, 'They camp in sight of the Golden Gate'], [S2 + 6, 'Part of the army rides north and takes Suzdal'], [S2 + 21, 'The riders come back from Suzdal'],
   [S3, 'From morning to evening they build shelters and stone throwers'], [S4, 'In the night they fence the whole city in'],
-  [S5, 'After the morning service the attack begins'], [S5 + 8, 'Stones open the log wall. Brushwood and timber fill the ditch'], [S5 + 30, 'They cross the filled ditch by the Church of the Saviour, beside the gate'], [S5 + 46, 'The princes fall back toward the middle town'],
-  [S6, 'The New Town is taken and set on fire'], [S6 + 22, 'The city falls. Many who sheltered in the Dormition Cathedral die in the fire'], [S6 + 33, 'The Golden Gate still stands today'],
+  [S5, 'After the morning service the attack begins'], [S5 + 8, 'Stones open the log wall. Brushwood and timber fill the ditch'], [S5 + 30, 'They cross the filled ditch by the Church of the Saviour, beside the gate'],
+  [S6, 'The princes fall back to the middle town'], [S6 + 9, 'The New Town is taken and set on fire'], [S6 + 22, 'The city falls. Many who sheltered in the Dormition Cathedral die in the fire'], [S6 + 33, 'The Golden Gate still stands today'],
 ];
 const beatAt = t => { let b = BEATS[0]; for (const q of BEATS) if (t >= q[0]) b = q; return b[1]; };
 const sceneAt = t => { let k = 0; SCENES.forEach((s, i) => { if (t >= s.t) k = i; }); return k; };

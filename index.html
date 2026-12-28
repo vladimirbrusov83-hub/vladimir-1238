@@ -22,10 +22,11 @@ h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
 .top p{margin:3px 0 0;color:#e9e6de;font-size:15px;text-shadow:0 0 3px #000c,0 1px 8px #000c}
 .burger{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-content:center;gap:4px;cursor:pointer;padding:0}
 .burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}
-.chips{pointer-events:auto;display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:6px;width:220px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px #0008}
+.chips{pointer-events:auto;display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:6px;width:270px;max-height:calc(100dvh - 90px);overflow-y:auto;border-radius:12px;background:#1a202d;border:1px solid var(--line);box-shadow:0 10px 30px #0008}
 .chips[hidden]{display:none}
 .chips button{text-align:left;min-height:44px;padding:0 14px;border-radius:8px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
 .chips button:hover{background:#ffffff14}
+.chips .about{margin:6px 0 0;padding:12px 14px 10px;border-top:1px solid var(--line);font-size:15px;line-height:1.4;color:var(--ink)}
 .chips button[aria-pressed=true]{background:var(--ink);color:#151a24}
 .bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;justify-content:center;width:max-content;max-width:calc(100% - 20px);z-index:4}
 .bar button{min-height:44px;padding:0 17px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
@@ -57,7 +58,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="stage"></div>
 <div class="hud">
   <div class="top">
-    <button id="burger" class="burger" aria-label="Choose a view" aria-expanded="false" aria-controls="chips"><span></span><span></span><span></span></button>
+    <button id="burger" class="burger" aria-label="Views and about" aria-expanded="false" aria-controls="chips"><span></span><span></span><span></span></button>
     <div><h1>Vladimir, February 1238</h1><p id="date"></p></div>
   </div>
   <nav id="chips" class="chips" aria-label="Views" hidden></nav>

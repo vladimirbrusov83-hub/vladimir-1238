@@ -61,7 +61,7 @@ function init(){
   bPlay.onclick = () => { if (!playing && clock >= END) { set(0); if (guided) goTo(V(SCENES[0].view)); } setPlay(!playing); }; bRot.onclick = () => { spin = !spin; controls.autoRotate = spin; bRot.setAttribute('aria-pressed', spin); }; bSpeed.onclick = () => { speed = speed === 4 ? 1 : speed * 2; bSpeed.textContent = 'Speed ' + speed + '×'; };
   const setWhere = k => { chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k)); };
   $('bTop').onclick = () => { setWhere(null); guided = false; const h = tall() ? 1520 : 850, x = (LAND.x0 + LAND.x1) / 2, z = (LAND.z0 + LAND.z1) / 2; goTo({pos:new THREE.Vector3(x, h, z + 1.5), tgt:new THREE.Vector3(x, 0, z)}); };   // north up, attackers on the left
-  chips.innerHTML = Object.entries(VIEWS).filter(([, v]) => !v.hide).map(([k, v]) => `<button data-v="${k}">${v.name}</button>`).join(''); setWhere('hero');
+  chips.innerHTML = Object.entries(VIEWS).filter(([, v]) => !v.hide).map(([k, v]) => `<button data-v="${k}">${v.name}</button>`).join('') + '<p class="about">Dates follow the Laurentian Chronicle. Other sources differ on the day the city fell: Friday 5, Sunday 7 or Monday 8 February. The figures are representative; the real numbers are not known.</p>'; setWhere('hero');
   const menu = open => { chips.hidden = !open; burger.setAttribute('aria-expanded', open); }; burger.onclick = () => menu(chips.hidden); addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
   document.addEventListener('pointerdown', e => { if (!chips.hidden && !chips.contains(e.target) && !burger.contains(e.target)) menu(false); });
   chips.onclick = e => { const b = e.target.closest('button'); if (b) { guided = false; setWhere(b.dataset.v); goTo(V(b.dataset.v)); menu(false); } };
@@ -75,7 +75,7 @@ function init(){
     if (k !== sceneNow) { if (sceneNow >= 0 && playing && guided && !dragging && k === sceneNow + 1) goTo(V(SCENES[k].view)); sceneNow = k; dateEl.textContent = SCENES[k].date; bar.setAttribute('aria-valuetext', SCENES[k].name + ', ' + SCENES[k].date); tabs.forEach((q, i) => q.setAttribute('aria-pressed', i === k)); } }
   bar.addEventListener('input', () => { dragging = true; set(+bar.value); dirty = true; if (!playing) setPlay(false); }); bar.addEventListener('change', () => { dragging = false; });
   marks.onclick = e => { const b = e.target.closest('button'); if (!b) return; const s = SCENES[+b.dataset.s]; guided = true; set(s.t + (s.t ? .9 : 0)); dirty = true; setWhere(null); goTo(V(s.view)); if (!calm && !playing) setPlay(true); };
-  function set(t){ clock = clamp(t, 0, END); TROD.value = trodAt(clock); STAGES.forEach(s => s.set(clock)); const l = light(clock), key = l.key + '|' + STAGES.map(s => Math.floor(s.u * 4)).join(); if (key !== baked) { baked = key; bake(); }
+  function set(t){ clock = clamp(t, 0, END); TROD.value = trodAt(clock); setGate(clock); STAGES.forEach(s => s.set(clock)); const l = light(clock), key = l.key + '|' + STAGES.map(s => Math.floor(s.u * 4)).join(); if (key !== baked) { baked = key; bake(); }
     people.update(clock); action.update(clock); torches.update(clock, clamp(1 - l.sun * 1.1, 0, 1) * clamp(l.stars * 2, 0, 1)); puffs.update(clock); show(); }
   function draw(dt){ const p = camera.position, q = controls.target, dist = p.distanceTo(q); L.follow(q, dist); scene.fog.near = 125 + Math.max(0, dist - 135); scene.fog.far = scene.fog.near + 600; if (look) look.render(dt); else renderer.render(scene, camera); }
   let last = performance.now(), dirty = true;

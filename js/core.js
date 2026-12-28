@@ -119,7 +119,7 @@ const LOGS = [0x6d5138, 0x7a5c40, 0x5e4733, 0x84684a, 0x6a5444, 0x57432f, 0x7560
 // after building: fold all the separate stone, gold and trim pieces into one mesh per material, so the gate costs a few draw calls instead of hundreds
 function mergeStatic(scene){
   const by = new Map(), gone = []; scene.updateMatrixWorld(true);
-  scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !Object.values(MAT).includes(o.material)) return; const k = o.material.uuid + (o.castShadow ? 1 : 0); if (!by.has(k)) by.set(k, {mat:o.material, cast:o.castShadow, p:[], n:[]});
+  scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.userData.moving || !Object.values(MAT).includes(o.material)) return; const k = o.material.uuid + (o.castShadow ? 1 : 0); if (!by.has(k)) by.set(k, {mat:o.material, cast:o.castShadow, p:[], n:[]});
     const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld), b = by.get(k); b.p.push(g.attributes.position.array); b.n.push(g.attributes.normal.array); gone.push(o); });
   gone.forEach(o => { o.parent.remove(o); o.geometry.dispose(); }); const cat = L => { const a = new Float32Array(L.reduce((s, x) => s + x.length, 0)); let i = 0; L.forEach(x => { a.set(x, i); i += x.length; }); return a; };
   by.forEach((b, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(cat(b.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(cat(b.n), 3)); const m = new THREE.Mesh(g, b.mat); m.castShadow = b.cast; m.receiveShadow = true; m.name = 'static'; scene.add(m); });
