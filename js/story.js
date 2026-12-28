@@ -22,7 +22,7 @@ const BEATS = [
   [S2 + 16.5, 'The camp settles in for the siege', 'Night falls over the tents and fires.'],
   [S2 + 23, 'The riders come back', 'Suzdal has been taken and burned.'],
   [S3, 'Saturday: the siege works begin', 'From morning to evening they build shelters and stone throwers.'],
-  [S3 + 13, 'The stone throwers are pulled by teams on ropes', 'They are set up to break the log wall.'],
+  [S3 + 13, 'The stone throwers are pulled by teams on ropes', 'The chronicle calls them “poroki”. They are set up to break the log wall.'],
   [S3 + 23, 'Shields and ladders stand ready at the ditch', 'They will cover the people who attack in the morning.'],
   [S4, 'In the night a fence goes up round the whole city', 'Now nobody can leave, and no help can come in.'],
   [S4 + 16, 'Torches burn along the fence until morning', 'The attack will come after the morning service.'],

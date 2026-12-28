@@ -3,16 +3,16 @@
 const RU = {
   // header, buttons, messages
   'Vladimir, February 1238':'Владимир, февраль 1238', 'Laying the snow…':'Падает снег…', 'Play':'Пуск', 'Pause':'Пауза', 'Replay':'Заново', 'Rotate':'Вращать', 'Tour':'Тур', 'Speed':'Скорость', 'Top view':'Сверху',
-  'Drag to turn, pinch or scroll to zoom, two fingers to slide':'Тяните, чтобы повернуть. Два пальца или колесо меняют масштаб', 'Views and about':'Виды и о модели', 'Views':'Виды', 'Scenes':'Сцены', 'Scene':'Сцена', 'Time':'Время', 'Turn sound on':'Включить звук', 'Turn sound off':'Выключить звук',
+  'Drag to turn, pinch or scroll to zoom, two fingers to slide':'Тяните, чтобы повернуть. Двумя пальцами – масштаб и сдвиг', 'Views and about':'Виды и о модели', 'Views':'Виды', 'Scenes':'Сцены', 'Scene':'Сцена', 'Time':'Время', 'Turn sound on':'Включить звук', 'Turn sound off':'Выключить звук',
   'Could not load the 3D library. Check your connection and reload.':'Не удалось загрузить 3D-библиотеку. Проверьте интернет и обновите страницу.', '3D view could not start on this device: ':'3D не запускается на этом устройстве: ', 'The 3D view stopped. Reload the page to start again.':'3D остановилось. Обновите страницу, чтобы начать снова.',
   'Dates follow the Laurentian Chronicle. Other sources differ on the day the city fell: Friday 5, Sunday 7 or Monday 8 February. The figures are representative; the real numbers are not known.':'Даты даны по Лаврентьевской летописи. В других источниках день взятия города иной: пятница 5, воскресенье 7 или понедельник 8 февраля. Число фигур условное, настоящая численность неизвестна.',
   'Tap a building or a group to see its name.':'Нажмите на здание или группу людей, чтобы узнать название.',
   // scenes
   'The army arrives':'Войско подходит', 'Camp, and the ride to Suzdal':'Стан и поход на Суздаль', 'Stone throwers go up':'Ставят камнемёты', 'A fence around the city':'Тын вокруг города', 'The assault':'Приступ', 'The New Town falls':'Новый город взят',
-  'Tuesday 2 February':'Вторник, 2 февраля', '3 to 5 February':'3–5 февраля', 'Saturday 6 February':'Суббота, 6 февраля', 'Saturday 6 February, night':'Суббота, 6 февраля, ночь', 'Sunday 7 February, dawn':'Воскресенье, 7 февраля, рассвет', 'Sunday 7 February, before midday':'Воскресенье, 7 февраля, до полудня',
+  'Tuesday 2 February':'Вторник, 2 февраля', '3 to 5 February':'3–5 февраля', 'Saturday 6 February':'Суббота, 6 февраля', 'Saturday 6 February, night':'Суббота, 6 февраля, ночь', 'Sunday 7 February, dawn':'Воскресенье, 7 февраля, рассвет', 'Sunday 7 February, before midday':'Воскресенье, 7 февраля, до полудня',
   // captions
   'The Mongol army comes up to the Golden Gate':'Монгольское войско подходит к Золотым воротам', 'The city of the grand prince shuts itself in.':'Стольный город великого князя затворяется.',
-  'They ask: is Grand Prince Yuri in the city?':'Они спрашивают: в городе ли великий князь Юрий?', 'He is away, gathering an army. His sons Vsevolod and Mstislav hold Vladimir.':'Он уехал собирать войско. Город держат его сыновья Всеволод и Мстислав.',
+  'They ask: is Grand Prince Yuri in the city?':'Они спрашивают: в городе ли великий князь Юрий?', 'He is away, gathering an army. His sons Vsevolod and Mstislav hold Vladimir.':'Он уехал собирать войско. Город держат его сыновья Всеволод и Мстислав.',
   'Both sides loose arrows':'Обе стороны пускают стрелы', 'The people of the city refuse to open, and shoot first.':'Владимирцы не открывают ворота и стреляют первыми.',
   '“Do not shoot”, the Mongols call':'«Не стреляйте», кричат монголы', 'They have someone to show at the gate.':'Они хотят показать кого-то у ворот.',
   'Their captive is Prince Vladimir, Yuri’s son':'Их пленник – княжич Владимир, сын Юрия', 'His brothers know him from the gate, and cannot help him.':'Братья узнают его с ворот, но помочь не могут.',
@@ -21,7 +21,7 @@ const RU = {
   'The camp settles in for the siege':'Стан готовится к осаде', 'Night falls over the tents and fires.':'Над юртами и кострами опускается ночь.',
   'The riders come back':'Всадники возвращаются', 'Suzdal has been taken and burned.':'Суздаль взят и сожжён.',
   'Saturday: the siege works begin':'Суббота: начинаются осадные работы', 'From morning to evening they build shelters and stone throwers.':'С утра до вечера ставят укрытия и камнемёты.',
-  'The stone throwers are pulled by teams on ropes':'Камнемёты приводят в действие люди, тянущие верёвки', 'They are set up to break the log wall.':'Летопись зовёт эти машины «пороками». Ими будут ломать бревенчатую стену.',
+  'The stone throwers are pulled by teams on ropes':'Камнемёты приводят в действие люди, тянущие верёвки', 'The chronicle calls them “poroki”. They are set up to break the log wall.':'Летопись зовёт эти машины «пороками». Ими будут ломать бревенчатую стену.',
   'Shields and ladders stand ready at the ditch':'У рва стоят наготове щиты и лестницы', 'They will cover the people who attack in the morning.':'Утром щиты прикроют тех, кто пойдёт на приступ.',
   'In the night a fence goes up round the whole city':'За ночь вокруг всего города ставят тын', 'Now nobody can leave, and no help can come in.':'Теперь из города не выйти, и помощь не пройдёт.',
   'Torches burn along the fence until morning':'До утра вдоль тына горят факелы', 'The attack will come after the morning service.':'Приступ начнётся после заутрени.',

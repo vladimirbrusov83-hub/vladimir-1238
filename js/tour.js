@@ -26,10 +26,12 @@ const TOUR = [
   [S6 + 21, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14]],
 ];
 const TURN = TOUR.map((s, i) => i ? clamp(Math.hypot(s[1][0] - TOUR[i - 1][3][0], s[1][2] - TOUR[i - 1][3][2]) / 30, 2.4, 5) : 0);   // seconds to pass from the shot before
-function tourAt(t, tall, calm, out){
+function tourAt(t, tall, calm, out, low){
   let i = 0; while (i < TOUR.length - 1 && t >= TOUR[i + 1][0]) i++; const at = (k, time, p, q) => { const s = TOUR[k], end = k < TOUR.length - 1 ? TOUR[k + 1][0] : END, u = calm ? .5 : clamp((time - s[0]) / (end - s[0]), 0, 1); for (let j = 0; j < 3; j++) { p[j] = lerp(s[1][j], s[3][j], u); q[j] = lerp(s[2][j], s[4][j], u); } };
   const p = [], q = []; at(i, t, p, q); const w = t - TOUR[i][0]; if (i && w < TURN[i] && !calm) { const a = [], b = [], k = smooth(w / TURN[i]); at(i - 1, t, a, b); const far = Math.hypot(a[0] - p[0], a[2] - p[2]); for (let j = 0; j < 3; j++) { p[j] = lerp(a[j], p[j], k); q[j] = lerp(b[j], q[j], k); } p[1] += Math.sin(k * PI) * Math.max(0, far - 45) * .16; }   // long moves rise a little, over roofs and walls
-  if (tall) { const s = 1.22; p[0] = q[0] + (p[0] - q[0]) * s; p[1] = q[1] + (p[1] - q[1]) * s + 2; p[2] = q[2] + (p[2] - q[2]) * s; q[1] -= 2; }
+  const first = .5 * (1 - sstep(26, 36, t));   // the opening needs room for both the riders and the gate
+  if (tall) { const s = 1.22 + first; p[0] = q[0] + (p[0] - q[0]) * s; p[1] = q[1] + (p[1] - q[1]) * s + 2; p[2] = q[2] + (p[2] - q[2]) * s; q[1] -= 2; }
+  if (low) { const s = 1.36 + first, d = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); for (let j = 0; j < 3; j++) p[j] = q[j] + (p[j] - q[j]) * s; p[1] += 1; q[1] += d * (.05 + first * .1); }   // a phone on its side: step back, the caption is at the top
   out.pos.set(...p); out.tgt.set(...q); return out; }
 
 // ---------- names. A line from the eye is walked forward until it meets a building, a person or the ground ----------

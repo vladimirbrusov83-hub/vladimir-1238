@@ -39,7 +39,7 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 +x is east, +z is south, 1 unit is 1 metre. Everything that moves is a function of the clock, so any moment can be drawn directly.
 
 ## Phones
-Phones get fewer snowflakes, about 90 fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture still runs slowly, quality steps down by itself.
+Phones get fewer snowflakes, about 85 fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture still runs slowly, quality steps down by itself.
 
 ## Before publishing
 `share.jpg` (1200 x 630) is the picture shown when a link is shared. The `og:image` line in `index.html` needs the full web address once the site has one; many apps ignore a short one.

@@ -87,5 +87,5 @@ Covers milestones 1 to 3, plus findings that affect the later scenes. Figures ar
 - The church's rounded gables follow other Vladimir churches of the period; the 1779 drawing shows a later plain roof.
 - Light and weather on each day; Sunday's sun is low in the south-east to light the gate from the side.
 - Distances are compressed. The composition is original; the museum diorama inside the gate was not consulted.
-- **Russian text:** our own translation of the English lines, not quotations. The words "порок" (stone thrower), "примет" (ditch fill) and "тын" (fence) come from the chronicle.
-- Phones show about 90 fewer background riders and townspeople than the numbers above.
+- **Russian text:** our own translation of the English lines, not quotations. The words "порок" (stone thrower), "примет" (ditch fill) and "тын" (fence) come from the chronicle [C]: "лесы и пороки ставиша до вечера, а ночь огородиша тыном около всего города".
+- Phones show about 85 fewer background riders and townspeople than the numbers above.
