@@ -38,12 +38,14 @@ Covers milestones 1 to 3, plus findings that affect the later scenes. Figures ar
 - A wooden Ascension monastery stood on the spur south-west of the walls. [V3]
 - Mongol dwellings: a round frame of sticks covered with white felt, sometimes blackened, a collar on top that serves as a chimney, decorated felt, door to the south, up to about 30 feet wide; carts with chests drawn up in two rows either side. Nobody camps directly south of Batu's own tent. [Ru]
 - Steppe horses dig through snow to feed, as our tethered horses do. [Ca]
+- First day: they ask for Prince Yuri, both sides loose arrows, "do not shoot", then the captive Prince Vladimir is shown; they ride round the whole city and camp in sight of the Golden Gate. [C]
+- The New Town was set on fire, and the princes and people fled to the middle town. Bishop, princess and many others died in the Dormition. We show only distant smoke and one line of text. [C]
 
 ## Disputed
 - **Dome shape.** We use the "warrior's helmet" form. Zagraevsky argues that this form was invented in the 17th century and that onion domes already existed by the later 13th.
 - **The Dormition's four side domes.** One chronicle says Vsevolod gilded them (a later compilation quoted in [R]); Rappoport describes lead sheets on them. We show lead.
 - **The galleries of St Demetrius.** Built with the church, or about 1220, or in the 1230s; their western side is uncertain. [R]
-- **The first day.** The opening scene will be labelled **Tuesday 2 February** (decided with the project owner). The chronicle says "3 February, Tuesday", but in 1238 the 3rd was a Wednesday. Khrustalev argues for Tuesday 2 February. Sunday 7 February is consistent. [K]
+- **The first day.** The opening scene is labelled **Tuesday 2 February** (decided with the project owner). The chronicle says "3 February, Tuesday", but in 1238 the 3rd was a Wednesday. Khrustalev argues for Tuesday 2 February. Sunday 7 February is consistent. [K]
 - **The day the city fell.** Laurentian: Sunday 7 February. Novgorod First: the Friday before. Nikon: 8 February, as in English Wikipedia. [C, K]
 - **When the force came back from Suzdal.** Laurentian: Saturday. Khrustalev: by Friday evening. [C, K]
 - **"Lesy"**, built on the Saturday. Often read as scaffolding; the notes in [P] explain it as shelters for the besiegers.
@@ -52,6 +54,12 @@ Covers milestones 1 to 3, plus findings that affect the later scenes. Figures ar
 - **How Vsevolod died.** The Hypatian account has him leave the city with gifts and be killed; Laurentian has him retreat to the middle town. [C]
 
 ## Artistic guesses
+- **The fence of the last night.** The chronicle says it went round the whole city. Its line, height and openings are ours; it is left open at the road and in front of the crossing so that Sunday's attack can pass.
+- **The ranks on the first day**, how many rode to Suzdal, and their road north. The captives brought back from Suzdal are not shown.
+- **The crossing itself:** four lanes, four ladders, how long it took. The wall opens where the stones hit.
+- **Which houses burn**, and the smoke beyond the middle wall.
+- **Moonlight.** The moon was about three weeks old on 6 February (our calculation), so it rose late; the bright moonlight fits only the hours after midnight.
+- **Shelters.** We follow the note in [P] and show "lesy" as wooden shelters.
 - **The camp.** Rubruck describes Batu's home camp 15 years later, not a war camp in winter. Whether felt tents of this kind stood at Vladimir, how many, and where, is our guess. The chronicle says only that they camped by the Golden Gate.
 - **Batu at Vladimir**, his tent, its size and the horse-hair standards: the brief asks for them; the design is ours.
 - **Horses.** No measurement of a 13th-century Mongol horse was found. We use about 1.33 m at the shoulder, inside the range of the modern breed (1.22 to 1.42 m, search summaries only), drawn at the same slight oversize as the people.
@@ -74,5 +82,5 @@ Covers milestones 1 to 3, plus findings that affect the later scenes. Figures ar
 - The number of figures, wooden shields and ladders.
 - People are 2.1 m tall, slightly oversized so they can be seen.
 - The church's rounded gables follow other Vladimir churches of the period; the 1779 drawing shows a later plain roof.
-- Light: sun low in the south-east, about mid-morning, to light the gate from the side.
+- Light and weather on each day; Sunday's sun is low in the south-east to light the gate from the side.
 - Distances are compressed. The composition is original; the museum diorama inside the gate was not consulted.
