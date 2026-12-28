@@ -1,12 +1,16 @@
 # Sources: what is known, what is argued about, what is guessed
 
-Covers milestone 1, plus findings that affect the later scenes. Figures are representative: the real numbers are not known reliably.
+Covers milestones 1 and 2, plus findings that affect the later scenes. Figures are representative: the real numbers are not known reliably.
 
 **Read directly**
 - [C] Chronicle texts for 1237-38 (Laurentian and others): http://samlib.ru/t/temezhnikow_e_a/mon1238.shtml
 - [P] Chronicle tales of the invasion, with notes: https://drevne-rus-lit.niv.ru/drevne-rus-lit/text/o-mongolo-tatarskom-nashestvii/o-mongolo-tatarskom-nashestvii-original.htm
 - [V] N. N. Voronin, *Architecture of North-Eastern Rus*, vol. I, ch. XV, with his plans and the 1779 survey drawings: http://www.russiancity.ru/dbooks/d17-128-148-15.htm
 - [K] D. G. Khrustalev, *Rus from the Invasion to the "Yoke"* (relevant passages and note 298): https://coollib.com/b/460490-denis-grigorevich-hrustalyov-rus-ot-nashestviya-do-iga/read
+- [R] P. A. Rappoport, *Russian Architecture of the 10th-13th Centuries: Catalogue of Monuments* (1982), nos. 74-80: http://rusarch.ru/rappoport8.htm
+- [V2] N. N. Voronin, *The Defences of Vladimir in the 12th Century*: http://rusarch.ru/voronin6.htm
+- [V3] N. N. Voronin, *Vladimir, Bogolyubovo, Suzdal, Yuryev-Polskoy* (guide): http://rusarch.ru/voronin1.htm
+- [Z] S. V. Zagraevsky on the shapes of early church domes (opening pages and summary only): http://rusarch.ru/zagraevsky1.htm
 
 **Found but not read:** F. Veselov's 2024 article on the Mongol "poroki" at Vladimir. Only its listing was reachable.
 
@@ -20,9 +24,22 @@ Covers milestone 1, plus findings that affect the later scenes. Figures are repr
 - Gate size, about 14 x 17.5 m with a 5.5 m passage: measured by us from the scale bars on figs. 40, 44 and 45. [V]
 - The round corner towers date from after 1795 and are left out. [V]
 - Ramparts about 24 m wide and up to 9 m high with log walls on the crest; ditch 22 m wide and 8.2 m deep, bending outward at the gate to leave a space about 15 m wide; a fixed wooden bridge. [V]
+- City plan: three walled parts in a triangle between the Klyazma and the Lybed, with the gates, churches and wall lines placed from Voronin's plan. [V, fig. 34]
+- One long street ran through the Golden, Trade, Ivan and Silver gates. [V3]
+- The older ramparts of the middle town had their own ditch. [V]
+- The hollow on the Klyazma side was probably closed by a timber wall with towers, dropping to the wooden Volga Gate near the bank. [V2]
+- Dormition Cathedral: 31.3 x 37.8 m with apses, altar turned to 53 degrees, a taller old core inside lower aisles, five domes after 1185-89. [R]
+- St Demetrius: 14.8 x 19.4 m, gables 17.26 m, dome 29.65 m, one gilded dome, low galleries and stair towers. [R]
+- Nativity cathedral 15.2 x 20.5 m; St George about 14 x 18 m. [R]
+- Citadel of 1194-96: white stone wall 1 to 1.7 m thick; gate about 12 x 12.5 m with the church of Joachim and Anna above it. [R]
+- The eastern part had only timber buildings; 32 churches burned in the fire of 1185, so many were wooden. [V, V3]
+- A wooden Ascension monastery stood on the spur south-west of the walls. [V3]
 
 ## Disputed
-- **The first day.** The chronicle says "3 February, Tuesday", but in 1238 the 3rd was a Wednesday. Khrustalev argues for Tuesday 2 February. Sunday 7 February is consistent. [K]
+- **Dome shape.** We use the "warrior's helmet" form. Zagraevsky argues that this form was invented in the 17th century and that onion domes already existed by the later 13th.
+- **The Dormition's four side domes.** One chronicle says Vsevolod gilded them (a later compilation quoted in [R]); Rappoport describes lead sheets on them. We show lead.
+- **The galleries of St Demetrius.** Built with the church, or about 1220, or in the 1230s; their western side is uncertain. [R]
+- **The first day.** The opening scene will be labelled **Tuesday 2 February** (decided with the project owner). The chronicle says "3 February, Tuesday", but in 1238 the 3rd was a Wednesday. Khrustalev argues for Tuesday 2 February. Sunday 7 February is consistent. [K]
 - **The day the city fell.** Laurentian: Sunday 7 February. Novgorod First: the Friday before. Nikon: 8 February, as in English Wikipedia. [C, K]
 - **When the force came back from Suzdal.** Laurentian: Saturday. Khrustalev: by Friday evening. [C, K]
 - **"Lesy"**, built on the Saturday. Often read as scaffolding; the notes in [P] explain it as shelters for the besiegers.
@@ -31,6 +48,13 @@ Covers milestone 1, plus findings that affect the later scenes. Figures are repr
 - **How Vsevolod died.** The Hypatian account has him leave the city with gifts and be killed; Laurentian has him retreat to the middle town. [C]
 
 ## Artistic guesses
+- **Distances in the city** are squeezed to about a third, and more in the far east, while buildings keep full size. So the churches look closer together than they were.
+- Heights without a source: the Dormition, the Nativity, St George, the Princess's Convent, the market church, the citadel wall and the river bluff (26 m here).
+- The Church of the Saviour's size and look: nothing of its walls survives, so it copies St George.
+- The Silver Gate: only its site is known. We show a plain white stone arch.
+- The Orinin, Copper and Ivan gates as wooden towers, the corner towers, and the ditch on the east side of the middle town.
+- The Princess's Convent church was brick; we show it plastered white.
+- All houses, side streets, the halls of the prince and the bishop, and the wooden churches: positions and shapes invented.
 - **The stone thrower is the rope-pulled type.** We found no direct evidence for which type was used here. General histories date the first certain counterweight machines in Chinese records to about 1268. Its size, crew of 16 and firing rate are ours.
 - The wall above the rampart: height, log cribs, roofed walkway, and the unroofed bays (left open so the defenders can be seen).
 - The exact shape of the bridge, houses, yards, fences, well and lanes. House positions are invented.

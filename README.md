@@ -2,7 +2,7 @@
 
 A snowy tabletop model of the Mongol siege of Vladimir, centred on the Golden Gate. Built with three.js 0.128.0; no build step.
 
-**Status: milestone 1 of 6 (the hero view).** One repeating stretch of the assault on Sunday 7 February. The full town, horses, camp, six scenes and time slider come later.
+**Status: milestone 2 of 6 (the whole city).** The Golden Gate, the three walled towns, rivers and churches, with one repeating stretch of the assault on Sunday 7 February. Horses, camp, the full crowds, six scenes and time slider come later.
 
 ## Open it
 Double-click `index.html`. It needs an internet connection for three.js and the fonts.
@@ -10,13 +10,15 @@ Double-click `index.html`. It needs an internet connection for three.js and the 
 ## Controls
 Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide. The menu at top left jumps between views. Bottom bar: Play/Pause, Rotate, Speed, Top view (north is up).
 
-Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`) opens on a view, `?t=26` starts at a moment, `?fixed` stops quality from stepping down.
+Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`, `city`, `cathedrals`, `river`) opens on a view, `?t=26` starts at a moment, `?fixed` stops quality from stepping down.
 
 ## How it is built
 | File | What is in it |
 |---|---|
 | `js/core.js` | seeded randomness, snow/stone/wood materials, instancing helpers |
 | `js/look.js` | the film look, carried over from [the gym diorama](https://github.com/vladimirbrusov83-hub/thegym) |
+| `js/plan.js` | the city plan as plain numbers: wall lines, gates, churches, streets, rivers |
+| `js/town.js` | outer walls and towers, churches, citadel, houses, woods |
 | `js/terrain.js` | `groundY(x, z)`, the one source of ground height; the walnut case |
 | `js/gate.js` | the Golden Gate and its church |
 | `js/works.js` | log wall, bridge, houses, trees |
