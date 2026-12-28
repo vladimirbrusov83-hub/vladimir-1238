@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vladimir, February 1238</title>
+<meta name="description" content="A snowy tabletop model of the siege of Vladimir, February 1238, seen from the Golden Gate. Drag, zoom and watch.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* A museum model in a dark room: the 3D scene is the page, the controls stay small and quiet around it. */
+:root{color-scheme:dark;--bg:#0c0f16;--ink:#f3eee2;--mut:#b4b8c2;--acc:#e0ac45;--panel:#151a24eb;--line:#ffffff26}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#msg{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);pointer-events:none;padding:24px;text-align:center;z-index:9}
+.hud{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:5;pointer-events:none;max-width:calc(100% - 32px)}
+.top{display:flex;align-items:center;gap:12px;text-shadow:0 1px 10px #000c}
+h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
+.top p{margin:3px 0 0;color:var(--mut);font-size:15px}
+.burger{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-content:center;gap:4px;cursor:pointer;padding:0}
+.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}
+.chips{pointer-events:auto;display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:6px;width:220px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px #0008}
+.chips[hidden]{display:none}
+.chips button{text-align:left;min-height:44px;padding:0 14px;border-radius:8px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.chips button:hover{background:#ffffff14}
+.chips button[aria-pressed=true]{background:var(--ink);color:#151a24}
+.bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;justify-content:center;width:max-content;max-width:calc(100% - 20px);z-index:4}
+.bar button{min-height:44px;padding:0 17px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+.bar button:hover{border-color:#ffffff55}
+.bar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
+#bPlay{min-width:78px}#bSpeed{min-width:104px}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hint{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 58px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:16px;background:var(--panel);color:var(--mut);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .8s}
+.hint.gone{opacity:0}
+@media (max-width:480px){h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:92px}}
+@media (prefers-reduced-motion:reduce){.hint{transition:none}}
+</style>
+</head>
+<body>
+<div id="msg">Laying the snow…</div>
+<div id="stage"></div>
+<div class="hud">
+  <div class="top">
+    <button id="burger" class="burger" aria-label="Choose a view" aria-expanded="false" aria-controls="chips"><span></span><span></span><span></span></button>
+    <div><h1>Vladimir, February 1238</h1><p>Sunday 7 February, early morning</p></div>
+  </div>
+  <nav id="chips" class="chips" aria-label="Views" hidden></nav>
+</div>
+<p id="hint" class="hint">Drag to turn, pinch or scroll to zoom, two fingers to slide</p>
+<div class="bar"><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bSpeed">Speed 1×</button><button id="bTop">Top view</button></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/core.js"></script>
+<script src="js/look.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/gate.js"></script>
+<script src="js/works.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/siege.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
