@@ -1,6 +1,6 @@
 # Sources: what is known, what is argued about, what is guessed
 
-Covers milestones 1 to 3, plus findings that affect the later scenes. Figures are representative: the real numbers are not known reliably.
+Covers all six scenes. Figures are representative: the real numbers are not known reliably.
 
 **Read directly**
 - [C] Chronicle texts for 1237-38 (Laurentian and others): http://samlib.ru/t/temezhnikow_e_a/mon1238.shtml
