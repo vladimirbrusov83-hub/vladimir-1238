@@ -3,10 +3,10 @@
 const RU = {
   // header, buttons, messages
   'Vladimir, February 1238':'Владимир, февраль 1238', 'Laying the snow…':'Падает снег…', 'Play':'Пуск', 'Pause':'Пауза', 'Replay':'Заново', 'Rotate':'Вращать', 'Tour':'Тур', 'Speed':'Скорость', 'Top view':'Сверху',
-  'Drag to turn, pinch or scroll to zoom, two fingers to slide':'Тяните, чтобы повернуть. Двумя пальцами – масштаб и сдвиг', 'Views and about':'Виды и о модели', 'Views':'Виды', 'Scenes':'Сцены', 'Scene':'Сцена', 'Time':'Время', 'Turn sound on':'Включить звук', 'Turn sound off':'Выключить звук',
+  'Tap a place to go there. Drag to turn, pinch or scroll to zoom':'Нажмите на место, чтобы перелететь туда. Тяните, чтобы повернуть', 'Views and about':'Виды и о модели', 'Views':'Виды', 'Scenes':'Сцены', 'Scene':'Сцена', 'Time':'Время', 'Turn sound on':'Включить звук', 'Turn sound off':'Выключить звук',
   'Could not load the 3D library. Check your connection and reload.':'Не удалось загрузить 3D-библиотеку. Проверьте интернет и обновите страницу.', '3D view could not start on this device: ':'3D не запускается на этом устройстве: ', 'The 3D view stopped. Reload the page to start again.':'3D остановилось. Обновите страницу, чтобы начать снова.',
   'Dates follow the Laurentian Chronicle. Other sources differ on the day the city fell: Friday 5, Sunday 7 or Monday 8 February. The figures are representative; the real numbers are not known.':'Даты даны по Лаврентьевской летописи. В других источниках день взятия города иной: пятница 5, воскресенье 7 или понедельник 8 февраля. Число фигур условное, настоящая численность неизвестна.',
-  'Tap a building or a group to see its name.':'Нажмите на здание или группу людей, чтобы узнать название.',
+  'Tap any place to move the camera there and see its name.':'Нажмите на любое место, и камера перелетит туда и покажет название.',
   // scenes
   'The army arrives':'Войско подходит', 'Camp, and the ride to Suzdal':'Стан и поход на Суздаль', 'Stone throwers go up':'Ставят камнемёты', 'A fence around the city':'Тын вокруг города', 'The assault':'Приступ', 'The New Town falls':'Новый город взят',
   'Tuesday 2 February':'Вторник, 2 февраля', '3 to 5 February':'3–5 февраля', 'Saturday 6 February':'Суббота, 6 февраля', 'Saturday 6 February, night':'Суббота, 6 февраля, ночь', 'Sunday 7 February, dawn':'Воскресенье, 7 февраля, рассвет', 'Sunday 7 February, before midday':'Воскресенье, 7 февраля, до полудня',
