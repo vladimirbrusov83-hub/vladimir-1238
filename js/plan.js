@@ -26,7 +26,7 @@ const CITADEL = [[149, -24], [178, -35], [212, -64], [240, -72], [264, -50]];   
 // gates: where the wall opens. ry = direction you face when leaving the city (0 = east, + toward north)
 const GATES = {
   orinin: {name:'Orinin Gate', x:6.4, z:-96, line:'north'}, copper:{name:'Copper Gate', x:110, z:-156, line:'north'}, volga:{name:'Volga Gate', x:136, z:127.3, line:'volga'},
-  trade:  {name:'Trade Gate', x:142, z:-50, line:'midWest'}, ivan:{name:'Ivan Gate', x:285, z:-132, line:'midEast'}, silver:{name:'Silver Gate', x:426.5, z:-209, line:'eastSouth', stone:true},
+  trade:  {name:'Trade Gate', x:142, z:-50, line:'midWest'}, ivan:{name:'Ivan Gate', x:289, z:-126.5, line:'midEast'}, silver:{name:'Silver Gate', x:426.5, z:-209, line:'eastSouth', stone:true},
 };
 // ground plan sizes: w across the nave, d along it (without apses). ry = how far the altar end is turned north of east
 const DEG = Math.PI / 180;
@@ -40,12 +40,12 @@ const SITES = {
   market:    {name:'Church of the Exaltation, market', x:196, z:-112, w:9, d:9, ry:20 * DEG, clear:20},
 };
 const STREETS = [   // half-width first. Only the long street through the four gates is certain
-  {w:3.2, pts:[[5, 0], [56, 0], [98, -22], [142, -50], [200, -86], [245, -110], [285, -132], [350, -170], [426, -209]]},
+  {w:3.2, pts:[[5, 0], [56, 0], [98, -22], [142, -50], [200, -86], [245, -108], [289, -126.5], [350, -168], [426, -209]]},
   {w:2.4, pts:[[110, -156], [104, -100], [112, -30], [116, 20], [124, 70], [136, 127]]},                   // along the old town ditch, from the Copper Gate down to the Volga Gate
   {w:2.0, pts:[[60, -2], [40, -50], [22, -80], [6, -96]]}, {w:2, pts:[[178, -35], [186, -76]]}, {w:2, pts:[[196, -84], [204, -140], [196, -160]]},
 ];
 const KLYAZMA = {half:19, y:-26, pts:[[-40, 300], [40, 240], [98, 200], [160, 176], [250, 126], [340, 72], [420, 22], [520, -44]]};
-const LYBED = {half:6, y0:-15, y1:-26, pts:[[-200, -212], [-60, -198], [30, -188], [122, -200], [250, -215], [330, -241], [396, -254], [444, -243], [463, -205], [468, -140], [462, -70], [456, 0]]};
+const LYBED = {half:6, y0:-15, y1:-26, pts:[[-200, -212], [-60, -198], [30, -188], [122, -200], [250, -215], [330, -246], [396, -261], [448, -254], [470, -212], [471, -140], [462, -70], [456, 0]]};
 // the edge of the high ground: outside this outline the land falls away to the two rivers
 const PLATEAU = [[-260, 130], [-120, 128], [-62, 122], [-40, 140], [-30, 172], [-8, 182], [8, 168], [4, 140], [-4, 116], [8, 100], [20, 108], [36, 118], [48, 122], [58, 108], [62, 84], [78, 58], [104, 46], [134, 52], [152, 62], [172, 72],
   [192, 62], [212, 44], [234, 24], [264, -26], [286, -54], [312, -78], [316, -102], [382, -142], [434, -190], [444, -212], [430, -230], [402, -233], [326, -216], [250, -190], [184, -185], [120, -174], [94, -164], [60, -163], [26, -158], [2, -134], [-8, -108], [-24, -112], [-40, -150], [-70, -168], [-260, -178]];

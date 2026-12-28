@@ -10,11 +10,11 @@ const EDGE = PLATEAU.concat([PLATEAU[0]]);
 const boxOf = (pts, m) => { const b = [1e9, -1e9, 1e9, -1e9]; pts.forEach(p => { b[0] = Math.min(b[0], p[0] - m); b[1] = Math.max(b[1], p[0] + m); b[2] = Math.min(b[2], p[1] - m); b[3] = Math.max(b[3], p[1] + m); }); return b; };
 const inBox = (x, z, b) => x > b[0] && x < b[1] && z > b[2] && z < b[3];
 const BANKS = ['midWest', 'midSouth', 'midNorth', 'midEast', 'eastNorth', 'eastSouth'].map(k => { const l = LINES[k]; return {k, pts:l.pts, h:l.bank, half:l.bank + 4, ditch:l.ditch, n:l.pts.length - 1, box:boxOf(l.pts, 26)}; });
-const GAPS = Object.values(GATES).filter(g => g.line !== 'volga').map(g => { const o = {}; lineDist(g.x, g.z, LINES[g.line].pts, o); const P = LINES[g.line].pts, i = Math.min(P.length - 2, Math.floor(o.at)), L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); return {x:g.x, z:g.z, tx:(P[i + 1][0] - P[i][0]) / L, tz:(P[i + 1][1] - P[i][1]) / L}; });
+const GAPS = Object.values(GATES).filter(g => g.line !== 'volga').map(g => { const o = {}; lineDist(g.x, g.z, LINES[g.line].pts, o); const P = LINES[g.line].pts, i = Math.min(P.length - 2, Math.floor(o.at)), L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); return {x:g.x, z:g.z, reach:g === GATES.orinin ? 46 : g === GATES.copper ? 20 : 30, tx:(P[i + 1][0] - P[i][0]) / L, tz:(P[i + 1][1] - P[i][1]) / L}; });
 const PADS = Object.values(SITES).map(s => ({x:s.x, z:s.z, r:s.clear * .8}));
 const lybedY = x => lerp(LYBED.y0, LYBED.y1, clamp((x + 60) / 440, 0, 1));
 const _o = {};
-function gapAt(x, z){ let g = 1; for (const q of GAPS) { const dx = x - q.x, dz = z - q.z; if (dx * dx + dz * dz < 900) { const t = Math.abs(dx * q.tx + dz * q.tz); g = Math.min(g, sstep(3.4, 7.5, t)); } } return g; }
+function gapAt(x, z){ let g = 1; for (const q of GAPS) { const dx = x - q.x, dz = z - q.z, R = Math.hypot(dx, dz); if (R < q.reach) { const t = Math.abs(dx * q.tx + dz * q.tz); g = Math.min(g, Math.max(sstep(3.4, 9, t), sstep(q.reach - 7, q.reach, R))); } } return g; }
 const bankShape = (a, h, half) => a < RAMP.crest ? h : a < half ? h * Math.pow(1 - (a - RAMP.crest) / (half - RAMP.crest), 1.12) : 0;
 function groundY(x, z){
   const az = Math.abs(z), front = az <= 60, near = front && x < 60; let rx = x - wallX(clamp(z, -72, 72)), s = rx;
@@ -39,9 +39,9 @@ function groundY(x, z){
   y += r;
   // the great ditch in front of the west wall; it opens into the ravines north and south
   const ds = front ? Math.abs(x - ditchX(z)) : lerp(Math.abs(x - ditchX(clamp(z, -72, 72))), Math.abs(-s - 25.3), sstep(60, 72, az));
-  if (ds < DITCH.half + 1.5 && az < 130 && x < 40) { const k = ds < 3 ? 1 : 1 - sstep(3, DITCH.half + 1.5, ds) * .15 - .85 * clamp((ds - 3) / (DITCH.half - 2), 0, 1); y -= DITCH.depth * Math.max(0, k) * (front ? 1 : (1 - fall) * gap); }
+  if (ds < DITCH.half + 1.5 && az < 130 && x < 40) { const k = ds < 3 ? 1 : 1 - sstep(3, DITCH.half + 1.5, ds) * .15 - .85 * clamp((ds - 3) / (DITCH.half - 2), 0, 1); y -= DITCH.depth * Math.max(0, k) * (front ? 1 : (1 - fall) * gap * sstep(129, 106, az) * sstep(40, 20, x)); }
   // frozen rivers
-  if (!near) { if (z < -110 || x > 395) { const d = lineDist(x, z, LYBED.line, _o), Y = lybedY(x); if (d < 60) { if (_o.side > 0 && x < 430) y += sstep(18, 60, d) * 9; y = lerp(Y, y, sstep(LYBED.half, LYBED.half + 9, d)); } else if (_o.side > 0 && x < 430) y += 9; }
+  if (!near) { if (z < -110 || x > 395) { const d = lineDist(x, z, LYBED.line, _o), Y = lybedY(x); if (d < 60) { if (_o.side > 0 && x < 430) y += sstep(18, 60, d) * 9; y = lerp(Y, y, sstep(LYBED.half, LYBED.half + 14, d)); } else if (_o.side > 0 && x < 430) y += 9; }
     if (z > -60 && x > 20) { const d = lineDist(x, z, KLYAZMA.line); if (d < 45) y = lerp(KLYAZMA.y, y, sstep(KLYAZMA.half, KLYAZMA.half + 14, d)); } }
   return y;
 }

@@ -39,7 +39,7 @@ function winterMat(o, w){
       vWP = (modelMatrix * wp_).xyz;`);
     sh.fragmentShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'varying float vIce;\n' : '') + NOISE_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec3 wn = inverseTransformDirection(normal, viewMatrix);
-      ${w.grain ? `{ float k = smoothstep(.2, .7, fwidth(wn.y)); wn = normalize(mix(wn, vec3(wn.x, .1, wn.z) + 1e-4, k)); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }   // far away, a stack of round logs shades like a flat wall instead of flickering
+      ${w.grain ? `{ float k = smoothstep(150., 450., length(vViewPosition)) * .85; normal = normalize((viewMatrix * vec4(mix(wn, vec3(wn.x, .1, wn.z) + 1e-4, k), 0.)).xyz); }   // far away, a stack of round logs shades like a flat wall instead of flickering
         { float g = vn(vec2(vLP.x * 1.1 + vSeed * 60., (vLP.y * 5. + vLP.z * 7.) * 1.6)) * .6 + vn(vec2(vLP.x * 4. + vSeed * 90., (vLP.y * 13. + vLP.z * 9.) * 1.6)) * .4;
         diffuseColor.rgb *= .62 + .72 * g; }` : ''}
       ${w.ashlar ? `{ vec3 a = abs(wn); vec2 u = a.y > .75 ? vWP.xz : (a.x > a.z ? vWP.zy : vWP.xy);

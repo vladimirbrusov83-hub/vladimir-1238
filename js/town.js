@@ -58,8 +58,11 @@ function tower(kit, x, z, yaw, o){   // a square log tower. o.gate: the road run
 function buildCityWalls(kit){
   const r = rng(1158), at = (x, z) => groundY(x, z);
   for (const k in LINES) { const l = LINES[k]; if (l.front) continue; const P = l.pts, low = l.bank === 0;
-    for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 5.6)), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, yaw = Math.atan2(-ux, -uz);
-      for (let j = 0; j < n; j++) { const c = (j + .5) / n * L, x = a[0] + ux * c, z = a[1] + uz * c, len = L / n; if (Object.values(GATES).some(g => Math.hypot(g.x - x, g.z - z) < 5.2 + len * .25)) continue;
+    const runs = []; for (let i = 0; i < P.length - 1; i++) { const p = P[i], q = P[i + 1], D = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / D, uz = (q[1] - p[1]) / D; let free = [[0, D]];   // the wall runs right up to the face of each gate
+      for (const g of Object.values(GATES)) { const c = (g.x - p[0]) * ux + (g.z - p[1]) * uz, off = Math.abs((g.x - p[0]) * uz - (g.z - p[1]) * ux), R = g.stone ? 5.9 : 2.9; if (off < R) { const h = Math.sqrt(R * R - off * off); free = free.flatMap(([s, e]) => [[s, Math.min(e, c - h)], [Math.max(s, c + h), e]]).filter(([s, e]) => e - s > .3); } }
+      free.forEach(([s, e]) => runs.push([[p[0] + ux * s, p[1] + uz * s], [p[0] + ux * e, p[1] + uz * e]])); }
+    for (const [a, b] of runs) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 5.6)), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, yaw = Math.atan2(-ux, -uz);
+      for (let j = 0; j < n; j++) { const c = (j + .5) / n * L, x = a[0] + ux * c, z = a[1] + uz * c, len = L / n;
         const e = [-1, 0, 1].map(q => at(x + ux * q * len / 2, z + uz * q * len / 2)), y0 = Math.min(...e) - .35, top = Math.max(...e) + (low ? 5.2 : 3.6), floor = top - 1.35; kit.at = mtx(x, 0, z, 0, yaw, 0);   // outside is local -x
         for (let y = y0 + .2, m = 0; y < top; y += .5, m++) { kit.log(r.pick(LOGS), -1.35, y, 0, len + .3, .27, PI / 2); if (y < floor) { kit.log(r.pick(LOGS), 1.2, y, 0, len + .3, .27, PI / 2); if (m % 2) kit.log(r.pick(LOGS), -.05, y + .25, -len / 2, 3.3, .22, 0); } }
         kit.put('box', 0x6b523a, 0, floor, 0, 2.7, .14, len); for (const q of [-1, 1]) kit.post(0x57432f, 1.2, floor, q * len * .46, 2.8, .1), kit.post(0x57432f, -1.35, top, q * len * .46, 1.35, .1);
@@ -99,7 +102,7 @@ const nearStreet = (x, z) => { let best = {d:1e9}; STREETS.forEach(s => { for (l
 function buildCityHouses(kits, smokes){
   const r = rng(1185), wallsNear = (x, z) => { let d = 1e9; for (const k in LINES) { const l = LINES[k], q = lineDist(x, z, l.pts, _o); d = Math.min(d, q - (l.ditch && !l.front && _o.side > 0 ? 23 : l.bank ? l.bank + 5 : 5)); } return d; };
   const slope = (x, z) => Math.hypot(groundY(x + 4, z) - groundY(x - 4, z), groundY(x, z + 4) - groundY(x, z - 4)) / 8;
-  const free = (x, z, R, gap) => x > 60 + R || z < -66 - R || z > 66 + R ? wallsNear(x, z) > R && nearStreet(x, z).d > R + .3 && slope(x, z) < (z > 40 ? .34 : .2) && !BLOCKED.some(b => Math.hypot(b.x - x, b.z - z) < b.r + R) && !TOWERS.some(b => Math.hypot(b.x - x, b.z - z) < b.r + R + 1) && !HOUSES.some(h => Math.hypot(h.x - x, h.z - z) < R + Math.max(h.w, h.d) * .56 + gap) : false;
+  const free = (x, z, R, gap) => x > 60 + R || z < -66 - R || z > 66 + R ? wallsNear(x, z) > R && nearStreet(x, z).d > R + .3 && slope(x, z) < (z > 40 ? .28 : .2) && !BLOCKED.some(b => Math.hypot(b.x - x, b.z - z) < b.r + R) && !TOWERS.some(b => Math.hypot(b.x - x, b.z - z) < b.r + R + 1) && !HOUSES.some(h => Math.hypot(h.x - x, h.z - z) < R + Math.max(h.w, h.d) * .56 + gap) : false;
   // the prince's and the bishop's courts: large timber halls inside the citadel
   [[205, -34, 30, 13, 7, 13], [231, -21, 60, 10, 6, 12], [216, -19, 60, 10, 6, 11]].forEach(([x, z, a, w, d, rows]) => { const o = {x, z, ry:a * DEG, w, d, rows}; cabin(kits.middle, o, r); smokes.push(o.smoke); });
   [[92, -70, 'newTown'], [150, 96, 'newTown'], [168, -128, 'middle'], [246, -146, 'middle'], [322, -172, 'east'], [380, -196, 'east']].forEach(([x, z, k]) => { if (k !== 'newTown' || slope(x, z) < .25) chapel(kits[k], x, z, 20 * DEG, r); });

@@ -4,7 +4,7 @@
 const msg = document.getElementById('msg'), $ = id => document.getElementById(id);
 if (!window.THREE || !THREE.OrbitControls) { msg.textContent = 'Could not load the 3D library. Check your connection and reload.'; return; }
 const VIEWS = {
-  hero: {name:'The Golden Gate', wide:{pos:[-123, 37, 75], tgt:[-32, 4, 9]}, tall:{pos:[-124, 46, 70], tgt:[-27, 8, -1]}},
+  hero: {name:'The Golden Gate', wide:{pos:[-123, 37, 75], tgt:[-32, 4, 9]}, tall:{pos:[-131, 46, 47], tgt:[-24, 7, 7]}},
   engine: {name:'Stone thrower', wide:{pos:[-99, 12, 46], tgt:[-70, 5.5, 25]}, tall:{pos:[-107, 17, 52], tgt:[-72, 6, 26]}},
   wall: {name:'Log wall and ditch', wide:{pos:[-45, 21, 58], tgt:[-6, 9, 31]}, tall:{pos:[-52, 24, 64], tgt:[-6, 9, 30]}},
   gate: {name:'Gate close up', wide:{pos:[-43, 17, 21], tgt:[-8, 13.5, 0]}, tall:{pos:[-55, 20, 24], tgt:[-8, 14, 0]}},
@@ -28,7 +28,7 @@ function init(){
 
   const camera = new THREE.PerspectiveCamera(34, 1, 1.5, 2600); let look = null;
   try { look = makeLook(renderer, scene, camera); if (/[?&]plain\b/.test(Q)) look.set(false); } catch (e) { console.warn('film look off:', e.message); look = null; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputEncoding = THREE.sRGBEncoding; }
-  const controls = new THREE.OrbitControls(camera, renderer.domElement); Object.assign(controls, {enableDamping:true, dampingFactor:.08, screenSpacePanning:false, minDistance:9, maxDistance:1400, maxPolarAngle:1.5, autoRotateSpeed:.4});
+  const controls = new THREE.OrbitControls(camera, renderer.domElement); Object.assign(controls, {enableDamping:true, dampingFactor:.08, screenSpacePanning:false, minDistance:9, maxDistance:1600, maxPolarAngle:1.5, autoRotateSpeed:.4});
   const tall = () => innerWidth < innerHeight, V = k => { const v = VIEWS[k][tall() ? 'tall' : 'wide']; return {pos:new THREE.Vector3(...v.pos), tgt:new THREE.Vector3(...v.tgt)}; };
   camera.position.copy(V('hero').pos); controls.target.copy(V('hero').tgt); controls.update();
   let fly = null, spin = false, speed = 1, playing = !calm, clock = 12;
@@ -40,7 +40,7 @@ function init(){
   const bPlay = $('bPlay'), bRot = $('bRot'), bSpeed = $('bSpeed'), where = $('where'), chips = $('chips'), burger = $('burger'); const setPlay = v => { playing = v; bPlay.textContent = v ? 'Pause' : 'Play'; }; setPlay(playing);
   bPlay.onclick = () => setPlay(!playing); bRot.onclick = () => { spin = !spin; controls.autoRotate = spin; bRot.setAttribute('aria-pressed', spin); }; bSpeed.onclick = () => { speed = speed === 4 ? 1 : speed * 2; bSpeed.textContent = 'Speed ' + speed + '×'; };
   const setWhere = k => { chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k)); };
-  $('bTop').onclick = () => { setWhere(null); const h = tall() ? 1330 : 850, x = (LAND.x0 + LAND.x1) / 2, z = (LAND.z0 + LAND.z1) / 2; goTo({pos:new THREE.Vector3(x, h, z + 1.5), tgt:new THREE.Vector3(x, 0, z)}); };   // north up, attackers on the left
+  $('bTop').onclick = () => { setWhere(null); const h = tall() ? 1520 : 850, x = (LAND.x0 + LAND.x1) / 2, z = (LAND.z0 + LAND.z1) / 2; goTo({pos:new THREE.Vector3(x, h, z + 1.5), tgt:new THREE.Vector3(x, 0, z)}); };   // north up, attackers on the left
   chips.innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button data-v="${k}">${v.name}</button>`).join(''); setWhere('hero');
   const menu = open => { chips.hidden = !open; burger.setAttribute('aria-expanded', open); }; burger.onclick = () => menu(chips.hidden); addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
   document.addEventListener('pointerdown', e => { if (!chips.hidden && !chips.contains(e.target) && !burger.contains(e.target)) menu(false); });
