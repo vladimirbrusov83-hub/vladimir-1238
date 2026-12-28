@@ -10,15 +10,34 @@ const SCENES = [
   {t:S5, name:'The assault', date:'Sunday 7 February, dawn', view:'breach'},
   {t:S6, name:'The New Town falls', date:'Sunday 7 February, before midday', view:'end'},
 ];
-// what is happening, one plain line at a time (the full captions come later)
+// what is happening, and why: [second, what, why]
 const BEATS = [
-  [0, 'The Mongol army comes up to the Golden Gate'], [4, 'The city shuts its gates'], [10, 'They ask for Grand Prince Yuri. He is away, gathering an army'], [15.5, 'Both sides loose arrows'], [20, 'They call: do not shoot'], [33, 'They show the captive Prince Vladimir. His brothers know him from the gate'],
-  [S2, 'They camp in sight of the Golden Gate'], [S2 + 6, 'Part of the army rides north and takes Suzdal'], [S2 + 21, 'The riders come back from Suzdal'],
-  [S3, 'From morning to evening they build shelters and stone throwers'], [S4, 'In the night they fence the whole city in'],
-  [S5, 'After the morning service the attack begins'], [S5 + 8, 'Stones open the log wall. Brushwood and timber fill the ditch'], [S5 + 30, 'They cross the filled ditch by the Church of the Saviour, beside the gate'],
-  [S6, 'The princes fall back to the middle town'], [S6 + 9, 'The New Town is taken and set on fire'], [S6 + 22, 'The city falls. Many who sheltered in the Dormition Cathedral die in the fire'], [S6 + 33, 'The Golden Gate still stands today'],
+  [0, 'The Mongol army comes up to the Golden Gate', 'The city of the grand prince shuts itself in.'],
+  [10, 'They ask: is Grand Prince Yuri in the city?', 'He is away, gathering an army. His sons Vsevolod and Mstislav hold Vladimir.'],
+  [15.5, 'Both sides loose arrows', 'The people of the city refuse to open, and shoot first.'],
+  [20.5, '“Do not shoot”, the Mongols call', 'They have someone to show at the gate.'],
+  [33, 'Their captive is Prince Vladimir, Yuri’s son', 'His brothers know him from the gate, and cannot help him.'],
+  [S2, 'The army camps in sight of the Golden Gate', 'Its leaders have ridden all round the city first.'],
+  [S2 + 7, 'Part of the army rides north to Suzdal', 'The rest stay to keep Vladimir shut in.'],
+  [S2 + 16.5, 'The camp settles in for the siege', 'Night falls over the tents and fires.'],
+  [S2 + 23, 'The riders come back', 'Suzdal has been taken and burned.'],
+  [S3, 'Saturday: the siege works begin', 'From morning to evening they build shelters and stone throwers.'],
+  [S3 + 13, 'The stone throwers are pulled by teams on ropes', 'They are set up to break the log wall.'],
+  [S3 + 23, 'Shields and ladders stand ready at the ditch', 'They will cover the people who attack in the morning.'],
+  [S4, 'In the night a fence goes up round the whole city', 'Now nobody can leave, and no help can come in.'],
+  [S4 + 16, 'Torches burn along the fence until morning', 'The attack will come after the morning service.'],
+  [S5, 'Sunday: after the morning service the attack begins', 'The stone throwers aim at the timber, beside the stone gate.'],
+  [S5 + 9, 'The log wall gives way', 'Arrows fly at the walkway to keep the defenders down.'],
+  [S5 + 17, 'Brushwood and timber fill the ditch', 'The chronicle calls it “primet”. It becomes the way across.'],
+  [S5 + 30, 'They cross beside the gate, by the Church of the Saviour', 'The Golden Gate itself is not broken open.'],
+  [S5 + 44, 'Others attack from the Lybed and the Klyazma', 'The city is struck from several sides at once.'],
+  [S5 + 54, 'The attackers come over the wall', 'The defenders can no longer hold the New Town.'],
+  [S6, 'The princes fall back to the middle town', 'Many people flee there with them.'],
+  [S6 + 10, 'Before midday the New Town is taken', 'It is set on fire.'],
+  [S6 + 22, 'The city falls', 'Many who sheltered in the Dormition Cathedral die in the fire.'],
+  [S6 + 33, 'The Golden Gate still stands today', 'Its white stone walls were finished in 1164.'],
 ];
-const beatAt = t => { let b = BEATS[0]; for (const q of BEATS) if (t >= q[0]) b = q; return b[1]; };
+const beatAt = t => { let b = BEATS[0]; for (const q of BEATS) if (t >= q[0]) b = q; return b; };
 const sceneAt = t => { let k = 0; SCENES.forEach((s, i) => { if (t >= s.t) k = i; }); return k; };
 
 // ---------- who is on stage. A figure has a list of acts: from a to b it does fn(t, o). It fades in and out at the ends, or drops like a toy soldier ----------

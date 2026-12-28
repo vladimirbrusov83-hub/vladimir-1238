@@ -75,5 +75,5 @@ function storyOfTheGate(L, nDef, r){
   WAITING.length = 0; L.forEach(f => { if (f.wait) { f.wait(S5, o); WAITING.push({f, x:o.x, z:o.z, wait:f.wait}); } }); }
 // what burns on the last morning: roofs in the New Town, well away from the gate, then two columns beyond the middle town's wall
 function planFires(made){ const near = HOUSES.filter(h => h.w > 5 && (h.x > 34 && h.x < 128) && Math.abs(h.z) < 120 && Math.hypot(h.x - 47, h.z - 37) > 20), pick = [[42, -84], [74, -12], [70, -70], [88, -112], [98, 30], [84, 60], [56, -92], [112, -84]], used = new Set();
-  pick.forEach(([x, z], i) => { const h = near.filter(q => !used.has(q)).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]; if (!h) return; used.add(h); BURNING.push([h.x, h.y + (h.rows || 8) * .33 + 1.6, h.z, 5.5, S6 + 1 + i * 1.3, 34 + (i % 3) * 6]); });
+  pick.forEach(([x, z], i) => { const h = near.filter(q => !used.has(q)).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]; if (!h) return; used.add(h); BURNING.push([h.x, h.y + (h.rows || 8) * .42 + h.d * .57 * .7, h.z, 5.5, S6 + 1 + i * 1.3, 34 + (i % 3) * 6]); });
   [[182, -58, 44], [214, -24, 50]].forEach(([x, z, H], i) => BURNING.push([x, snowY(x, z) + 6, z, .01, S6 + 21 + i * 2, H])); }

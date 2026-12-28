@@ -38,7 +38,7 @@ Covers milestones 1 to 3, plus findings that affect the later scenes. Figures ar
 - A wooden Ascension monastery stood on the spur south-west of the walls. [V3]
 - Mongol dwellings: a round frame of sticks covered with white felt, sometimes blackened, a collar on top that serves as a chimney, decorated felt, door to the south, up to about 30 feet wide; carts with chests drawn up in two rows either side. Nobody camps directly south of Batu's own tent. [Ru]
 - Steppe horses dig through snow to feed, as our tethered horses do. [Ca]
-- First day: they ask for Prince Yuri, both sides loose arrows, "do not shoot", then the captive Prince Vladimir is shown; they ride round the whole city and camp in sight of the Golden Gate. [C]
+- First day: they ask for Prince Yuri, the people of Vladimir shoot first and the Mongols answer, "do not shoot", then the captive Prince Vladimir is shown; they ride round the whole city and camp in sight of the Golden Gate. [C]
 - The New Town was set on fire, and the princes and people fled to the middle town. Bishop, princess and many others died in the Dormition. We show only distant smoke and one line of text. [C]
 
 ## Disputed
@@ -54,6 +54,9 @@ Covers milestones 1 to 3, plus findings that affect the later scenes. Figures ar
 - **How Vsevolod died.** The Hypatian account has him leave the city with gifts and be killed; Laurentian has him retreat to the middle town. [C]
 
 ## Artistic guesses
+- **Weather.** We found no record of when it snowed. Snow over the camp and on the last night is ours.
+- **Sound.** All invented, including the bell before Sunday's service. No voices speak words.
+- **Reasons in the captions.** The events follow the chronicle; short reasons such as "nobody can leave" or "to keep the defenders down" are our plain reading.
 - **The fence of the last night.** The chronicle says it went round the whole city. Its line, height and openings are ours; it is left open at the road and in front of the crossing so that Sunday's attack can pass.
 - **The ranks on the first day**, how many rode to Suzdal, and their road north. The captives brought back from Suzdal are not shown.
 - **The crossing itself:** four lanes, four ladders, how long it took. The wall opens where the stones hit.

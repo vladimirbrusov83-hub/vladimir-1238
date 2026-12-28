@@ -17,6 +17,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #msg{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);pointer-events:none;padding:24px;text-align:center;z-index:9}
 .hud{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:5;pointer-events:none;max-width:calc(100% - 32px)}
+.hud::before{content:'';position:fixed;left:0;right:0;top:0;height:96px;z-index:-1;background:linear-gradient(#0b101cb8,#0b101c66 55%,#0b101c00)}
 .top{display:flex;align-items:center;gap:12px;text-shadow:0 1px 10px #000c}
 h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
 .top p{margin:3px 0 0;color:#e9e6de;font-size:15px;text-shadow:0 0 3px #000c,0 1px 8px #000c}
@@ -32,7 +33,17 @@ h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
 .bar button{min-height:44px;padding:0 17px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
 .bar button:hover{border-color:#ffffff55}
 .bar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
-#beat{font-size:17px;line-height:1.3;margin:6px 4px 2px;text-align:center;text-wrap:balance}
+.cap{min-height:46px;margin:6px 4px 2px;text-align:center}
+.cap p{margin:0;line-height:1.3;text-wrap:balance}
+#beat{font-size:17px;font-weight:700}
+#why{font-size:16px}
+.sound{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;z-index:5}
+.sound[hidden]{display:none}
+.sound .waves,.sound[aria-pressed=true] .cross{display:none}
+.sound[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
+.sound[aria-pressed=true] .waves{display:inline}
+.tag{position:fixed;left:0;top:0;padding:6px 12px;border-radius:9px;background:#1a202d;border:1px solid var(--line);font-size:16px;font-weight:500;white-space:nowrap;pointer-events:none;z-index:3}
+.tag[hidden]{display:none}
 .clock{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px);transform:translateX(-50%);width:min(720px,calc(100% - 24px));padding:4px 18px 4px;border-radius:16px;background:var(--panel);border:1px solid var(--line);z-index:4}
 .marks{position:relative;height:36px;margin:0 9px}
 .marks button{position:absolute;top:0;width:36px;height:36px;margin-left:-18px;padding:0;border:0;border-radius:18px;background:none;color:var(--mut);font-family:inherit;font-size:17px;font-weight:600;line-height:1;cursor:pointer}
@@ -47,9 +58,9 @@ h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
 #time:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-radius:8px}
 #bPlay{min-width:78px}#bSpeed{min-width:104px}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.hint{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 176px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:16px;background:var(--panel);color:var(--mut);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .8s}
+.hint{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 206px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:16px;background:var(--panel);color:var(--mut);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .8s}
 .hint.gone{opacity:0}
-@media (max-width:480px){#beat{font-size:15.5px;min-height:2.6em;display:grid;place-items:center}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:92px}}
+@media (max-width:480px){.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 238px)}.cap{min-height:80px;display:grid;align-content:center}#beat,#why{font-size:15.5px}#bSpeed span{display:none}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:48px}}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
 </style>
 </head>
@@ -64,8 +75,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <nav id="chips" class="chips" aria-label="Views" hidden></nav>
 </div>
 <p id="hint" class="hint">Drag to turn, pinch or scroll to zoom, two fingers to slide</p>
-<div class="clock"><p id="beat" aria-live="polite"></p><div id="marks" class="marks" role="group" aria-label="Scenes"></div><input id="time" type="range" min="0" max="262" step="0.05" value="0" aria-label="Time"></div>
-<div class="bar"><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bSpeed">Speed 1×</button><button id="bTop">Top view</button></div>
+<div id="tag" class="tag" role="status" hidden></div>
+<button id="bSound" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><div id="marks" class="marks" role="group" aria-label="Scenes"></div><input id="time" type="range" min="0" max="262" step="0.05" value="0" aria-label="Time"></div>
+<div class="bar"><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bTour" aria-pressed="false">Tour</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button><button id="bTop">Top view</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="js/core.js"></script>
@@ -82,6 +95,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/acts.js"></script>
 <script src="js/crowd.js"></script>
 <script src="js/sky.js"></script>
+<script src="js/air.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/tour.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

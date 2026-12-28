@@ -1,0 +1,60 @@
+// The guided tour (where the camera is at every second of the story) and the names shown when something is tapped.
+'use strict';
+// [from second, camera at the start, looking at, camera at the end, looking at]: the camera drifts from one to the other while the shot lasts
+const TOUR = [
+  [0, [-74, 15, 27], [-10, 7, 0], [-56, 11, 19], [-9, 6, 0]],                              // the leaves swing shut
+  [10, [-146, 19, 28], [-88, -5, 0], [-134, 15, 24], [-80, -3, 0]],                          // the riders stop out of bowshot
+  [20, [-126, 13, 23], [-84, -2, 0], [-86, 10, 20], [-55, -1.5, 0]],
+  [33, [-99, 9.5, 27], [-40, 2.5, 0], [-92, 8, 23], [-36, 4.5, 0]],                          // the captive before the gate
+  [S2, [-112, 22, -22], [-143, -3, -58], [-116, 17, -30], [-144, -2, -60]],
+  [S2 + 7, [-66, 19, -30], [-101, -3, -74], [-68, 17, -50], [-100, -3, -98]],               // off to Suzdal
+  [S2 + 16, [-128, 9, -36], [-146, 2.5, -62], [-134, 8, -34], [-147, 2.5, -62]],           // Batu's tent
+  [S2 + 23, [-76, 14, -8], [-101, 0, -48], [-80, 11, -2], [-101, 1, -34]],
+  [S3, [-112, 21, 62], [-68, 1, 12], [-104, 16, 54], [-72, 2, 20]],
+  [S3 + 13, [-107, 13, 49], [-78, 0, 25], [-99, 12, 50], [-78, 0, 25]],
+  [S3 + 23, [-90, 17, 52], [-42, 3, 8], [-78, 15, 50], [-38, 4, 10]],
+  [S4, [-110, 24, -58], [-52, 2, -14], [-98, 14, -56], [-58, 1, -26]],
+  [S4 + 16, [-140, 54, 84], [-20, 0, -8], [-118, 44, 76], [-18, 2, -6]],
+  [S5 - 1, [-113, 13, 42], [-74, 0, 24], [-107, 12, 45], [-72, 1, 25]],                      // the crew pulls
+  [S5 + 6, [-48, 19, 60], [-6, 8.5, 33], [-50, 20, 62], [-9, 7, 34]],                      // the wall gives way
+  [S5 + 17, [-64, 18, 62], [-28, -1, 35], [-60, 17, 60], [-26, 0, 35]],                    // the ditch fills
+  [S5 + 28, [-70, 20, 66], [-24, -4, 33], [-52, 18, 64], [-10, 5, 34]],
+  [S5 + 43, [-84, 22, -136], [-28, 0, -98], [-76, 18, -130], [-24, 1, -98]],                // from the Lybed side
+  [S5 + 53, [-46, 21, 62], [-4, 8, 34], [-36, 23, 58], [0, 9, 32]],
+  [S6, [74, 19, -44], [58, -1, -2], [100, 21, -54], [84, -1, -14]],                               // back toward the middle town
+  [S6 + 10, [-6, 48, 84], [66, 0, -20], [-30, 52, 98], [58, 0, -22]],
+  [S6 + 21, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14]],
+];
+const TURN = TOUR.map((s, i) => i ? clamp(Math.hypot(s[1][0] - TOUR[i - 1][3][0], s[1][2] - TOUR[i - 1][3][2]) / 30, 2.4, 5) : 0);   // seconds to pass from the shot before
+function tourAt(t, tall, calm, out){
+  let i = 0; while (i < TOUR.length - 1 && t >= TOUR[i + 1][0]) i++; const at = (k, time, p, q) => { const s = TOUR[k], end = k < TOUR.length - 1 ? TOUR[k + 1][0] : END, u = calm ? .5 : clamp((time - s[0]) / (end - s[0]), 0, 1); for (let j = 0; j < 3; j++) { p[j] = lerp(s[1][j], s[3][j], u); q[j] = lerp(s[2][j], s[4][j], u); } };
+  const p = [], q = []; at(i, t, p, q); const w = t - TOUR[i][0]; if (i && w < TURN[i] && !calm) { const a = [], b = [], k = smooth(w / TURN[i]); at(i - 1, t, a, b); const far = Math.hypot(a[0] - p[0], a[2] - p[2]); for (let j = 0; j < 3; j++) { p[j] = lerp(a[j], p[j], k); q[j] = lerp(b[j], q[j], k); } p[1] += Math.sin(k * PI) * Math.max(0, far - 45) * .16; }   // long moves rise a little, over roofs and walls
+  if (tall) { const s = 1.22; p[0] = q[0] + (p[0] - q[0]) * s; p[1] = q[1] + (p[1] - q[1]) * s + 2; p[2] = q[2] + (p[2] - q[2]) * s; q[1] -= 2; }
+  out.pos.set(...p); out.tgt.set(...q); return out; }
+
+// ---------- names. A line from the eye is walked forward until it meets a building, a person or the ground ----------
+const PEOPLE = {prince:'Princes Vsevolod and Mstislav', captive:'Prince Vladimir, held captive', standard:'Mongol standard bearer', guard:'Warriors of the princes', sword:'Warriors of the princes', townBow:'Town archers', townSpear:'Townsmen under arms', townAxe:'Townsmen under arms', townHands:'Townspeople', woman:'Townspeople', priest:'Clergy', labour:'Labourers of the besiegers', camper:'People of the camp', pony:'Spare horses'};
+function makeNamer(sets, camera, height){
+  const V = []; const add = (name, x, z, r, y0, y1, a, b) => V.push({name, x, z, r, y0, y1, a:a || 0, b:b || 1e9});
+  const tops = {saviour:22, george:22, dormition:34, demetrius:29, nativity:24, convent:22, market:17}; for (const k in SITES) { const s = SITES[k]; add(s.name, s.x, s.z, Math.max(s.w, s.d) * .56, groundY(s.x, s.z), groundY(s.x, s.z) + tops[k]); } for (const k in GATES) { const q = GATES[k]; add(q.name, q.x, q.z, 4.6, groundY(q.x, q.z) - 1, groundY(q.x, q.z) + 13); }
+  CAMP.tents.forEach(T => add(T.chief ? 'Tent of Batu Khan' : 'Felt tents of the Mongol camp', T.x, T.z, T.R, snowY(T.x, T.z), T.top || snowY(T.x, T.z) + 4, S2 + 3)); CAMP.carts.forEach(q => add('Carts', q.x, q.z, 1.7, snowY(q.x, q.z), snowY(q.x, q.z) + 1.9, S2 + 6)); ENGINES.forEach(E => add('Stone thrower, pulled by ropes', E.x, E.z, 3.4, groundY(E.x, E.z), groundY(E.x, E.z) + 8, S3 + 6));
+  HOUSES.forEach(h => { const y = h.y; add('Log houses', h.x, h.z, Math.max(h.w, h.d) * .52, y, y + (h.rows || 8) * .42 + 2.4); }); MANTLETS.forEach(m => add('Wooden shields on the move', m.x, m.z, 1.5, groundY(m.x, m.z), groundY(m.x, m.z) + 2.4, S3 + 16)); SHIELDS2.forEach(m => add('Wooden shields on the move', m.x, m.z, 1.5, snowY(m.x, m.z), snowY(m.x, m.z) + 2.4, S4 + 20));
+  const cells = new Map(), key = (x, z) => Math.floor(x / 16) * 1000 + Math.floor(z / 16); V.forEach(v => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const k = key(v.x + i * 16, v.z + j * 16); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(v); } });
+  const wallLines = Object.values(LINES);
+  function place(x, y, z, t){   // what stands or lies at this point; null = open air
+    if (x > GATE.x0 - .3 && x < GATE.x1 + .3 && Math.abs(z) < GATE.half + .3 && y < GATE.top) return Math.abs(z) < GATE.pass && y < 9 && y > groundY(x, z) + .2 && x < GATE.x0 + 3 ? null : 'The Golden Gate';
+    for (const v of cells.get(key(x, z)) || []) if (t >= v.a && t < v.b && y < v.y1 && y > v.y0 - 1 && (x - v.x) ** 2 + (z - v.z) ** 2 < v.r * v.r) return v.name;
+    if (y < 16 && Math.abs(z) < FRONT && Math.abs(z) > 7 && x > wallX(z) + WALL.out && x < wallX(z) + WALL.inn && y < WALL.ridge) return t > S5 + 8 && z > 26 && z < 43 ? 'The breach in the log wall' : 'The log wall';
+    const g = groundY(x, z); for (const L of wallLines) if (!L.front && y < g + 6 && y > g - .5 && lineDist(x, z, L.pts) < 1.6) return 'The log wall';
+    if (Math.abs(z) < 3 && onBridge(x, 0) && y < snowY(x, 0) + 1 && y > snowY(x, 0) - 4) return 'The bridge'; if (y > g + 2.8) return null;
+    if (t > S4 + 6 && TYN.L && x < -40 && y < g + 2.6) { if (TYN.near === undefined) TYN.near = tynLine(); if (lineDist(x, z, TYN.near) < .5 && !tynOpen(x, z)) return 'The fence of the last night'; }
+    if (y > g + .05) return null;
+    if (lineDist(x, z, KLYAZMA.pts) < KLYAZMA.half) return 'The Klyazma, frozen'; if (lineDist(x, z, LYBED.pts) < LYBED.half + 1) return 'The Lybed, frozen';
+    if (Math.abs(z) < FRONT) { const c = ditchX(z), w = wallX(z); if (Math.abs(x - c) < 13 && g < -.7) return t > S5 + 9 && Math.abs(z - 35) < 9 ? 'The filled ditch' : 'The ditch'; if (Math.abs(x - w) < 13 && g > 1) return 'The earth rampart'; }
+    for (const L of wallLines) if (lineDist(x, z, L.pts) < 10 && L.bank) return 'The earth rampart'; for (const [k, n] of [['newTown', 'The New Town'], ['middle', 'The middle town'], ['east', 'The Vetchany town']]) if (inside(x, z, TOWNS[k])) return n; return x < -100 && t > S2 + 8 ? 'The Mongol camp' : ''; }
+  const d = new THREE.Vector3(), o = new THREE.Vector3(), p = new THREE.Vector3();
+  return (nx, ny, t) => { o.copy(camera.position); d.set(nx, ny, .5).unproject(camera).sub(o).normalize(); let hit = null, far = 900;
+    for (let s = 2; s < 900; s += .35 + s * .0012) { p.copy(d).multiplyScalar(s).add(o); if (p.y > 45 && d.y >= 0) break; if (p.x < LAND.x0 || p.x > LAND.x1 || p.z < LAND.z0 || p.z > LAND.z1) { if (p.y < LAND.base) break; continue; } if (p.y > 45) continue; const n = place(p.x, p.y, p.z, t); if (n !== null) { hit = n ? {name:n, x:p.x, y:p.y + .6, z:p.z} : null; far = s; break; } }
+    const px = 2 * Math.tan(camera.fov * PI / 360) / height(); let best = 1e9; for (const S of sets) for (const q of S.sets) { if (!q.im.visible) continue; const M = q.im.instanceMatrix.array, A = q.anim.array; for (let i = 0; i < q.L.length; i++) { if (A[i * 4 + 3] < .5) continue; const f = q.L[i], j = i * 16, up = f.rider ? 2.3 : f.horse ? 1.1 : 1.15, dx = M[j + 12] - o.x, dy = M[j + 13] + up - o.y, dz = M[j + 14] - o.z, s = dx * d.x + dy * d.y + dz * d.z; if (s < 2 || s > far + 2.5) continue; const off = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - s * s)), tol = Math.max(f.horse ? 1.1 : .75, 11 * px * s); if (off > tol) continue; const score = off / tol + s * .002; if (score < best) { best = score; const n = f.kind === 'chief' ? (Math.hypot(M[j + 12] - BATU.x, M[j + 14] - BATU.z) < 22 ? 'Batu Khan' : 'A Mongol commander') : f.kind === 'bowman' ? (f.rider ? 'Mongol horse archers' : 'Mongol archers') : f.kind === 'lancer' ? (f.rider ? 'Armoured Mongol riders' : 'Armoured Mongol warriors') : f.kind === 'saddled' ? 'Mongol riders' : PEOPLE[f.kind]; if (n) hit = {name:n, x:M[j + 12], y:M[j + 13] + up + 1.2, z:M[j + 14]}; } } }
+    return hit; };
+}
