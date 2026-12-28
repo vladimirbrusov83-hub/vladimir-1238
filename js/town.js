@@ -4,7 +4,7 @@ const TOWERS = [];   // footprints of towers and gates
 const BLOCKED = [];  // circles nobody may build in
 const WALK = [];     // places to stand on the city walls: {k, x, y, z, face}
 const FIRS = [];     // trunks, for keeping people out
-const CLEARED = [[-74, -34, -120, -76]];   // felled for the northern attack: x0, x1, z0, z1
+const CLEARED = [[-74, -34, -120, -76], [-105, -92, -272, 0]];   // felled for the northern attack: x0, x1, z0, z1
 
 // ---------- churches ----------
 // A cross-domed church of any size. Sizes come from P. A. Rappoport's catalogue (1982). o: w across, d along (without apses), h to the springing of the gables, cuts across and along

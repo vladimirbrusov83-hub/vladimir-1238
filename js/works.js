@@ -20,7 +20,7 @@ function buildWall(kit, scene){
       if (n % 2 && y < WALL.floor) for (const e of [-len / 2 + .1, len / 2 - .1]) kit.log(r.pick(LOGS), -.08, y + dy + .17, e, 3.5, rad * .95, 0); }   // cross-logs tie the two faces into a crib
     kit.put('box', 0x6b523a, -.05, WALL.floor - .05, 0, 2.9, .12, len);                                    // walkway floor
     for (const e of [-len / 2 + .12, 0, len / 2 - .12]) { kit.post(r.pick(LOGS), WALL.out, WALL.parapet - .2, e, WALL.eave - WALL.parapet + .35, .1); kit.post(r.pick(LOGS), WALL.inn, WALL.floor, e, WALL.eave - WALL.floor + .1, .1); }
-    kit.log(0x5a4531, WALL.inn, WALL.floor + .95, 0, len, .07, along);                                    // hand rail on the town side
+    if (!target) kit.log(0x5a4531, WALL.inn, WALL.floor + .95, 0, len, .07, along);                                    // hand rail on the town side
     const open = i % 4 === 2 && !target;                                                                  // some bays stand unroofed, so you can see who is up there
     kit.log(0x5a4531, WALL.out, WALL.eave, 0, len + .2, .12, along); kit.log(0x5a4531, WALL.inn, WALL.eave, 0, len + .2, .12, along);
     if (!open) { const half = (WALL.inn - WALL.out) / 2 + .55, mid = (WALL.inn + WALL.out) / 2, rise = WALL.ridge - WALL.eave, sl = Math.hypot(half, rise), an = Math.atan2(rise, half);
@@ -81,9 +81,10 @@ function buildTown(kit){
   { const x = 17.6, z = 7.8; kit.at = mtx(x, groundY(x, z) + .1, z, 0, .35, 0); for (const s of [-1, 1]) { kit.beam(0x6d5138, [-1.4, .1, s * .45], [1.2, .1, s * .45], .06); kit.beam(0x6d5138, [1.2, .1, s * .45], [1.8, .6, s * .4], .06); } for (let i = 0; i < 6; i++) kit.put('box', LOGS[i], -1.1 + i * .4, .3, 0, .34, .06, 1.1); for (let i = 0; i < 5; i++) kit.log(LOGS[i], -.1, .45 + (i > 2 ? .24 : 0), -.3 + (i % 3) * .3, 2, .13, 0); kit.at = null; }
   return smokes;
 }
-function buildTrees(kit){
+function buildTrees(front, scene){
   const r = rng(99), spots = [];
-  const fir = (x, z, h) => { const y = groundY(x, z) - .1; kit.post(0x4c3a2b, x, y, z, h * .3, h * .025); for (let i = 0; i < 4; i++) { const u = i / 4, s = h * .2 * (1 - u * .72); kit.put('cone', [0x2f4436, 0x35503d, 0x2b3f35][i % 3], x, y + h * (.26 + u * .56), z, s, h * .36, s, r.r(-.03, .03), r() * 6, r.r(-.03, .03)); } };
-  for (let i = 0; i < 400 && spots.length < 34; i++) { const x = r.r(-102, -44), z = (r() < .72 ? -1 : 1) * r.r(47, 64); if (z > 0 && (x > -84 || x < -97) || x > ditchX(z) - 17 || spots.some(s => Math.hypot(s[0] - x, s[1] - z) < 3)) continue; spots.push([x, z]); FIRS.push([x, z]); fir(x, z, r.r(5.5, 10.5)); }
-  for (let i = 0; i < 24; i++) { const x = r.r(-98, -52), z = (r() < .5 ? -1 : 1) * r.r(36, 48); if (x > ditchX(z) - 14 || z > 0 && x > -80) continue; kit.post(0x84684a, x, groundY(x, z) - .2, z, .7, r.r(.16, .3)); }   // felled for the siege works
+  const none = new Kit(), fir = (x, z, h) => { const kit = x > -105 && x < -92 && z < 0 ? none : front;   // nothing grows on the road north, where the riders go
+     const y = groundY(x, z) - .1; kit.post(0x4c3a2b, x, y, z, h * .3, h * .025); for (let i = 0; i < 4; i++) { const u = i / 4, s = h * .2 * (1 - u * .72); kit.put('cone', [0x2f4436, 0x35503d, 0x2b3f35][i % 3], x, y + h * (.26 + u * .56), z, s, h * .36, s, r.r(-.03, .03), r() * 6, r.r(-.03, .03)); } };
+  for (let i = 0; i < 400 && spots.length < 34; i++) { const x = r.r(-102, -44), z = (r() < .72 ? -1 : 1) * r.r(47, 64); if (z > 0 && (x > -84 || x < -97) || x > ditchX(z) - 17 || spots.some(s => Math.hypot(s[0] - x, s[1] - z) < 3)) continue; spots.push([x, z]); if (!(x > -105 && x < -92 && z < 0)) FIRS.push([x, z]); fir(x, z, r.r(5.5, 10.5)); }
+  staging(scene, 'stumps', t => t < S2 + 12 ? 0 : 1, kit => { for (let i = 0; i < 24; i++) { const x = r.r(-98, -52), z = (r() < .5 ? -1 : 1) * r.r(36, 48); if (x > ditchX(z) - 14 || z > 0 && x > -80) continue; kit.post(0x84684a, x, groundY(x, z) - .2, z, .7, r.r(.16, .3)); } });   // felled for the siege works
 }

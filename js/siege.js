@@ -1,11 +1,10 @@
 // The action. Everything here is worked out from the clock alone: ask for any moment, forwards or backwards, and you get the same picture.
 'use strict';
-const LOOP = 108;                                  // milestone 1 plays one repeating stretch of the assault: 12 shots, then the wall is whole again
 const ENGINE = {x:-80, z:25, axle:5.4, long:6.4, short:2.5, cycle:9, release:5.72, flight:2.35, sling:3.3};
 const G9 = 9.81;
 // ---------- rope-pulled stone thrower. Pullers stand on the city side under the short arm; the long arm starts down on the far side and swings up and over ----------
-function placeEngine(E, tx, tz, off, targets){   // targets: [along the wall, height] for each shot; off = seconds ahead of the clock
-  E.aim = Math.atan2(tz - E.z, tx - E.x); E.off = off || 0; const g = groundY(E.x, E.z), c = Math.cos(E.aim), q = Math.sin(E.aim); E.w = (f, y, s) => [E.x + c * f - q * s, g + y, E.z + q * f + c * s];   // forward, up, sideways -> world
+function placeEngine(E, tx, tz, start, targets){   // targets: where each shot lands; start = when the first cycle begins. Before and after, the machine rests
+  E.aim = Math.atan2(tz - E.z, tx - E.x); E.T0 = start; const g = groundY(E.x, E.z), c = Math.cos(E.aim), q = Math.sin(E.aim); E.w = (f, y, s) => [E.x + c * f - q * s, g + y, E.z + q * f + c * s];   // forward, up, sideways -> world
   E.targets = targets; return E; }
 const A_REST = -.74, A_END = 2.02;
 function beamAngle(c){   // c = seconds into the cycle
@@ -16,21 +15,21 @@ function slingAngle(c){ const D = PI / 180; if (c < 5.05) return 171 * D; if (c 
   if (c < 6.3) return lerp(262, 400, smooth((c - ENGINE.release) / (6.3 - ENGINE.release))) * D; if (c < 7.3) return lerp(400, 450, smooth(c - 6.3)) * D; return c < 8.8 ? lerp(450, 531, smooth((c - 7.3) / 1.5)) * D : 171 * D; }   // 0 = toward the city, 90 = straight down
 function engineState(c){ const a = beamAngle(c), s = slingAngle(c), E = ENGINE, tip = [-Math.cos(a) * E.long, E.axle + Math.sin(a) * E.long], butt = [Math.cos(a) * E.short, E.axle - Math.sin(a) * E.short];
   const pouch = [tip[0] + Math.cos(s) * E.sling, Math.max(.35, tip[1] - Math.sin(s) * E.sling)]; return {a, tip, butt, pouch}; }
-const shotsOf = (E, seed) => E.targets.map((p1, k) => { const r = rng(seed + k), q = engineState(ENGINE.release), p0 = E.w(q.pouch[0], q.pouch[1], 0), T = E.flight, t0 = k * E.cycle + E.release - E.off;
+const shotsOf = (E, seed) => E.targets.map((p1, k) => { const r = rng(seed + k), q = engineState(ENGINE.release), p0 = E.w(q.pouch[0], q.pouch[1], 0), T = E.flight, t0 = E.T0 + k * E.cycle + E.release;
   return {t0, hit:t0 + T, p0, p1, v:[(p1[0] - p0[0]) / T, (p1[1] - p0[1] + .5 * G9 * T * T) / T, (p1[2] - p0[2]) / T], r}; });
-placeEngine(ENGINE, wallX(BREACH_Z) - 1.5, BREACH_Z, 0, [.4, -1.9, 2.3, -.3, 1.2, -2.8, 3, .7, -1.2, 1.9, -.6, .2].map((d, k) => { const z = BREACH_Z + d; return [wallX(z) + WALL.out - .3, [12.1, 11.2, 11.7, 10.8, 12.3, 11.9, 11.1, 11.5, 12.2, 10.9, 11.6, 12.4][k], z]; }));
+placeEngine(ENGINE, wallX(BREACH_Z) - 1.5, BREACH_Z, S5 - 5, [.4, -2.9, 2.9].map((d, k) => { const z = BREACH_Z + d; return [wallX(z) + WALL.out - .3, [12.1, 11.6, 11.9][k], z]; }));
 const aim = ENGINE.aim, eng = ENGINE.w;
 const SHOTS = shotsOf(ENGINE, 500); ENGINE.shots = SHOTS;
 // two more machines, slower and farther back. Their stones strike the bank just under the logs, so only the first one opens the wall
 const bankHit = (x, z) => [x, groundY(x, z) + .25, z];
-const ENGINE_N = placeEngine(Object.assign({}, ENGINE, {x:-93, z:-13, cycle:12, flight:2.6}), wallX(-32) - 4, -32, 4.5, [0, 2.6, -1.8, 1.1, -3, 3.4, -.6, 1.9, -2.3].map((d, k) => bankHit(wallX(-32 + d) - 3.4 - (k % 3) * .7, -32 + d)));
-const ENGINE_S = placeEngine(Object.assign({}, ENGINE, {x:-84, z:80, cycle:13.5, flight:2.55}), 3, 72, 9.5, [0, 1.8, -1.6, .7, -2.4, 2.6, -.5, 1.3].map((d, k) => bankHit(3.2 + d * .5 - (k % 3) * .6, 72 + d)));
-ENGINE_N.shots = shotsOf(ENGINE_N, 620); ENGINE_S.shots = shotsOf(ENGINE_S, 740);
+const ENGINE_N = placeEngine(Object.assign({}, ENGINE, {x:-93, z:-13, cycle:12, flight:2.6}), wallX(-32) - 4, -32, S5 - 1.5, [0, 2.6, -1.8, 1.1, -3].map((d, k) => bankHit(wallX(-32 + d) - 3.4 - (k % 3) * .7, -32 + d)));
+const ENGINE_S = placeEngine(Object.assign({}, ENGINE, {x:-84, z:80, cycle:13.5, flight:2.55}), 3, 72, S5 + .5, [0, 1.8, -1.6, .7].map((d, k) => bankHit(3.2 + d * .5 - (k % 3) * .6, 72 + d)));
+ENGINE.ready = S3 + 22; ENGINE_N.ready = S3 + 25; ENGINE_S.ready = S3 + 28; ENGINE_N.shots = shotsOf(ENGINE_N, 620); ENGINE_S.shots = shotsOf(ENGINE_S, 740);
 const ENGINES = [ENGINE, ENGINE_N, ENGINE_S];
-const cyc = (E, t) => (t + E.off) % E.cycle;
+const cyc = (E, t) => { const u = t - E.T0; return u < 0 || u >= E.shots.length * E.cycle ? 0 : u % E.cycle; };
 function stoneAt(E, t){   // the stone of the current cycle: in the pouch, in the air, then tumbling down the bank into the ditch
-  const k = Math.floor((t + E.off) / E.cycle) % E.shots.length, c = cyc(E, t), S = E.shots[k], eng = E.w;
-  if (c < 3.35) return null; if (c < ENGINE.release) { const s = engineState(c); return {p:eng(s.pouch[0], s.pouch[1] + .05, 0), spin:0}; }
+  const k = Math.floor((t - E.T0) / E.cycle), c = cyc(E, t), S = E.shots[k], eng = E.w;
+  if (!S || c < 3.35) return null; if (c < ENGINE.release) { const s = engineState(c); return {p:eng(s.pouch[0], s.pouch[1] + .05, 0), spin:0}; }
   const u = c - ENGINE.release; if (u < E.flight) return {p:[S.p0[0] + S.v[0] * u, S.p0[1] + S.v[1] * u - .5 * G9 * u * u, S.p0[2] + S.v[2] * u], spin:u * 5, k, u}; return null; }
 function fallenStone(S, w){   // w = seconds since it struck
   const vx = -3.4, vz = 1.1 * (hash2(S.p1[2], 2) - .5) * 2, u = Math.min(w, 4.2); const x = S.p1[0] + vx * u * (u < 1 ? 1 : .8 + .2 / u), z = S.p1[2] + vz * u, fy = S.p1[1] + .8 * u - .5 * G9 * u * u; return [x, Math.max(groundY(x, z) + .3, fy), z, u * 4]; }
@@ -52,7 +51,13 @@ function pathLoop(pts){   // a closed route walked at an even pace
     const i = seg.indexOf(g), nx = seg[(i + 1) % seg.length], pv = seg[(i + seg.length - 1) % seg.length], y0 = yawTo(...g[2], ...g[3]), near = 1.1, turn = (a, b, k) => { let d = ((b - a + PI) % TAU + TAU) % TAU - PI; return a + d * k; };   // eased corners
     const left = g[1] * (1 - u), gone = g[1] * u; o.yaw = left < near ? turn(y0, yawTo(...nx[2], ...nx[3]), .5 * (1 - left / near)) : gone < near ? turn(yawTo(...pv[2], ...pv[3]), y0, .5 + .5 * gone / near) : y0; return s; }}; }
 const roundRect = (x0, z0, x1, z1, k) => [[x0 + k, z0], [x1 - k, z0], [x1, z0 + k], [x1, z1 - k], [x1 - k, z1], [x0 + k, z1], [x0, z1 - k], [x0, z0 + k]];
-function engineCrew(E, r, add){   // 16 on the ropes, one loader, one man giving the signal
+const HAMMER_T = 1.5;
+let TYN_JOBS = 0;
+// Saturday: everyone works on the machine. That night: at the fence. Sunday: at the ropes
+function crewDays(E, r, f, k, sunday, gy){ const row = k < 8 ? -1 : 1, i = k % 8, p = k < 16 ? E.w(-3.3 + i * .98, 0, row * (2.75 + (i % 2) * .35)) : k === 16 ? E.w(-8.2, 0, 2.6) : E.w(5.2, 0, 4.6), q = E.w(k < 16 ? -3.3 + i * .98 : 0, 0, 0), ph = r(), y = yawTo(p[0], p[2], q[0], q[2]), clip = k === 17 ? 'point' : k === 16 ? 'load' : i % 4 === 3 ? 'groom' : 'hammer', T = k === 16 ? 3.2 : HAMMER_T * r.r(.85, 1.2), acts = [act(S3 + .6, S4 - .8, (t, o) => { o.x = p[0]; o.z = p[2]; o.y = gy(p[0], p[2]); o.yaw = y; const u = t / T + ph; o.clip = clip; o.ph = clip === 'load' ? 1 - Math.abs((u % 1) * 2 - 1) : u; o.tool = clip === 'hammer'; })];
+  const job = tynJob(TYN_JOBS++, r); if (job) acts.push(act(S4 + 1.4, S5 - 3, job)); acts.push(act(S5 - 1.2, k < 17 ? S6 + 24 : S6 + 26, sunday)); return staged(f, acts, r() * .5); }
+function engineCrew(E, r, add0){   // 16 on the ropes, one loader, one man giving the signal
+  let n = 0; const add = (kind, at, x) => { const f = add0(kind, at, x); crewDays(E, r, f, n++, at, gy); return f; };
   const A = {side:'att'}, gy = E === ENGINE ? (x, z) => surfaceY(x, z) : snowY;
   for (let i = 0; i < 16; i++) { const row = Math.floor(i / 4), f = 4.15 + row * 1.12 + (i % 2) * .12, s = (i % 4 - 1.5) * 1.18, p = E.w(f, 0, s), lag = r.r(-.05, .05);            // rope crew
     const fig = add('labour', (t, o) => { const c = cyc(E, t) - lag; o.x = p[0]; o.z = p[2]; o.y = gy(o.x, o.z); o.yaw = -E.aim - PI / 2; const k = c < 4.4 ? 0 : c < 5.05 ? 0 : c < 5.75 ? Math.pow((c - 5.05) / .7, 1.4) : c < 6.6 ? 1 : c < 8.2 ? 1 - smooth((c - 6.6) / 1.6) : 0;
@@ -62,12 +67,13 @@ function engineCrew(E, r, add){   // 16 on the ropes, one loader, one man giving
       o.yaw = c > 3.9 && c < 4.9 ? inw + PI : inw; if (c > 2.3 && c < 3.9) { o.clip = 'load'; o.ph = (c - 2.3) / 1.6; } else if (go > 0 && go < 1) { o.clip = 'walk'; o.ph = go * 2.35 / WALK_LEN; } else { o.clip = 'stand'; o.ph = t * .15; } }, A);
     const m = E.w(2.6, 0, 4.4); add('chief', (t, o) => { const c = cyc(E, t); o.x = m[0]; o.z = m[2]; o.y = gy(o.x, o.z); o.yaw = yawTo(m[0], m[2], ...(([a, , b]) => [a, b])(E.w(3, 0, 0))); if (c > 3.6 && c < 6.1) { o.clip = 'signal'; o.ph = (c - 3.6) / 2.5; } else { o.clip = 'stand'; o.ph = t * .15; } }, A); }
 }
-const ARCHERS = [];   // every archer, so arrows leave the right bow at the right moment
+const ARCHERS = [];   // every archer, so arrows leave the right bow at the right moment. win: the stretches when they are shooting
+const shooting = (A, t) => !!A.win && A.win.some(w => t >= w[0] && t < w[1]);
+const bowman = (A, clip) => (t, o) => { o.x = A.x; o.y = A.y; o.z = A.z; o.yaw = A.yaw; if (shooting(A, t) || shooting(A, t - .5)) { o.clip = clip; o.ph = (t + A.off) / A.T; } else { o.clip = 'stand'; o.ph = t * .15 + A.off; } };
 function peopleList(){
   const L = [], r = rng(207), add = (kind, at, x) => { const f = Object.assign({kind, at}, x); L.push(f); return f; };
   const still = (kind, x, y, z, yaw, clip, x2) => { const ph = r(), sp = r.r(.12, .2); return add(kind, (t, o) => { o.x = x; o.y = y; o.z = z; o.yaw = yaw + .1 * Math.sin(t * sp * 2 + ph * 9); o.clip = clip; o.ph = t * sp + ph; }, Object.assign({side:x2 && x2.side}, x2)); };
-  const archer = (kind, x, y, z, tx, ty, tz, side) => { const T = r.r(4.2, 6.2), off = r() * T, clip = side === 'def' ? (y > 5 ? 'shootLow' : 'shootUp') : 'shootUp', yaw = yawTo(x, z, tx, tz); ARCHERS.push({x, y, z, tx, ty, tz, T, off, yaw, side});
-    return add(kind, (t, o) => { o.x = x; o.y = y; o.z = z; o.yaw = yaw; o.clip = clip; o.ph = (t + off) / T; }, {side}); };
+  const archer = (kind, x, y, z, tx, ty, tz, side) => { const T = r.r(4.2, 6.2), off = r() * T, clip = side === 'def' ? (y > 5 ? 'shootLow' : 'shootUp') : 'shootUp', yaw = yawTo(x, z, tx, tz); const A = {x, y, z, tx, ty, tz, T, off, yaw, side}; ARCHERS.push(A); return add(kind, bowman(A, clip), {side, A}); };
   // ===== DEFENDERS: 40 =====
   const D = {side:'def'}, dk = GATE.deck + .02, west = -PI / 2;
   still('prince', -10.6, dk, -1.05, west, 'sword', {side:'def', shield:0xb01e22}); still('prince', -10.5, dk, 1.15, west + .15, 'point', {side:'def', shield:0x23467e});        // Vsevolod and Mstislav
@@ -93,7 +99,8 @@ function peopleList(){
   { const R = pathLoop(PRIMET_PATH), n = 10; for (let i = 0; i < n; i++) add('labour', (t, o) => { const s0 = t * 1.25 + i * R.L / n, s = R.at(s0, o); o.y = gy(o.x, o.z); const full = s > R.L - 2 || s < PRIMET_DROP; o.full = full; o.toss = s >= PRIMET_DROP ? (s - PRIMET_DROP) / 1.25 : -1;
       if (o.toss >= 0 && o.toss < .8) { o.clip = 'haul'; o.ph = s0 / WALK_LEN; o.clip2 = 'walk'; o.ph2 = (s0 / WALK_LEN) % 1; o.mix = smooth(o.toss / .8); o.ph = o.ph % 1; } else { o.clip = full ? 'haul' : 'walk'; o.ph = s0 / WALK_LEN; } }, {side:'att', bundle:true}); }  // men filling the ditch
   LADDERS.forEach(l => { for (let i = 0; i < 3; i++) { const u = -2.6 + i * 2.6, x = l.x + Math.cos(l.a) * u + Math.sin(l.a) * .42, z = l.z - Math.sin(l.a) * u + Math.cos(l.a) * .42; still('lancer', x, gy(x, z), z, l.a + PI / 2, 'carryBeam', A); } });          // two ladders, three men each
-  still('chief', -68.5, gy(-68.5, -11), -11, PI / 2, 'point', A); still('standard', -70.3, gy(-70.3, -13), -13, PI / 2, 'spear', A);                                                                 // 80
+  still('chief', -59.5, gy(-59.5, -14), -14, PI / 2, 'point', A); still('standard', -61.3, gy(-61.3, -16), -16, PI / 2, 'spear', A);                                                                 // 80
+  storyOfTheGate(L, nDef, r);
   L.nDef = nDef; L.nAtt = L.length - nDef; return L;
 }
 const MANTLETS = [-41, -31, -22, -13.5, 13, 20.5, 45, 51, 56.5, 61.5].map(z => ({x:Math.min(ditchX(z) - 14.5, -42), z}));
@@ -104,20 +111,25 @@ function mantlet(kit, x, z, yaw, r){   // a wheeled wooden shield; its face look
   kit.at = mtx(x, groundY(x, z), z, 0, yaw, 0); for (let i = 0; i < 8; i++) kit.put('box', r.pick(LOGS), .1, 1.18 + r.r(-.08, .08), -1.42 + i * .405, .1, 2.2, .39, 0, 0, .16); for (const y of [.55, 1.75]) kit.log(0x57432f, -.02 - (y - 1.2) * .16, y, 0, 3.2, .07, PI / 2);
   for (const s of [-1, 1]) { kit.beam(0x6d5138, [0, 1.9, s], [-1.15, .12, s], .06); kit.put('log', 0x57432f, -.05, .36, s * 1.72, .12, .36, .36, 0, PI / 2, 0); } kit.at = null; }
 function ladder(kit, l){ kit.at = mtx(l.x, groundY(l.x, l.z) + .92, l.z, 0, l.a, 0); for (const s of [-1, 1]) kit.log(0x9a7d58, 0, 0, s * .27, 8.4, .06, 0); for (let i = 0; i < 17; i++) kit.log(0x84684a, -3.9 + i * .49, 0, 0, .6, .04, PI / 2); kit.at = null; }
-function buildSiegeProps(kit){
-  const r = rng(41);
-  MANTLETS.forEach(m => mantlet(kit, m.x, m.z, r.r(-.1, .1), r)); LADDERS.forEach(l => ladder(kit, l));
+function buildSiegeProps(scene){
+  const r = rng(41); let kit;
+  staging(scene, 'shelters', ramp(S3 + 3, S3 + 24), k => { kit = k; MANTLETS.forEach((m, i) => { ORD = .1 + i / MANTLETS.length * .75; mantlet(kit, m.x, m.z, r.r(-.1, .1), r); }); });
+  staging(scene, 'ladders', t => t >= S3 + 14 && t < S5 + 25 ? 1 : 0, k => LADDERS.forEach(l => ladder(k, l)));
   // brushwood and raw timber already in the ditch, piled toward the far bank ("primet"), and the stack it is fetched from
   const bundle = (x, y, z, ry, rx, s) => { kit.at = mtx(x, y, z, rx, ry, r.r(-.2, .2)); for (let i = 0; i < 6; i++) kit.put(r() < .3 ? 'log' : 'stick', r.pick([0x6a5238, 0x7d6544, 0x5b4a35, 0x5a4a3c]), r.r(-.2, .2), Math.sin(i) * .17 * s, Math.cos(i) * .17 * s, r.r(1.6, 2.4) * s, .065 * s, .065 * s, 0, r.r(-.12, .12), r.r(-.1, .1)); kit.at = null; };
-  for (let i = 0; i < 190; i++) { const u = r(), z = BREACH_Z + (r() + r() - 1) * 7.5, x = ditchX(z) - 8.6 + u * 14, h = Math.max(0, 1 - Math.abs(z - BREACH_Z) / 8) * (5.6 - u * 3.8); const y = groundY(x, z) + r() * Math.max(.25, h); bundle(x, y + .2, z, r() * PI, r.r(-.3, .3), r.r(.95, 1.35)); }
-  for (let i = 0; i < 60; i++) { const lv = Math.floor(i / 14); bundle(-70.6 + r.r(-1.4, 1.4) * (1 - lv * .17), groundY(-70.6, BREACH_Z) + .25 + lv * .5, BREACH_Z + r.r(-4, 4) * (1 - lv * .18), r.r(-.3, .3), 0, 1.1); }
-  for (let i = 0; i < 46; i++) { const m = r.pick(MANTLETS), x = m.x + .2, z = m.z + r.r(-1.3, 1.3), y = groundY(x, z) + r.r(.5, 2.1); kit.beam(0xcbb994, [x, y, z], [x + .5, y + .34, z + r.r(-.1, .1)], .018, 'box'); }
-  for (let i = 0; i < 70; i++) { const z = (r() < .5 ? -1 : 1) * r.r(9, 62), y = r.r(9.4, 12.6); if (Math.abs(z - BREACH_Z) < 9) continue; const x = wallX(z) + WALL.out - .17; kit.beam(0xcbb994, [x, y, z], [x - .55, y + r.r(-.05, .2), z + r.r(-.12, .12)], .018, 'box'); }   // arrows stuck in the timber
+  staging(scene, 'stack', ramp(S3 + 4, S3 + 26), k => { kit = k; for (let i = 0; i < 60; i++) { ORD = i / 60; const lv = Math.floor(i / 14); bundle(-70.6 + r.r(-1.4, 1.4) * (1 - lv * .17), groundY(-70.6, BREACH_Z) + .25 + lv * .5, BREACH_Z + r.r(-4, 4) * (1 - lv * .18), r.r(-.3, .3), 0, 1.1); } });
+  // the filled ditch ("primet"): bundles from the bottom up, then raw timber laid over the top for the men to cross on
+  staging(scene, 'primet', filled, k => { kit = k; for (let i = 0; i < 640; i++) { const u = r(), w = r() + r() - 1, z = BREACH_Z + w * 9.5, x = ditchX(z) - 12 + u * 25, g = groundY(x, z), top = pileY(x, z) - .22; if (top < g + .1) continue; const v = Math.pow(r(), .55); ORD = clamp(.04 + v * .72 + r.r(-.05, .05) + u * .12, .02, .9); bundle(x, g + (top - g) * v, z, r() * PI, r.r(-.2, .2), r.r(.95, 1.35)); }
+    for (let i = 0; i < 52; i++) for (const zl of LANES) { const x = ditchX(zl) - 12.6 + i * .5; ORD = .8 + i / 52 * .19; kit.log(r.pick(LOGS), x, pileY(x, zl) - .1, zl + r.r(-.15, .15), 2.5, .13, PI / 2 + r.r(-.08, .08)); } }, null, true);
+  // ladders: up the last of the bank to the gap, and down the far side
+  staging(scene, 'way-over', ramp(S5 + 27, S5 + 33), k => LANES.forEach((z, i) => { for (const [a, b] of [[UPL0, UPL1], [DNL0, DNL1]]) { const X = wallX(z), p = [X + a, bankY(a, z), z], q = [X + b, WALL.floor + .12, z]; ORD = a === UPL0 ? .1 + i * .1 : .6 + i * .1; for (const s of [-.33, .33]) k.beam(0x9a7d58, [p[0], p[1], z + s], [q[0], q[1] + (a === UPL0 ? .8 : .5), z + s], .06); for (let j = 1; j < 11; j++) { const u = j / 11; k.beam(0x84684a, [lerp(p[0], q[0], u), lerp(p[1], q[1], u), z - .33], [lerp(p[0], q[0], u), lerp(p[1], q[1], u), z + .33], .04); } } }));
+  staging(scene, 'stuck-arrows', ramp(S5 - 4, S5 + 50), k => { kit = k; for (let i = 0; i < 46; i++) { ORD = r(); const m = r.pick(MANTLETS), x = m.x + .2, z = m.z + r.r(-1.3, 1.3), y = groundY(x, z) + r.r(.5, 2.1); kit.beam(0xcbb994, [x, y, z], [x + .5, y + .34, z + r.r(-.1, .1)], .018, 'box'); }
+  for (let i = 0; i < 70; i++) { const z = (r() < .5 ? -1 : 1) * r.r(9, 62), y = r.r(9.4, 12.6); if (Math.abs(z - BREACH_Z) < 9) continue; ORD = r(); const x = wallX(z) + WALL.out - .17; kit.beam(0xcbb994, [x, y, z], [x - .55, y + r.r(-.05, .2), z + r.r(-.12, .12)], .018, 'box'); } });   // arrows stuck in the timber
 }
 
 // ---------- moving bits that are not people: beam, ropes, stone, knocked-out logs, splinters, arrows, bundles ----------
 class Movers {
-  constructor(scene, geo, mat, n, name){ this.im = new THREE.InstancedMesh(geo, mat, n); this.n = n; const c = new THREE.Color(1, 1, 1); for (let i = 0; i < n; i++) this.im.setColorAt(i, c); this.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.im.frustumCulled = false; this.im.castShadow = this.im.receiveShadow = true; this.im.name = name; scene.add(this.im); this.k = 0; }
+  constructor(scene, geo, mat, n, name){ this.im = new THREE.InstancedMesh(geo, mat, n); this.n = n; const c = new THREE.Color(1, 1, 1); for (let i = 0; i < n; i++) this.im.setColorAt(i, c); this.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.im.frustumCulled = false; this.im.castShadow = this.im.receiveShadow = true; this.im.name = name; this.im.userData.moving = true; scene.add(this.im); this.k = 0; }
   color(i, hex){ this.im.setColorAt(i, new THREE.Color().setHex(hex)); return this; }
   begin(){ this.k = 0; } put(m){ if (this.k < this.n) this.im.setMatrixAt(this.k++, m); else this.over = true; }
   bar(a, b, r){ _v.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = _v.length() || 1e-6; _v.divideScalar(L); _q.setFromUnitVectors(_X, _v); _p.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); _s.set(L, r, r); this.put(_m.compose(_p, _q, _s)); }
@@ -137,45 +149,47 @@ function buildAction(scene, people){
   const loads = people.filter(p => p.load), sledges = people.filter(p => p.sledge), crew = people.filter(p => p.rope), carriers = people.filter(p => p.bundle), runners = people.filter(p => p.carrier), droppers = people.filter(p => p.drop);
   // each loose log gets the first shot that lands near it
   LOOSE.forEach((l, i) => { const p = new THREE.Vector3(l.x, l.y, 0).applyMatrix4(l.at); l.p = p; l.q = new THREE.Quaternion().setFromRotationMatrix(l.at); l.hit = null; l.i = i;
-    for (let k = 0; k < SHOTS.length; k++) { const S = SHOTS[k]; if (Math.abs(S.p1[1] - p.y) < .42 && Math.abs(S.p1[2] - p.z) < 3.2 && l.k < .85) { l.hit = S.hit; break; } } });
+    for (let k = 0; k < SHOTS.length; k++) { const S = SHOTS[k]; if (p.y > 11.35 ? k === Math.floor(l.k * 2.99) : Math.abs(S.p1[1] - p.y) < .5 && Math.abs(S.p1[2] - p.z) < 3.2 && l.k < .5) { l.hit = S.hit; break; } } });
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), o = {}, base = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), PI / 2), spin = new THREE.Vector3(0, 0, 1);
   return {puffsAt, movers:{wood, rope, stones, loose, chips, arrows, packs, baskets, sled}, update(t){
     wood.begin(); rope.begin(); stones.begin();
-    ENGINES.forEach(E => { const eng = E.w, s = engineState(cyc(E, t)); wood.bar(eng(s.butt[0], s.butt[1], 0), eng(s.tip[0], s.tip[1], 0), .16); { const m0 = [Math.cos(s.a) * -1.8, E.axle + Math.sin(s.a) * 1.8]; wood.bar(eng(s.butt[0], s.butt[1], 0), eng(m0[0], m0[1], 0), .23); } wood.bar(eng(s.butt[0], s.butt[1], -1.9), eng(s.butt[0], s.butt[1], 1.9), .11);
+    ENGINES.forEach(E => { if (t < E.ready) return; const eng = E.w, s = engineState(cyc(E, t)); wood.bar(eng(s.butt[0], s.butt[1], 0), eng(s.tip[0], s.tip[1], 0), .16); { const m0 = [Math.cos(s.a) * -1.8, E.axle + Math.sin(s.a) * 1.8]; wood.bar(eng(s.butt[0], s.butt[1], 0), eng(m0[0], m0[1], 0), .23); } wood.bar(eng(s.butt[0], s.butt[1], -1.9), eng(s.butt[0], s.butt[1], 1.9), .11);
     for (const d of [-.12, .12]) rope.bar(eng(s.tip[0], s.tip[1], d * .4), eng(s.pouch[0], s.pouch[1], d * 1.6), .045); rope.bar(eng(s.pouch[0] - .3, s.pouch[1] - .1, 0), eng(s.pouch[0] + .3, s.pouch[1] - .1, 0), .3);
-    crew.forEach(p => { if (p.rope.E !== E) return; o.clip2 = null; p.at(t, o); const k = o.clip2 ? 0 : o.pull, R = p.rope, h = lerp(2.42, .98, k), f = R.f - lerp(.24, .6, k); const top = eng(s.butt[0], s.butt[1], R.s * .42), hand = eng(f, h, R.s); rope.bar(top, hand, .042); const tail = eng(R.f - .45, .06, R.s + .22); if (h > .3) rope.bar(hand, tail, .035); });
+    if (t >= S5 - 1) crew.forEach(p => { if (p.rope.E !== E) return; o.clip2 = null; p.at(t, o); if (o.vis < .5) return; const k = o.clip2 ? 0 : o.pull, R = p.rope, h = lerp(2.42, .98, k), f = R.f - lerp(.24, .6, k); const top = eng(s.butt[0], s.butt[1], R.s * .42), hand = eng(f, h, R.s); rope.bar(top, hand, .042); const tail = eng(R.f - .45, .06, R.s + .22); if (h > .3) rope.bar(hand, tail, .035); });
     // the stone, and those that already fell
     const st = stoneAt(E, t); if (st) stones.put(_m.compose(_p.set(...st.p), _q.setFromAxisAngle(spin, st.spin), _s.set(.36, .33, .35)));
     E.shots.forEach(S => { const w = t - S.hit; if (w > 0) { const f = fallenStone(S, w); stones.put(_m.compose(_p.set(f[0], f[1], f[2]), _q.setFromAxisAngle(spin, f[3]), _s.set(.4, .36, .38))); } }); }); wood.end(); rope.end();
-    droppers.forEach(p => { const D = p.drop, u = ((t + D.off) / D.T) % 1, w = (u - .56) * D.T; let f, y; if (w < 0) { const k = smooth(clamp(u / .35, 0, 1)), q = smooth(clamp((u - .5) / .06, 0, 1)); f = lerp(lerp(.8, .3, k), .85, q); y = D.p.y + lerp(lerp(.75, 2.3, k), 1.95, q); }   // heaved up from the walkway, then over the breastwork and down the bank
+    droppers.forEach(p => { p.at(t, o); if (!o.dropping || o.vis < .9) return; const D = p.drop, u = ((t + D.off) / D.T) % 1, w = (u - .56) * D.T; let f, y; if (w < 0) { const k = smooth(clamp(u / .35, 0, 1)), q = smooth(clamp((u - .5) / .06, 0, 1)); f = lerp(lerp(.8, .3, k), .85, q); y = D.p.y + lerp(lerp(.75, 2.3, k), 1.95, q); }   // heaved up from the walkway, then over the breastwork and down the bank
       else { const v = Math.min(w, 1.35); f = .85 + 3.6 * v; y = Math.max(groundY(D.p.x - f, D.p.z) + .15, D.p.y + 1.95 + .6 * v - .5 * G9 * v * v); } const sc = .23 * (u > .93 ? (1 - u) / .07 : u < .04 ? u / .04 : 1); if (sc > .002) stones.put(_m.compose(_p.set(D.p.x - f, y, D.p.z), _q.setFromAxisAngle(spin, w > 0 ? Math.min(w, 1.35) * 4 : 0), _s.set(sc, sc, sc))); }); stones.end();
     // wall logs: in place until struck, then they tumble down the outer bank and stay there
     loose.begin(); LOOSE.forEach(l => { const w = l.hit === null ? -1 : t - l.hit; if (w <= 0) { qa.copy(l.q).multiply(base); loose.put(_m.compose(l.p, qa, _s.set(l.len, l.r, l.r))); return; }
       const u = Math.min(w, 1.5 + l.k), vx = -2.2 - l.k * 3.4, x = l.p.x + vx * u, z = l.p.z + (l.k - .4) * 2 * u, y = Math.max(groundY(x, z) + .16, l.p.y + 1.6 * u - .5 * G9 * u * u); const e = groundY(x - 1, z) - groundY(x + 1, z);
       qa.copy(l.q).multiply(qb.setFromEuler(_e.set(0, (l.k - .45) * 2.6 * u, 0))).multiply(base); const sh = .3 + hash2(l.i, 4) * .5; loose.put(_m.compose(_p.set(x, y, z), qa, _s.set(l.len * sh, l.r, l.r))); }); loose.end();
     // splinters
-    chips.begin(); const k = Math.floor(t / ENGINE.cycle); for (const S of [SHOTS[(k + SHOTS.length - 1) % SHOTS.length], SHOTS[k % SHOTS.length]]) { const w = t - S.hit; if (w > 0 && w < 6) for (let i = 0; i < 40; i++) { const a = hash2(i, S.p1[2]), b = hash2(i * 3.1, S.p1[1]), d = hash2(i * 7.7, 5), u = Math.min(w, 2.2);
+    chips.begin(); for (const S of SHOTS) { const w = t - S.hit; if (w > 0 && w < 6) for (let i = 0; i < 40; i++) { const a = hash2(i, S.p1[2]), b = hash2(i * 3.1, S.p1[1]), d = hash2(i * 7.7, 5), u = Math.min(w, 2.2);
         const x = S.p1[0] - (1 + a * 7) * u, z = S.p1[2] + (b - .5) * 9 * u, g = groundY(x, z) + .05, y = S.p1[1] + (2 + d * 6) * u - .5 * G9 * u * u, sc = w > 5 ? 6 - w : 1; const air = y > g ? 1 : 0; _q.setFromEuler(_e.set(a * 9 + u * 9 * air, b * 9 + u * 7 * air, 0)); chips.put(_m.compose(_p.set(x, Math.max(y, g), z), _q, _s.set((.25 + d * .6) * sc, .07 * sc, .1 * sc))); } } chips.end();
     // arrows: leave the bow when the archer lets go
-    arrows.begin(); ARCHERS.forEach((A, i) => { const T = A.T, tt = t + A.off, n = Math.floor(tt / T), u = tt - n * T; const fl = 1.75; if (u > fl || arrows.k >= arrows.n) return; const h = hash2(i, n), j = hash2(n, i + 4); const p0 = [A.x + Math.sin(A.yaw) * .75, A.y + 1.72, A.z + Math.cos(A.yaw) * .75], tx = A.tx + (h - .5) * 7, tz = A.tz + (j - .5) * 9;
+    arrows.begin(); ARCHERS.forEach((A, i) => { const T = A.T, tt = t + A.off, n = Math.floor(tt / T), u = tt - n * T; const fl = 1.75; if (!shooting(A, t - u)) return; if (u > fl || arrows.k >= arrows.n) return; const h = hash2(i, n), j = hash2(n, i + 4); const p0 = [A.x + Math.sin(A.yaw) * .75, A.y + 1.72, A.z + Math.cos(A.yaw) * .75], tx = A.tx + (h - .5) * 7, tz = A.tz + (j - .5) * 9;
         const ty = A.hy !== undefined ? A.hy + h * 2 : A.side === 'att' ? 11.2 + h * 2.4 : groundY(tx, tz), v = [(tx - p0[0]) / fl, (ty - p0[1] + .5 * G9 * fl * fl) / fl, (tz - p0[2]) / fl], a = [p0[0] + v[0] * u, p0[1] + v[1] * u - .5 * G9 * u * u, p0[2] + v[2] * u], vy = v[1] - G9 * u, L = Math.hypot(v[0], vy, v[2]), q = .5 / L; arrows.bar(a, [a[0] + v[0] * q * 1.7, a[1] + vy * q * 1.7, a[2] + v[2] * q * 1.7], .035); }); arrows.end();
     // bundles on shoulders, and the one just thrown
-    packs.begin(); carriers.forEach(p => { p.at(t, o); const fx = Math.sin(o.yaw), fz = Math.cos(o.yaw); let y = o.y + 1.95, x = o.x + fx * .3, z = o.z + fz * .3, show = o.full, tip = 0, yaw = o.yaw; if (!show && o.toss >= 0 && o.toss < 1.1) { const u = o.toss; show = true; x = -35.6 + wallX(BREACH_Z) - 2 + u * 3.2; x = lerp(o.x + .3, x, Math.min(1, u * 2)); z = BREACH_Z + 1.2; y = o.y + 1.95 + 1.2 * u - 5 * u * u; tip = u * 2; yaw = PI / 2; }
+    packs.begin(); carriers.forEach(p => { p.at(t, o); if (o.vis < .5) return; const fx = Math.sin(o.yaw), fz = Math.cos(o.yaw); let y = o.y + 1.95, x = o.x + fx * .3, z = o.z + fz * .3, show = o.full, tip = 0, yaw = o.yaw; if (!show && o.toss >= 0 && o.toss < 1.1) { const u = o.toss; show = true;  x = o.x + .3 + u * 3.4; z = BREACH_Z + 1.2; y = o.y + 1.95 + 1.2 * u - 5 * u * u; tip = u * 2; yaw = PI / 2; }
       if (show) for (let i = 0; i < 5; i++) { _q.setFromEuler(_e.set(tip, yaw, 0, 'YXZ')); const a = i / 5 * TAU; _p.set(x, y + Math.sin(a) * .15, z); _p.x += Math.cos(yaw) * 0 + Math.sin(yaw) * Math.cos(a) * .16; _p.z += Math.cos(yaw) * Math.cos(a) * .16; packs.put(_m.compose(_p, _q, _s.set(1.75, .085, .085))); } });
-    loads.forEach(p => { p.at(t, o); for (let i = 0; i < 5; i++) { _q.setFromEuler(_e.set(0, o.yaw, 0, 'YXZ')); const a = i / 5 * TAU; _p.set(o.x + Math.sin(o.yaw) * (.3 + Math.cos(a) * .16), o.y + 1.95 + Math.sin(a) * .15, o.z + Math.cos(o.yaw) * (.3 + Math.cos(a) * .16)); packs.put(_m.compose(_p, _q, _s.set(1.75, .085, .085))); } }); packs.end();
+    loads.forEach(p => { p.at(t, o); if (o.vis < .5) return; for (let i = 0; i < 5; i++) { _q.setFromEuler(_e.set(0, o.yaw, 0, 'YXZ')); const a = i / 5 * TAU; _p.set(o.x + Math.sin(o.yaw) * (.3 + Math.cos(a) * .16), o.y + 1.95 + Math.sin(a) * .15, o.z + Math.cos(o.yaw) * (.3 + Math.cos(a) * .16)); packs.put(_m.compose(_p, _q, _s.set(1.75, .085, .085))); } }); packs.end();
     // horse-drawn sledges of timber: two runners, two shafts to the horse, crosspieces and the load
-    sled.begin(); sledges.forEach(p => { const q = p.sledge(t), c = Math.cos(q.yaw), n = Math.sin(q.yaw), W = (f, y, s) => { const x = q.x + n * f + c * s, z = q.z + c * f - n * s; return [x, snowY(x, z) + y, z]; }; p.at(t, o); const hx = (f, y, s) => [o.x + Math.sin(o.yaw) * f + Math.cos(o.yaw) * s, o.y + y, o.z + Math.cos(o.yaw) * f - Math.sin(o.yaw) * s];
+    sled.begin(); sledges.forEach(p => { p.at(t, o); if (o.vis < .5) return; const q = p.sledge(t), c = Math.cos(q.yaw), n = Math.sin(q.yaw), W = (f, y, s) => { const x = q.x + n * f + c * s, z = q.z + c * f - n * s; return [x, snowY(x, z) + y, z]; }; p.at(t, o); const hx = (f, y, s) => [o.x + Math.sin(o.yaw) * f + Math.cos(o.yaw) * s, o.y + y, o.z + Math.cos(o.yaw) * f - Math.sin(o.yaw) * s];
       for (const s of [-.5, .5]) { sled.bar(W(-1.5, .1, s), W(1.5, .1, s), .07); sled.bar(W(1.45, .3, s), hx(.3, 1.05, s * 1.05), .045); } for (const f of [-1, 1]) sled.bar(W(f, .3, -.55), W(f, .3, .55), .06); for (let i = 0; i < 6; i++) sled.bar(W(-1.7 + (i % 2) * .15, .48 + (i > 3 ? .3 : 0), -.42 + (i > 3 ? i - 3.7 : i) * .28), W(1.4 + (i % 3) * .1, .48 + (i > 3 ? .3 : 0), -.42 + (i > 3 ? i - 3.7 : i) * .28), .14); }); sled.end();
-    baskets.begin(); runners.forEach(p => { p.at(t, o); if (!o.basket) return; const x = o.x + Math.sin(o.yaw) * .52, z = o.z + Math.cos(o.yaw) * .52; _q.setFromAxisAngle(_v.set(0, 1, 0), o.yaw); baskets.put(_m.compose(_p.set(x, o.y + 1.12, z), _q, _s.set(.62, .34, .42))); baskets.put(_m.compose(_p.set(x, o.y + 1.3, z), _q, _s.set(.5, .16, .32))); });
+    baskets.begin(); runners.forEach(p => { p.at(t, o); if (!o.basket || o.vis < .5) return; const x = o.x + Math.sin(o.yaw) * .52, z = o.z + Math.cos(o.yaw) * .52; _q.setFromAxisAngle(_v.set(0, 1, 0), o.yaw); baskets.put(_m.compose(_p.set(x, o.y + 1.12, z), _q, _s.set(.62, .34, .42))); baskets.put(_m.compose(_p.set(x, o.y + 1.3, z), _q, _s.set(.5, .16, .32))); });
     baskets.end();
   }};
 }
 // ---------- soft puffs: snow dust where the stone lands, smoke from the houses and torches. Each is a pure function of time ----------
 let SMOKES = [], TORCHES = [];
+function bigSmoke(p, i, t, out){   // a burning roof: a tall column leaning north on the wind
+  const age = t - p[4], k = Math.min(1, age / 9); for (let j = 0; j < 24; j++) { const u = (t * .085 + j / 24 + i * .37) % 1; if (u * 11.8 > age) continue; const h = u * p[6]; out.push(p[0] + 1.2 * Math.sin(i * 3 + u * 6) + u * 3, p[1] + h, p[2] - u * u * p[6] * .75, 1.7 + u * p[6] * .26, .045 + u * .10, .04 + u * .10, .042 + u * .115, .95 * k * Math.min(1, u * 9) * Math.pow(1 - u, 1.1)); } }
 function puffsAt(t, out){   // out.push(x, y, z, size, r, g, b, alpha)
-  for (const E of ENGINES) { const n = E.shots.length, k = Math.floor((t + E.off) / E.cycle) % n, q9 = E === ENGINE ? 16 : 9;
-    for (const q of [E.shots[(k + n - 1) % n], E.shots[k]]) { const w = t - q.hit; if (w > 0 && w < 3.4) for (let i = 0; i < q9; i++) { const a = hash2(i, q.hit), b = hash2(i * 2.3, q.hit), u = 1 - Math.exp(-w * 1.7); out.push(q.p1[0] - (1 + a * 4.6) * u, q.p1[1] + (b * 3.4 - .8) * u - w * .28, q.p1[2] + (hash2(i * 5.1, 2) - .5) * 9 * u, .7 + 2.6 * u, .86, .9, .97, .5 * Math.pow(1 - w / 3.4, 1.4)); }
+  for (const E of ENGINES) { const q9 = E === ENGINE ? 16 : 9;
+    for (const q of E.shots) { const w = t - q.hit; if (w > 0 && w < 3.4) for (let i = 0; i < q9; i++) { const a = hash2(i, q.hit), b = hash2(i * 2.3, q.hit), u = 1 - Math.exp(-w * 1.7); out.push(q.p1[0] - (1 + a * 4.6) * u, q.p1[1] + (b * 3.4 - .8) * u - w * .28, q.p1[2] + (hash2(i * 5.1, 2) - .5) * 9 * u, .7 + 2.6 * u, .86, .9, .97, .5 * Math.pow(1 - w / 3.4, 1.4)); }
       const v = t - q.t0; if (v > 0 && v < 1.6) for (let i = 0; i < 6; i++) { const p = E.w(-3 - i * .9, .3 + v * .5, (hash2(i, 8) - .5) * 1.6); out.push(p[0], p[1], p[2], .6 + v, .86, .9, .97, .28 * (1 - v / 1.6)); } } }
-  SMOKES.forEach((p, i) => { const J = p[0] > 60 || Math.abs(p[2]) > 66 ? 5 : 7; for (let j = 0; j < J; j++) { const L = 9, u = ((t / L + j / J + i * .37) % 1), h = u * 8.5; out.push(p[0] + .5 * Math.sin(i * 3 + u * 5) - u * u * 1.5, p[1] + h, p[2] - u * u * 6.5, .5 + u * 2.3, .56, .55, .58, .3 * Math.min(1, u * 7) * Math.pow(1 - u, 1.2)); } });
-  TORCHES.forEach((p, i) => { if (p[3]) { for (let j = 0; j < 6; j++) { const u = ((t * .16 + j / 6 + i * .29) % 1); out.push(p[0] + .3 * Math.sin(u * 6 + i), p[1] + .5 + u * 6, p[2] - u * u * 4, .35 + u * 1.5, .4, .38, .39, .3 * (1 - u) * Math.min(1, u * 6)); } return; } for (let j = 0; j < 4; j++) { const u = ((t * .5 + j / 4 + i * .29) % 1); out.push(p[0] + .1 * Math.sin(u * 7 + i), p[1] + .35 + u * 2.2, p[2] - u * .7, .16 + u * .6, .25, .23, .23, .3 * (1 - u) * Math.min(1, u * 6)); } });
+  SMOKES.forEach((p, i) => { if (p[3] && t < p[3]) return; const J = p[0] > 60 || Math.abs(p[2]) > 66 ? 5 : 7; for (let j = 0; j < J; j++) { const L = 9, u = ((t / L + j / J + i * .37) % 1), h = u * 8.5; out.push(p[0] + .5 * Math.sin(i * 3 + u * 5) - u * u * 1.5, p[1] + h, p[2] - u * u * 6.5, .5 + u * 2.3, .56, .55, .58, .3 * Math.min(1, u * 7) * Math.pow(1 - u, 1.2)); } });
+  TORCHES.forEach((p, i) => { if (t < p[4] || t > p[5]) return; if (p[6]) { bigSmoke(p, i, t, out); return; } if (p[3]) { for (let j = 0; j < 6; j++) { const u = ((t * .16 + j / 6 + i * .29) % 1); out.push(p[0] + .3 * Math.sin(u * 6 + i), p[1] + .5 + u * 6, p[2] - u * u * 4, .35 + u * 1.5, .4, .38, .39, .3 * (1 - u) * Math.min(1, u * 6)); } return; } for (let j = 0; j < 4; j++) { const u = ((t * .5 + j / 4 + i * .29) % 1); out.push(p[0] + .1 * Math.sin(u * 7 + i), p[1] + .35 + u * 2.2, p[2] - u * .7, .16 + u * .6, .25, .23, .23, .3 * (1 - u) * Math.min(1, u * 6)); } });
 }

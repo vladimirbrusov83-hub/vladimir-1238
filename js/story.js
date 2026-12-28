@@ -1,0 +1,64 @@
+// The story clock: 0 to END seconds, six scenes. Who is on stage when, what has been built by then, and what light it stands in.
+// Nothing here remembers anything: ask for any second and you get the same picture, forwards or backwards.
+'use strict';
+const S1 = 0, S2 = 46, S3 = 88, S4 = 122, S5 = 154, S6 = 220, END = 262;
+const SCENES = [
+  {t:S1, name:'The army arrives', date:'Tuesday 2 February', view:'arrival'},
+  {t:S2, name:'Camp, and the ride to Suzdal', date:'3 to 5 February', view:'ride'},
+  {t:S3, name:'Stone throwers go up', date:'Saturday 6 February', view:'works'},
+  {t:S4, name:'A fence around the city', date:'Saturday 6 February, night', view:'night'},
+  {t:S5, name:'The assault', date:'Sunday 7 February, dawn', view:'breach'},
+  {t:S6, name:'The New Town falls', date:'Sunday 7 February, before midday', view:'end'},
+];
+// what is happening, one plain line at a time (the full captions come later)
+const BEATS = [
+  [0, 'The Mongol army comes up to the Golden Gate. The city has shut its gates'], [11, 'They ask if Grand Prince Yuri is in the city. Both sides loose arrows'], [20, 'They call: do not shoot'], [33, 'They show the captive Prince Vladimir. His brothers know him from the gate'],
+  [S2, 'They camp in sight of the Golden Gate'], [S2 + 6, 'Part of the army rides north and takes Suzdal'], [S2 + 21, 'The riders come back from Suzdal'],
+  [S3, 'From morning to evening they build shelters and stone throwers'], [S4, 'In the night they fence the whole city in'],
+  [S5, 'After the morning service the attack begins'], [S5 + 8, 'Stones open the log wall. Brushwood and timber fill the ditch'], [S5 + 30, 'They cross the filled ditch by the Church of the Saviour, beside the gate'], [S5 + 46, 'The princes fall back toward the middle town'],
+  [S6, 'The New Town is taken and set on fire'], [S6 + 22, 'The city falls. Many who sheltered in the Dormition Cathedral die in the fire'], [S6 + 33, 'The Golden Gate still stands today'],
+];
+const beatAt = t => { let b = BEATS[0]; for (const q of BEATS) if (t >= q[0]) b = q; return b[1]; };
+const sceneAt = t => { let k = 0; SCENES.forEach((s, i) => { if (t >= s.t) k = i; }); return k; };
+
+// ---------- who is on stage. A figure has a list of acts: from a to b it does fn(t, o). It fades in and out at the ends, or drops like a toy soldier ----------
+const offStage = o => { o.vis = 0; o.tip = 0; o.x = 0; o.y = -60; o.z = 0; o.yaw = 0; o.clip = 'stand'; o.ph = 0; o.clip2 = null; o.basket = o.full = false; o.toss = -1; o.pull = 0; };
+const FALL = 1.7;
+const turnBy = (a, b, u) => a + (((b - a + PI * 3) % TAU + TAU) % TAU - PI) * u;
+function staged(f, list, late){   // late: seconds this one lags behind the others, so a group never blinks as one
+  const j = late || 0; f.acts = list; f.at = (t, o) => { for (const a of list) { const p = a.a > 0 && a.in !== 0 ? a.a + j : a.a, q = a.b >= END ? 1e9 : a.out !== 0 ? a.b + j : a.b; if (t < p || t >= q) continue;
+      o.clip2 = null; o.tip = 0; o.basket = o.full = false; o.toss = -1; let v = 1; if (a.in !== 0 && a.a > 0) v = (t - p) / (a.in || .8);
+      if (a.fall && t > q - FALL) { const u = (t - q + FALL) / FALL; a.fn(q - FALL, o); o.tip = -1.5 * Math.pow(Math.min(1, u / .4), 2); o.y += .12 * Math.min(1, u / .4); v = 1 - sstep(.62, 1, u); }
+      else { a.fn(t, o); if (a.in === 0 && a.a > 0 && t - p < .55) { if (a.from === undefined) { const b = list[list.indexOf(a) - 1], q = {}; if (b && b.b === a.a) b.fn(b.b, q); a.from = b && b.b === a.a ? q.yaw : null; } if (a.from !== null) o.yaw = turnBy(a.from, o.yaw, sstep(0, .55, t - p)); }   // nobody snaps round when one act follows another
+        if (a.out !== 0) v = Math.min(v, (q - t) / (a.out || .8)); }
+      o.vis = clamp(v, 0, 1); return; } offStage(o); }; return f; }
+const act = (a, b, fn, x) => Object.assign({a, b, fn}, x);
+
+// ---------- what has been built. Pieces carry an order between 0 and 1; showing a stage at u draws the pieces that come before u ----------
+let ORD = 0; const STAGES = [];
+function staging(scene, name, prog, fill, byHeight, lo){ const g = new THREE.Group(), kit = new Kit(lo); g.name = name; ORD = 0; fill(kit, g); ORD = 0;
+  if (byHeight) for (const k in kit.b) kit.b[k].m.forEach((m, i) => { const e = m.elements; kit.b[k].ord[i] = byHeight(e[12], e[13], e[14]); });
+  kit.build(g, name + '-'); scene.add(g); const s = {name, g, prog, u:-1, set(t){ const u = clamp(prog(t), 0, 1); if (u === s.u) return; s.u = u; g.visible = u > 0; g.children.forEach(im => { const o = im.userData.ord; if (!o) return; let lo = 0, hi = o.length; while (lo < hi) { const m = (lo + hi) >> 1; if (o[m] <= u) lo = m + 1; else hi = m; } im.count = lo; im.visible = lo > 0; }); }};
+  STAGES.push(s); return s; }
+const ramp = (a, b) => t => (t - a) / (b - a);
+
+// ---------- the light ----------
+const az = (a, e) => { a *= PI / 180; e *= PI / 180; return [Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)]; };
+const DAWN_SUN = az(141, 17), flat = a => { const v = az(a, 0); v[1] = 0; return v; };
+const LIGHTS = {   // dir: the way to the sun or moon; zen/mid/low: sky overhead, half way and at the horizon, [away from the glow, toward it]
+  dawn:  {dir:DAWN_SUN, glow:flat(100), sun:2.1, sunC:0xffbe8a, hemi:.27, sky:0x8fb4ec, gnd:0x8a94a8, fill:.34, fog:0x5d6480, zen:[.018, .040, .095], mid:[[.050, .085, .17], [.40, .235, .215]], low:[[.085, .115, .19], [1.25, .56, .22]], env:1, stars:0},
+  day:   {dir:az(222, 21), glow:flat(222), sun:1.3, sunC:0xffdcb4, hemi:.24, sky:0xa9c4ea, gnd:0x9aa2b0, fill:.2, fog:0x8d9cb2, zen:[.045, .10, .21], mid:[[.13, .20, .31], [.24, .29, .35]], low:[[.30, .36, .44], [.55, .52, .47]], env:.7, stars:0},
+  cloud: {dir:az(196, 20), glow:flat(196), sun:1.05, sunC:0xfff0dc, hemi:.3, sky:0xb4c8e4, gnd:0x9ca4b2, fill:.24, fog:0x8f9bad, zen:[.075, .12, .20], mid:[[.17, .22, .30], [.26, .29, .33]], low:[[.32, .36, .42], [.48, .47, .45]], env:.72, stars:0},
+  morn:  {dir:az(150, 16), glow:flat(140), sun:1.6, sunC:0xffd9ae, hemi:.27, sky:0xa0bfea, gnd:0x959fb0, fill:.3, fog:0x8290a8, zen:[.035, .075, .165], mid:[[.10, .16, .27], [.30, .28, .29]], low:[[.22, .28, .37], [.80, .58, .40]], env:.8, stars:0},
+  dusk:  {dir:az(236, 8), glow:flat(240), sun:1.25, sunC:0xff9a5c, hemi:.24, sky:0x7c96cc, gnd:0x7a7f98, fill:.16, fog:0x565a78, zen:[.016, .030, .075], mid:[[.045, .07, .14], [.34, .19, .18]], low:[[.075, .095, .16], [.95, .40, .17]], env:.55, stars:.15},
+  dark:  {dir:az(118, 24), glow:flat(118), sun:0, sunC:0xa9c4ff, hemi:.15, sky:0x5f7cc0, gnd:0x3c4868, fill:.05, fog:0x10172a, zen:[.0022, .0045, .013], mid:[[.005, .010, .025], [.008, .014, .032]], low:[[.010, .017, .036], [.017, .025, .046]], env:.10, stars:1},
+  moon:  {dir:az(118, 24), glow:flat(118), sun:.62, sunC:0xa9c4ff, hemi:.18, sky:0x6684c8, gnd:0x3c4868, fill:.06, fog:0x141d34, zen:[.003, .006, .017], mid:[[.007, .013, .031], [.016, .025, .050]], low:[[.013, .021, .044], [.036, .048, .078]], env:.13, stars:.8},
+  late:  {dir:DAWN_SUN, glow:flat(120), sun:1.75, sunC:0xffd2a4, hemi:.3, sky:0x9ab6e2, gnd:0x8f98a8, fill:.32, fog:0x7a8093, zen:[.030, .058, .120], mid:[[.09, .125, .20], [.34, .27, .255]], low:[[.17, .195, .25], [.86, .56, .36]], env:.95, stars:0},
+};
+const LIGHT_KEYS = [[0, 'day'], [43.5, 'day'], [45.4, 'dark'], [46.4, 'dark'], [48.4, 'cloud'], [S2 + 17.5, 'cloud'], [S2 + 19.3, 'dark'], [S2 + 20.5, 'dark'], [S2 + 22.3, 'cloud'], [S3 - 2, 'cloud'], [S3 - .4, 'dark'], [S3 + .4, 'dark'], [S3 + 2.4, 'morn'], [S3 + 19, 'morn'], [S3 + 27, 'dusk'], [S4 - 3, 'dusk'], [S4 + 2, 'dark'], [S4 + 10, 'dark'], [S4 + 17, 'moon'], [S5 - 3, 'moon'], [S5 + 2.5, 'dawn'], [S6 - 4, 'dawn'], [S6 + 10, 'late'], [END, 'late']];
+const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+function lightAt(t){ let i = 0; while (i < LIGHT_KEYS.length - 2 && t >= LIGHT_KEYS[i + 1][0]) i++; const [ta, ka] = LIGHT_KEYS[i], [tb, kb] = LIGHT_KEYS[i + 1], A = LIGHTS[ka], B = LIGHTS[kb], w = ka === kb ? 0 : smooth(clamp((t - ta) / (tb - ta), 0, 1)), near = w < .5 ? A : B, turn = A.dir.join() !== B.dir.join();
+  const v = (a, b) => a.map((q, k) => lerp(q, b[k], w)), col = k => _c1.setHex(A[k]).lerp(_c2.setHex(B[k]), w).clone();
+  return {key:near.dir.join(), dir:near.dir, glow:near.glow, sun:lerp(A.sun, B.sun, w) * (turn ? Math.abs(2 * w - 1) : 1), sunC:col('sunC'), hemi:lerp(A.hemi, B.hemi, w), sky:col('sky'), gnd:col('gnd'), fill:lerp(A.fill, B.fill, w), fog:col('fog'), zen:v(A.zen, B.zen), mid:[v(A.mid[0], B.mid[0]), v(A.mid[1], B.mid[1])], low:[v(A.low[0], B.low[0]), v(A.low[1], B.low[1])], env:lerp(A.env, B.env, w), stars:lerp(A.stars, B.stars, w), envKind:near === LIGHTS.day || near === LIGHTS.cloud || near === LIGHTS.morn ? 'day' : near === LIGHTS.dark || near === LIGHTS.moon ? 'night' : 'dawn'}; }
+const TROD = {value:1};   // how far the besiegers have worn the snow
+const trodAt = t => sstep(S2 + 8, S3 + 16, t);

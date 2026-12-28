@@ -31,11 +31,24 @@ h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
 .bar button{min-height:44px;padding:0 17px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
 .bar button:hover{border-color:#ffffff55}
 .bar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
+#beat{font-size:17px;line-height:1.3;margin:6px 4px 2px;text-align:center;text-wrap:balance}
+.clock{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px);transform:translateX(-50%);width:min(720px,calc(100% - 24px));padding:4px 18px 4px;border-radius:16px;background:var(--panel);border:1px solid var(--line);z-index:4}
+.marks{position:relative;height:36px;margin:0 9px}
+.marks button{position:absolute;top:0;width:36px;height:36px;margin-left:-18px;padding:0;border:0;border-radius:18px;background:none;color:var(--mut);font-family:inherit;font-size:17px;font-weight:600;line-height:1;cursor:pointer}
+.marks button::after{content:'';position:absolute;inset:-5px -1px -3px}
+.marks button:hover{background:#ffffff14;color:var(--ink)}
+.marks button[aria-pressed=true]{background:var(--acc);color:#1c1508}
+#time{--p:0%;-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:0;background:none;cursor:pointer;touch-action:none}
+#time::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--p),#ffffff33 var(--p))}
+#time::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--p),#ffffff33 var(--p))}
+#time::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:var(--ink);border:0;box-shadow:0 1px 5px #0009}
+#time::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:0}
+#time:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-radius:8px}
 #bPlay{min-width:78px}#bSpeed{min-width:104px}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.hint{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 58px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:16px;background:var(--panel);color:var(--mut);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .8s}
+.hint{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 176px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:16px;background:var(--panel);color:var(--mut);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .8s}
 .hint.gone{opacity:0}
-@media (max-width:480px){h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:92px}}
+@media (max-width:480px){#beat{font-size:15.5px;min-height:2.6em;display:grid;place-items:center}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:92px}}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
 </style>
 </head>
@@ -45,17 +58,19 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div class="hud">
   <div class="top">
     <button id="burger" class="burger" aria-label="Choose a view" aria-expanded="false" aria-controls="chips"><span></span><span></span><span></span></button>
-    <div><h1>Vladimir, February 1238</h1><p>Sunday 7 February, early morning</p></div>
+    <div><h1>Vladimir, February 1238</h1><p id="date"></p></div>
   </div>
   <nav id="chips" class="chips" aria-label="Views" hidden></nav>
 </div>
 <p id="hint" class="hint">Drag to turn, pinch or scroll to zoom, two fingers to slide</p>
+<div class="clock"><p id="beat" aria-live="polite"></p><div id="marks" class="marks" role="group" aria-label="Scenes"></div><input id="time" type="range" min="0" max="262" step="0.05" value="0" aria-label="Time"></div>
 <div class="bar"><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bSpeed">Speed 1×</button><button id="bTop">Top view</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="js/core.js"></script>
 <script src="js/look.js"></script>
 <script src="js/plan.js"></script>
+<script src="js/story.js"></script>
 <script src="js/terrain.js"></script>
 <script src="js/gate.js"></script>
 <script src="js/works.js"></script>
@@ -63,6 +78,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/figures.js"></script>
 <script src="js/siege.js"></script>
 <script src="js/camp.js"></script>
+<script src="js/acts.js"></script>
 <script src="js/crowd.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/main.js"></script>

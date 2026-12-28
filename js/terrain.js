@@ -56,11 +56,11 @@ const cell = (a, v) => { let lo = 0, hi = a.length - 2; while (lo < hi) { const 
 function snowY(x, z){   // height of the snow exactly as drawn (the mesh is coarser than groundY away from the Golden Gate), so feet and hooves touch it
   const {xs, zs, H} = GRID, i = cell(xs, x), j = cell(zs, z), u = (x - xs[i]) / (xs[i + 1] - xs[i]), v = (z - zs[j]) / (zs[j + 1] - zs[j]), a = H(i, j), b = H(i + 1, j), d = H(i, j + 1), e = H(i + 1, j + 1);
   if ((i + j) % 2) return u + v < 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v); return v > u ? a + (d - a) * v + (e - d) * u : a + (b - a) * u + (e - b) * v; }
-function buildTerrain(scene, treads){
+function buildTerrain(scene, treads, later){   // later: ground worn only once the besiegers are at work
   const steps = (a, b, st) => { const n = Math.max(1, Math.round((b - a) / st)); return Array.from({length:n}, (_, i) => a + (b - a) * i / n); };   // fine near the Golden Gate, coarser elsewhere
   const xs = steps(LAND.x0, -104, 1.9).concat(steps(-104, 60, .656), steps(60, LAND.x1, 1.9), [LAND.x1]), zs = steps(LAND.z0, -66, 1.9).concat(steps(-66, 66, .66), steps(66, LAND.z1, 1.9), [LAND.z1]);
   const nx = xs.length - 1, nz = zs.length - 1, W = LAND.x1 - LAND.x0, D = LAND.z1 - LAND.z0;
-  const pos = new Float32Array((nx + 1) * (nz + 1) * 3), col = new Float32Array(pos.length), ice = new Float32Array(pos.length / 3), idx = [];
+  const pos = new Float32Array((nx + 1) * (nz + 1) * 3), col = new Float32Array(pos.length), ice = new Float32Array(pos.length / 3), trod = new Float32Array(ice.length), idx = [];
   const cSnow = new THREE.Color(0xd0d8e4), cBlue = new THREE.Color(0xb2c2d8), cEarth = new THREE.Color(0x6a5a4c), cPath = new THREE.Color(0x9a8d80), cIce = new THREE.Color(0x9db4c6), cRiver = new THREE.Color(0x7f9bb0), c = new THREE.Color();
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) pos[(j * (nx + 1) + i) * 3 + 1] = groundY(xs[i], zs[j]);
   const H = (i, j) => pos[(clamp(j, 0, nz) * (nx + 1) + clamp(i, 0, nx)) * 3 + 1];
@@ -70,12 +70,13 @@ function buildTerrain(scene, treads){
     c.lerp(cEarth, sstep(.72, 1.25, s + (fbm(x * .6, z * .6) - .5) * .7) * .34);                    // steep banks show some earth
     const dx = Math.abs(x - ditchX(z)); if (dx < 3.6 && Math.abs(z) < 66) c.lerp(cIce, .55 * sstep(3.6, 2.2, dx) * (.5 + fbm(x * .5, z * .3)));   // the wet ditch bottom is frozen
     let t = 0; for (const p of treads) t = Math.max(t, p(x, z)); c.lerp(cPath, clamp(t, 0, 1) * (.45 + .5 * fbm(x * .9, z * .9)));
+    { let q = 0; for (const p of later) q = Math.max(q, p(x, z)); trod[n] = Math.max(0, clamp(q, 0, 1) - clamp(t, 0, 1)) * (.45 + .5 * fbm(x * .9, z * .9)); }
     ice[n] = iceAt(x, z); if (ice[n] > 0) c.lerp(cRiver, ice[n] * .85);
     col.set([c.r, c.g, c.b], k); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; if ((i + j) % 2) idx.push(a, d, b, b, d, e); else idx.push(a, d, e, a, e, b); }
   GRID = {xs, zs, H};
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('ice', new THREE.BufferAttribute(ice, 1)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, winterMat({vertexColors:true, roughness:.88}, {ground:true, ice:true})); m.receiveShadow = true; m.castShadow = true; m.name = 'ground'; scene.add(m);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('ice', new THREE.BufferAttribute(ice, 1)); g.setAttribute('trod', new THREE.BufferAttribute(trod, 1)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, winterMat({vertexColors:true, roughness:.88}, {ground:true, ice:true, trod:true})); m.receiveShadow = true; m.castShadow = true; m.name = 'ground'; scene.add(m);
 
   // the model's case: walnut sides cut to the shape of the land, on a moulded base, like a museum piece
   const wood = new THREE.MeshStandardMaterial({color:0x38241a, roughness:.5, envMapIntensity:.6});

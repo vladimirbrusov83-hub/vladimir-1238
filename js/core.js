@@ -27,17 +27,17 @@ const NOISE_GLSL = `
 // a normal three.js material that also knows about winter: snow settles on whatever faces up; stone gets courses of blocks; wood gets grain
 function winterMat(o, w){
   const m = new THREE.MeshStandardMaterial(Object.assign({roughness:.9, metalness:0}, o));
-  w = Object.assign({snow:0, ashlar:false, grain:false, ground:false, ice:false}, w);
+  w = Object.assign({snow:0, ashlar:false, grain:false, ground:false, ice:false, trod:false}, w);
   m.customProgramCacheKey = () => 'winter' + JSON.stringify(w);
-  m.onBeforeCompile = sh => {
-    sh.vertexShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'attribute float ice; varying float vIce;\n' : '') + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-      vec4 wp_ = vec4(transformed, 1.); vLP = position; vSeed = 0.; ${w.ice ? 'vIce = ice;' : ''}
+  m.onBeforeCompile = sh => { if (w.trod) sh.uniforms.trodK = TROD;
+    sh.vertexShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'attribute float ice; varying float vIce;\n' : '') + (w.trod ? 'attribute float trod; varying float vTrod;\n' : '') + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wp_ = vec4(transformed, 1.); vLP = position; vSeed = 0.; ${w.ice ? 'vIce = ice;' : ''} ${w.trod ? 'vTrod = trod;' : ''}
       #ifdef USE_INSTANCING
         wp_ = instanceMatrix * wp_; vSeed = fract(dot(instanceMatrix[3].xyz, vec3(1.37, 2.11, .73)));
         vLP *= vec3(length(instanceMatrix[0].xyz), 1., 1.);
       #endif
       vWP = (modelMatrix * wp_).xyz;`);
-    sh.fragmentShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'varying float vIce;\n' : '') + NOISE_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    sh.fragmentShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'varying float vIce;\n' : '') + (w.trod ? 'varying float vTrod; uniform float trodK;\n' : '') + NOISE_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec3 wn = inverseTransformDirection(normal, viewMatrix);
       ${w.grain ? `{ float k = smoothstep(150., 450., length(vViewPosition)) * .85; normal = normalize((viewMatrix * vec4(mix(wn, vec3(wn.x, .1, wn.z) + 1e-4, k), 0.)).xyz); }   // far away, a stack of round logs shades like a flat wall instead of flickering
         { float g = vn(vec2(vLP.x * 1.1 + vSeed * 60., (vLP.y * 5. + vLP.z * 7.) * 1.6)) * .6 + vn(vec2(vLP.x * 4. + vSeed * 90., (vLP.y * 13. + vLP.z * 9.) * 1.6)) * .4;
@@ -48,6 +48,7 @@ function winterMat(o, w){
         float joint = 1. - smoothstep(.006, .016 + aa, min(d.x, d.y)); joint *= clamp(.045 / aa, 0., 1.);
         float tint = h21(vec2(r * 1.7, c * 3.1)); diffuseColor.rgb *= mix(vec3(.84, .82, .79), vec3(1.05, 1.03, .98), tint) * (1. - .34 * joint);
         diffuseColor.rgb *= .86 + .22 * vn(u * vec2(.35, .16)); diffuseColor.rgb *= mix(vec3(.80, .79, .78), vec3(1.), smoothstep(-.5, 3.5, vWP.y + 2. * vn(u * .8))); }` : ''}
+      ${w.trod ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.323, .266, .216), vTrod * trodK);' : ''}
       ${w.ground ? `{ float fine = vn(vWP.xz * 3.1) * .5 + vn(vWP.xz * 9.) * .5; diffuseColor.rgb *= .93 + .13 * fine;
         vec3 bump = vec3(vn(vWP.xz * 1.7) - vn(vWP.xz * 1.7 + vec2(.35, 0.)), 0., vn(vWP.xz * 1.7) - vn(vWP.xz * 1.7 + vec2(0., .35)));
         vec2 q = vWP.xz * vec2(.22, .5) + 11.; bump += vec3(vn(q) - vn(q + vec2(.12, 0.)), 0., vn(q) - vn(q + vec2(0., .2))) * 1.1; diffuseColor.rgb *= .9 + .14 * vn(q * .6);   // wind-packed drifts
@@ -94,9 +95,10 @@ SHAPE.logLo = paint(new THREE.CylinderGeometry(1, 1, 1, 5).rotateZ(PI / 2), (x, 
 SHAPE.pyr = paint(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(PI / 4), () => 1);
 
 class Bucket {   // many copies of one shape, one draw call
-  constructor(geo, mat, o){ this.geo = geo; this.mat = mat; this.o = o || {}; this.m = []; this.c = []; }
-  add(m, c){ this.m.push(m); this.c.push(c === undefined ? 0xffffff : c); return this.m.length - 1; }
+  constructor(geo, mat, o){ this.geo = geo; this.mat = mat; this.o = o || {}; this.m = []; this.c = []; this.ord = []; }
+  add(m, c){ this.ord.push(typeof ORD === 'undefined' ? 0 : ORD); this.m.push(m); this.c.push(c === undefined ? 0xffffff : c); return this.m.length - 1; }
   build(scene, name){ if (!this.m.length) return null; const im = new THREE.InstancedMesh(this.geo, this.mat, this.m.length), col = new THREE.Color();
+    if (this.ord.some(v => v !== this.ord[0])) { const q = this.ord.map((v, i) => i).sort((a, b) => this.ord[a] - this.ord[b] || a - b); this.m = q.map(i => this.m[i]); this.c = q.map(i => this.c[i]); this.ord = q.map(i => this.ord[i]); } im.userData.ord = this.ord;   // kept in building order
     this.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, col.setHex(this.c[i])); });
     im.frustumCulled = false; im.castShadow = this.o.cast !== false; im.receiveShadow = true; im.name = name || ''; scene.add(im); this.mesh = im; return im; }
 }
