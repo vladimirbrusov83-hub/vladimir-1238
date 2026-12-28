@@ -21,6 +21,7 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 |---|---|
 | `js/lang.js` | the Russian text for every English line, and the language button |
 | `js/core.js` | seeded randomness, snow/stone/wood materials, instancing helpers |
+| `textures/photo-1024.js`, `photo-512.js` | photographed snow, timber, stone and ice, stored inside a script so double-clicking `index.html` still works; only one is loaded, the small one on phones |
 | `js/look.js` | the film look, carried over from [the gym diorama](https://github.com/vladimirbrusov83-hub/thegym) |
 | `js/plan.js` | the city plan as plain numbers: wall lines, gates, churches, streets, rivers |
 | `js/story.js` | the story clock: scenes, short lines of text, light through the days, what is built when |
@@ -42,7 +43,7 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 +x is east, +z is south, 1 unit is 1 metre. Everything that moves is a function of the clock, so any moment can be drawn directly.
 
 ## Phones
-Phones get fewer snowflakes, about 85 fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture still runs slowly, quality steps down by itself.
+Phones get smaller surface photos (0.8 MB instead of 3.7 MB), fewer snowflakes, about 85 fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture still runs slowly, quality steps down by itself.
 
 ## Live site
 https://vladimir-1238.vercel.app/ is updated by every push to `main`. `share.jpg` (1200 x 630) is the picture shown when a link is shared.

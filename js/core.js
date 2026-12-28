@@ -24,42 +24,67 @@ const NOISE_GLSL = `
   float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
     return mix(mix(h21(i), h21(i + vec2(1., 0.)), f.x), mix(h21(i + vec2(0., 1.)), h21(i + vec2(1., 1.)), f.x), f.y); }
 `;
+// Photographed surfaces. Each picture holds two slopes and a brightness relative to its own average, so it adds real grain without changing the
+// colours chosen here. Until they arrive (or if they never do) a flat 1x1 stand-in is used.
+const PHOTOS = {ready:false}; ['snow', 'wood', 'stone', 'ice'].forEach(k => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; PHOTOS[k] = {value:t}; });
+function loadPhotos(renderer, small){
+  const s = document.createElement('script'), N = small ? 512 : 1024; s.src = `textures/photo-${N}.js`; s.onerror = () => console.warn('surface photos did not load');
+  s.onload = async () => { try { for (const k in window.PHOTO) { const i = new Image(); i.src = window.PHOTO[k]; await i.decode(); const c = document.createElement('canvas'); c.width = N; c.height = N * 3; const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(i, 0, 0);
+      const d = x.getImageData(0, 0, N, N * 3).data, a = new Uint8Array(N * N * 4), n = N * N * 4; for (let j = 0; j < n; j += 4) { a[j] = d[j]; a[j + 1] = d[j + n]; a[j + 2] = d[j + 2 * n]; a[j + 3] = 255; }
+      const t = new THREE.DataTexture(a, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(small ? 2 : 8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; renderer.initTexture(t); PHOTOS[k].value = t;
+      await new Promise(r => setTimeout(r, 30)); } delete window.PHOTO; PHOTOS.ready = true; } catch (e) { console.warn('surface photos skipped:', e.message); } };
+  document.head.appendChild(s);
+}
+const PHOTO_GLSL = `
+  vec3 ph(sampler2D s, vec2 uv){ vec3 p = texture2D(s, uv).xyz; return vec3(p.xy * 2. - 1.004, p.z * 2.); }   // slope along u, slope along v, brightness (1 = average)
+`;
 // a normal three.js material that also knows about winter: snow settles on whatever faces up; stone gets courses of blocks; wood gets grain
 function winterMat(o, w){
   const m = new THREE.MeshStandardMaterial(Object.assign({roughness:.9, metalness:0}, o));
-  w = Object.assign({snow:0, ashlar:false, grain:false, ground:false, ice:false, trod:false}, w);
+  w = Object.assign({snow:0, ashlar:false, grain:false, ground:false, ice:false, trod:false, rock:false}, w); w.rock = w.rock || w.ashlar; const uses = {snow:w.ground, wood:w.grain, stone:w.rock || w.ground, ice:w.ice}, names = Object.keys(uses).filter(k => uses[k]);
   m.customProgramCacheKey = () => 'winter' + JSON.stringify(w);
-  m.onBeforeCompile = sh => { if (w.trod) sh.uniforms.trodK = TROD;
-    sh.vertexShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'attribute float ice; varying float vIce;\n' : '') + (w.trod ? 'attribute float trod; varying float vTrod;\n' : '') + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  m.onBeforeCompile = sh => { if (w.trod) sh.uniforms.trodK = TROD; names.forEach(k => { sh.uniforms['ph_' + k] = PHOTOS[k]; });
+    sh.vertexShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'attribute float ice; varying float vIce;\n' : '') + (w.trod ? 'attribute float trod; varying float vTrod;\n' : '') + (w.grain ? 'varying vec3 vGr, vAl, vAc;\n' : '') + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wp_ = vec4(transformed, 1.); vLP = position; vSeed = 0.; ${w.ice ? 'vIce = ice;' : ''} ${w.trod ? 'vTrod = trod;' : ''}
       #ifdef USE_INSTANCING
         wp_ = instanceMatrix * wp_; vSeed = fract(dot(instanceMatrix[3].xyz, vec3(1.37, 2.11, .73)));
         vLP *= vec3(length(instanceMatrix[0].xyz), 1., 1.);
       #endif
+      ${w.grain ? `{ vec3 ax = vec3(1., 0., 0.), ay = vec3(0., 1., 0.), az = vec3(0., 0., 1.), k = vec3(1.);   // the grain follows the longest side of each piece
+        #ifdef USE_INSTANCING
+          k = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); ax = instanceMatrix[0].xyz / k.x; ay = instanceMatrix[1].xyz / k.y; az = instanceMatrix[2].xyz / k.z;
+        #endif
+        vec3 q = position * k; if (k.y > k.x && k.y >= k.z) { q = q.yxz; vAl = ay; vAc = ax + az; } else if (k.z > k.x) { q = q.zxy; vAl = az; vAc = ax + ay; } else { vAl = ax; vAc = ay + az; } vGr = q; }` : ''}
       vWP = (modelMatrix * wp_).xyz;`);
-    sh.fragmentShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'varying float vIce;\n' : '') + (w.trod ? 'varying float vTrod; uniform float trodK;\n' : '') + NOISE_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      vec3 wn = inverseTransformDirection(normal, viewMatrix);
+    sh.fragmentShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'varying float vIce;\n' : '') + (w.trod ? 'varying float vTrod; uniform float trodK;\n' : '') + (w.grain ? 'varying vec3 vGr, vAl, vAc;\n' : '') + names.map(k => `uniform sampler2D ph_${k};\n`).join('') + NOISE_GLSL + PHOTO_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      vec3 wn = inverseTransformDirection(normal, viewMatrix), dn = vec3(0.);   // dn: lean of the surface taken from the photos, added last so snow still settles by the real shape
       ${w.grain ? `{ float k = smoothstep(150., 450., length(vViewPosition)) * .85; normal = normalize((viewMatrix * vec4(mix(wn, vec3(wn.x, .1, wn.z) + 1e-4, k), 0.)).xyz); }   // far away, a stack of round logs shades like a flat wall instead of flickering
-        { float g = vn(vec2(vLP.x * 1.1 + vSeed * 60., (vLP.y * 5. + vLP.z * 7.) * 1.6)) * .6 + vn(vec2(vLP.x * 4. + vSeed * 90., (vLP.y * 13. + vLP.z * 9.) * 1.6)) * .4;
-        diffuseColor.rgb *= .62 + .72 * g; }` : ''}
+        { float g = vn(vec2(vLP.x * 1.1 + vSeed * 60., (vLP.y * 5. + vLP.z * 7.) * 1.6)) ; diffuseColor.rgb *= .74 + .5 * g;
+        bool end = abs(dot(wn, vAl)) > .8; vec2 uv = end ? vGr.yz * 1.3 : vec2((vGr.y + vGr.z) * 1.5, vGr.x * .6); vec3 p = ph(ph_wood, uv + vec2(vSeed * 37., vSeed * 91.));
+        diffuseColor.rgb *= mix(1., p.z, .95); if (!end) { vec3 ac = normalize(vAc - wn * dot(vAc, wn) + 1e-4); dn = (ac * p.x + vAl * p.y) * 1.1; } }` : ''}
       ${w.ashlar ? `{ vec3 a = abs(wn); vec2 u = a.y > .75 ? vWP.xz : (a.x > a.z ? vWP.zy : vWP.xy);
         float rh = .46, r = floor(u.y / rh), bw = .8 + .35 * h21(vec2(r, 3.)), cx = u.x / bw + h21(vec2(r, 9.)) * 7., c = floor(cx);
         vec2 f = vec2(fract(cx) * bw, fract(u.y / rh) * rh); vec2 d = min(f, vec2(bw, rh) - f); float aa = max(length(fwidth(u)), .001);
         float joint = 1. - smoothstep(.006, .016 + aa, min(d.x, d.y)); joint *= clamp(.045 / aa, 0., 1.);
         float tint = h21(vec2(r * 1.7, c * 3.1)); diffuseColor.rgb *= mix(vec3(.84, .82, .79), vec3(1.05, 1.03, .98), tint) * (1. - .34 * joint);
         diffuseColor.rgb *= .86 + .22 * vn(u * vec2(.35, .16)); diffuseColor.rgb *= mix(vec3(.80, .79, .78), vec3(1.), smoothstep(-.5, 3.5, vWP.y + 2. * vn(u * .8))); }` : ''}
+      ${w.rock ? `{ vec3 a = abs(wn); int f = a.y > .75 ? 0 : (a.x > a.z ? 1 : 2); vec2 u = f == 0 ? vWP.xz : (f == 1 ? vWP.zy : vWP.xy); vec3 p = ph(ph_stone, u * .37), b = ph(ph_stone, u.yx * .083 + .4);
+        diffuseColor.rgb *= mix(1., p.z, .5) * mix(1., b.z, .4); vec2 l = p.xy * .8 + b.yx * .35; dn = f == 0 ? vec3(l.x, 0., l.y) : (f == 1 ? vec3(0., l.y, l.x) : vec3(l.x, l.y, 0.)); }` : ''}
       ${w.trod ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.323, .266, .216), vTrod * trodK);' : ''}
-      ${w.ground ? `{ float fine = vn(vWP.xz * 3.1) * .5 + vn(vWP.xz * 9.) * .5; diffuseColor.rgb *= .93 + .13 * fine;
-        vec3 bump = vec3(vn(vWP.xz * 1.7) - vn(vWP.xz * 1.7 + vec2(.35, 0.)), 0., vn(vWP.xz * 1.7) - vn(vWP.xz * 1.7 + vec2(0., .35)));
-        vec2 q = vWP.xz * vec2(.22, .5) + 11.; bump += vec3(vn(q) - vn(q + vec2(.12, 0.)), 0., vn(q) - vn(q + vec2(0., .2))) * 1.1; diffuseColor.rgb *= .9 + .14 * vn(q * .6);   // wind-packed drifts
-        normal = normalize(normal + (viewMatrix * vec4(bump * .34, 0.)).xyz);
-        float gl = step(.9965, h21(floor(vWP.xz * 14.))) * clamp(1. - length(fwidth(vWP.xz)) * 9., 0., 1.); roughnessFactor = mix(roughnessFactor, .18, gl); }` : ''}
+      ${w.ground ? `{ vec2 g = vWP.xz; float mud = smoothstep(-.03, .10, diffuseColor.r - diffuseColor.b);   // worn earth is warmer than snow
+        vec2 gr = vec2(g.x * .87 - g.y * .5, g.x * .5 + g.y * .87); vec3 a = ph(ph_snow, gr / 31.), b = ph(ph_snow, g / 4.3 + .37), e = ph(ph_stone, gr / 3.7);
+        vec2 l = vec2(a.x * .87 + a.y * .5, a.y * .87 - a.x * .5) * (1.1 + 2.4 * smoothstep(.2, .8, vn(g * .037 + 5.))) + b.xy;   // rough in places, smooth in others, so the photo never reads as a repeat
+        dn = vec3(l.x, 0., l.y) * (1. - .6 * mud);
+        dn += vec3(e.x * .87 + e.y * .5, 0., e.y * .87 - e.x * .5) * mud * 1.2; diffuseColor.rgb *= mix(.86 * (.1 + .9 * a.z * a.z * b.z), .1 + .85 * e.z * e.z, mud);
+        vec2 q = g * vec2(.22, .5) + 11.; dn += vec3(vn(q) - vn(q + vec2(.12, 0.)), 0., vn(q) - vn(q + vec2(0., .2))) * .37; diffuseColor.rgb *= .9 + .14 * vn(q * .6);   // wind-packed drifts
+        float gl = step(.9965, h21(floor(g * 14.))) * clamp(1. - length(fwidth(g)) * 9., 0., 1.); roughnessFactor = mix(roughnessFactor, .18, gl); }` : ''}
       ${w.ice ? `if (vIce > .01) { float dr = vn(vWP.xz * vec2(.045, .07)) * .6 + vn(vWP.xz * vec2(.16, .22) + 7.) * .3 + vn(vWP.xz * .7) * .1, bare = smoothstep(.34, .48, dr) * vIce;   // wind has swept parts of the river bare
-        float crack = smoothstep(.035, .0, abs(vn(vWP.xz * .11 + 3.) - .5)) * .35; vec3 deep = vec3(.115, .185, .235) * (1. + crack); diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(.40, .49, .60), vIce * .85), deep, bare); roughnessFactor = mix(roughnessFactor, .2, bare); }` : ''}
+        vec3 i1 = ph(ph_ice, vWP.xz / 27.), i2 = ph(ph_ice, vWP.zx / 7.3); vec3 deep = mix(vec3(.075, .135, .18), vec3(.42, .52, .6), clamp(i1.z * .3 + i2.z * .16 - .2, 0., 1.)); dn = mix(dn, vec3(i1.x, 0., i1.y) * .5, bare); diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(.40, .49, .60), vIce * .85), deep, bare); roughnessFactor = mix(roughnessFactor, .2, bare); }` : ''}
       ${w.snow ? `{ float n = vn(vWP.xz * 1.9 + vWP.y) * .6 + vn(vWP.xz * 6.3 + vWP.y * 3.) * .4;
         float s = smoothstep(.52, .74, wn.y + (n - .5) * .5) * ${w.snow.toFixed(2)};
         s = mix(s, ${(.42 * w.snow).toFixed(3)} * smoothstep(-.3, .5, wn.y + .3), smoothstep(.22, .8, fwidth(wn.y)));   // logs thinner than a pixel get an even dusting, not sparkle
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.60, .66, .75), s); roughnessFactor = mix(roughnessFactor, .85, s); metalnessFactor *= 1. - s; }` : ''}`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.60, .66, .75), s); roughnessFactor = mix(roughnessFactor, .85, s); metalnessFactor *= 1. - s; dn *= 1. - .8 * s; }` : ''}
+      normal = normalize(normal + (viewMatrix * vec4(dn, 0.)).xyz);`);
   };
   return m;
 }
@@ -67,7 +92,7 @@ const MAT = {
   wood:  winterMat({color:0xffffff, vertexColors:true, roughness:.92}, {snow:.95, grain:true}),
   woodDry: winterMat({color:0xffffff, vertexColors:true, roughness:.9}, {grain:true}),
   stone: winterMat({color:0xd7d0c1, roughness:.86}, {snow:.9, ashlar:true}),
-  trim:  winterMat({color:0xdfd6c4, roughness:.84}, {snow:.9}),
+  trim:  winterMat({color:0xdfd6c4, roughness:.84}, {snow:.9, rock:true}),
   dark:  new THREE.MeshStandardMaterial({color:0x14110f, roughness:1}),
   gold:  winterMat({color:0xe2a63a, roughness:.27, metalness:1}, {snow:0}),
   copper:winterMat({color:0xdc9636, roughness:.34, metalness:.9, emissive:0x7a4410, emissiveIntensity:.32}, {snow:0}),

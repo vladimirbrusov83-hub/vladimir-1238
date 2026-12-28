@@ -96,3 +96,10 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - Distances are compressed. The composition is original; the museum diorama inside the gate was not consulted.
 - **Russian text:** our own translation of the English lines, not quotations. The words "порок" (stone thrower), "примет" (ditch fill) and "тын" (fence) come from the chronicle [C]: "лесы и пороки ставиша до вечера, а ночь огородиша тыном около всего города".
 - Phones show about 85 fewer background riders and townspeople than the numbers above.
+
+## Surface photos
+All free of copyright (CC0), used for grain and relief only; the colours are ours.
+- Snow: [Snow 006](https://ambientcg.com/view?id=Snow006), ambientCG
+- Ice: [Ice 003](https://ambientcg.com/view?id=Ice003), ambientCG
+- Timber: [Rough Wood](https://polyhaven.com/a/rough_wood), Poly Haven
+- Stone and worn earth: [Rock 08](https://polyhaven.com/a/rock_08), Poly Haven

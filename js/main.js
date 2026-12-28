@@ -28,7 +28,7 @@ const VIEWS = {
 function init(){
   const stage = $('stage'), Q = location.search, renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'}), touch = matchMedia('(pointer: coarse)').matches, small = touch || Math.min(innerWidth, innerHeight) < 500, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ratio = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75); renderer.setPixelRatio(ratio); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.physicallyCorrectLights = false; stage.appendChild(renderer.domElement);
-  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x5d6480, 125, 900); const envs = {day:makeEnv(renderer, LIGHTS.day), dawn:makeEnv(renderer, LIGHTS.dawn), night:makeEnv(renderer, LIGHTS.moon)}; scene.environment = envs.dawn; const sky = makeSky(scene); const L = makeLights(scene, small);
+  const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x5d6480, 125, 900); loadPhotos(renderer, small); const envs = {day:makeEnv(renderer, LIGHTS.day), dawn:makeEnv(renderer, LIGHTS.dawn), night:makeEnv(renderer, LIGHTS.moon)}; scene.environment = envs.dawn; const sky = makeSky(scene); const L = makeLights(scene, small);
   // ground worn by feet and sledges: the road, the town street, the engine, the fetching path
   const line = (z0, w, xa, xb) => (x, z) => x > xa && x < xb ? sstep(w, w * .4, Math.abs(z - z0)) : 0, spot = (cx, cz, R) => (x, z) => sstep(R, R * .35, Math.hypot(x - cx, z - cz));
   const lane = (x, z) => x > 12.6 && x < 18 && Math.abs(z) < 60 ? .75 : 0;
