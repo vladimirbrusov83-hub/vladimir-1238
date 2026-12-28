@@ -1,0 +1,114 @@
+// Shared tools: seeded randomness, colours, snow-aware materials, and buckets that draw many copies in one go.
+// Axes: +x = EAST (the town), -x = WEST (the attackers), +z = SOUTH (Klyazma), -z = NORTH (Lybed). 1 unit = 1 metre.
+'use strict';
+const PI = Math.PI, TAU = PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = t => t * t * (3 - 2 * t), sstep = (a, b, v) => smooth(clamp((v - a) / (b - a), 0, 1));
+// all randomness is seeded and used only while building, so every visit and every moment in time looks the same
+function rng(seed){ let s = seed >>> 0; const f = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  f.r = (a, b) => a + f() * (b - a); f.pick = a => a[Math.floor(f() * a.length)]; return f; }
+const hash2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+function noise2(x, y){ const i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j);
+  return lerp(lerp(hash2(i, j), hash2(i + 1, j), u), lerp(hash2(i, j + 1), hash2(i + 1, j + 1), u), v); }
+const fbm = (x, y) => noise2(x, y) * .55 + noise2(x * 2.1 + 7, y * 2.1) * .3 + noise2(x * 4.3, y * 4.3 + 3) * .15;
+
+if (typeof window !== 'undefined' && window.THREE) {   // colours are picked as screen values, light is worked out in linear light (same trick as the gym)
+  const sh = THREE.Color.prototype.setHex; THREE.Color.prototype.setHex = function(h){ return sh.call(this, h).convertSRGBToLinear(); }; }
+
+const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+function mtx(x, y, z, rx, ry, rz, sx, sy, sz){ _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e); _p.set(x, y, z); _s.set(sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, sz === undefined ? 1 : sz);
+  return new THREE.Matrix4().compose(_p, _q, _s); }
+
+const NOISE_GLSL = `
+  float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+    return mix(mix(h21(i), h21(i + vec2(1., 0.)), f.x), mix(h21(i + vec2(0., 1.)), h21(i + vec2(1., 1.)), f.x), f.y); }
+`;
+// a normal three.js material that also knows about winter: snow settles on whatever faces up; stone gets courses of blocks; wood gets grain
+function winterMat(o, w){
+  const m = new THREE.MeshStandardMaterial(Object.assign({roughness:.9, metalness:0}, o));
+  w = Object.assign({snow:0, ashlar:false, grain:false, ground:false}, w);
+  m.customProgramCacheKey = () => 'winter' + JSON.stringify(w);
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wp_ = vec4(transformed, 1.); vLP = position; vSeed = 0.;
+      #ifdef USE_INSTANCING
+        wp_ = instanceMatrix * wp_; vSeed = fract(dot(instanceMatrix[3].xyz, vec3(1.37, 2.11, .73)));
+        vLP *= vec3(length(instanceMatrix[0].xyz), 1., 1.);
+      #endif
+      vWP = (modelMatrix * wp_).xyz;`);
+    sh.fragmentShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + NOISE_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      vec3 wn = inverseTransformDirection(normal, viewMatrix);
+      ${w.grain ? `{ float g = vn(vec2(vLP.x * 1.1 + vSeed * 60., (vLP.y * 5. + vLP.z * 7.) * 1.6)) * .6 + vn(vec2(vLP.x * 4. + vSeed * 90., (vLP.y * 13. + vLP.z * 9.) * 1.6)) * .4;
+        diffuseColor.rgb *= .62 + .72 * g; }` : ''}
+      ${w.ashlar ? `{ vec3 a = abs(wn); vec2 u = a.y > .75 ? vWP.xz : (a.x > a.z ? vWP.zy : vWP.xy);
+        float rh = .46, r = floor(u.y / rh), bw = .8 + .35 * h21(vec2(r, 3.)), cx = u.x / bw + h21(vec2(r, 9.)) * 7., c = floor(cx);
+        vec2 f = vec2(fract(cx) * bw, fract(u.y / rh) * rh); vec2 d = min(f, vec2(bw, rh) - f); float aa = max(length(fwidth(u)), .001);
+        float joint = 1. - smoothstep(.006, .016 + aa, min(d.x, d.y)); joint *= clamp(.045 / aa, 0., 1.);
+        float tint = h21(vec2(r * 1.7, c * 3.1)); diffuseColor.rgb *= mix(vec3(.84, .82, .79), vec3(1.05, 1.03, .98), tint) * (1. - .34 * joint);
+        diffuseColor.rgb *= .86 + .22 * vn(u * vec2(.35, .16)); diffuseColor.rgb *= mix(vec3(.80, .79, .78), vec3(1.), smoothstep(-.5, 3.5, vWP.y + 2. * vn(u * .8))); }` : ''}
+      ${w.ground ? `{ float fine = vn(vWP.xz * 3.1) * .5 + vn(vWP.xz * 9.) * .5; diffuseColor.rgb *= .93 + .13 * fine;
+        vec3 bump = vec3(vn(vWP.xz * 1.7) - vn(vWP.xz * 1.7 + vec2(.35, 0.)), 0., vn(vWP.xz * 1.7) - vn(vWP.xz * 1.7 + vec2(0., .35)));
+        normal = normalize(normal + (viewMatrix * vec4(bump * .34, 0.)).xyz);
+        float gl = step(.9965, h21(floor(vWP.xz * 14.))) * clamp(1. - length(fwidth(vWP.xz)) * 9., 0., 1.); roughnessFactor = mix(roughnessFactor, .18, gl); }` : ''}
+      ${w.snow ? `{ float n = vn(vWP.xz * 1.9 + vWP.y) * .6 + vn(vWP.xz * 6.3 + vWP.y * 3.) * .4;
+        float s = smoothstep(.52, .74, wn.y + (n - .5) * .5) * ${w.snow.toFixed(2)};
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.60, .66, .75), s); roughnessFactor = mix(roughnessFactor, .85, s); metalnessFactor *= 1. - s; }` : ''}`);
+  };
+  return m;
+}
+const MAT = {
+  wood:  winterMat({color:0xffffff, vertexColors:true, roughness:.92}, {snow:.95, grain:true}),
+  woodDry: winterMat({color:0xffffff, vertexColors:true, roughness:.9}, {grain:true}),
+  stone: winterMat({color:0xd9cfbb, roughness:.86}, {snow:.9, ashlar:true}),
+  trim:  winterMat({color:0xdfd6c4, roughness:.84}, {snow:.9}),
+  dark:  new THREE.MeshStandardMaterial({color:0x14110f, roughness:1}),
+  gold:  winterMat({color:0xe2a63a, roughness:.27, metalness:1}, {snow:0}),
+  copper:winterMat({color:0xdc9636, roughness:.34, metalness:.9, emissive:0x7a4410, emissiveIntensity:.32}, {snow:0}),
+  iron:  new THREE.MeshStandardMaterial({color:0x4b4d52, roughness:.5, metalness:.8}),
+  snow:  winterMat({color:0xc6d0de, roughness:.85}, {ground:true}),
+};
+
+// ---------- shapes that get copied ----------
+const paint = (g, fn) => { const p = g.attributes.position, n = g.attributes.normal, c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { const v = fn(p.getX(i), p.getY(i), p.getZ(i), n.getX(i), n.getY(i), n.getZ(i)); c.set(typeof v === 'number' ? [v, v, v] : v, i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; };
+const SHAPE = {
+  log: paint(new THREE.CylinderGeometry(1, 1, 1, 7).rotateZ(PI / 2), (x, y, z, nx) => Math.abs(nx) > .9 ? [2.3, 1.95, 1.5] : 1),   // lies along x, length 1, radius 1; cut ends are paler
+  box: paint(new THREE.BoxGeometry(1, 1, 1), () => 1),
+  cone: paint(new THREE.ConeGeometry(1, 1, 7), (x, y) => .75 + .5 * (y + .5)),
+};
+SHAPE.snowcap = (() => { const g = new THREE.BoxGeometry(1, 1, 1, 9, 1, 5), p = g.attributes.position;   // a soft pillow of snow, flat underneath
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ex = 1 - Math.pow(Math.abs(x) * 2, 6), ez = 1 - Math.pow(Math.abs(z) * 2, 5);
+    if (y > 0) p.setXYZ(i, x * .985, -.5 + (.25 + .75 * Math.sqrt(Math.max(0, ex * ez))) * (.82 + .3 * noise2(x * 5 + 3, z * 4 + 9)), z * .985);
+    else p.setXYZ(i, x, y, z); }
+  g.computeVertexNormals(); return g; })();
+
+class Bucket {   // many copies of one shape, one draw call
+  constructor(geo, mat, o){ this.geo = geo; this.mat = mat; this.o = o || {}; this.m = []; this.c = []; }
+  add(m, c){ this.m.push(m); this.c.push(c === undefined ? 0xffffff : c); return this.m.length - 1; }
+  build(scene, name){ if (!this.m.length) return null; const im = new THREE.InstancedMesh(this.geo, this.mat, this.m.length), col = new THREE.Color();
+    this.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, col.setHex(this.c[i])); });
+    im.frustumCulled = false; im.castShadow = this.o.cast !== false; im.receiveShadow = true; im.name = name || ''; scene.add(im); this.mesh = im; return im; }
+}
+class Kit {   // logs, planks, snow caps and cones for everything wooden in the model
+  constructor(){ this.b = {log:new Bucket(SHAPE.log, MAT.wood), box:new Bucket(SHAPE.box, MAT.wood), snow:new Bucket(SHAPE.snowcap, MAT.snow), cone:new Bucket(SHAPE.cone, MAT.wood),
+    dry:new Bucket(SHAPE.box, MAT.woodDry), stick:new Bucket(SHAPE.log, MAT.woodDry), black:new Bucket(SHAPE.box, MAT.dark, {cast:false})}; this.at = null; }
+  put(kind, c, x, y, z, sx, sy, sz, rx, ry, rz){ const m = mtx(x, y, z, rx, ry, rz, sx, sy, sz); if (this.at) m.premultiply(this.at); return this.b[kind].add(m, c); }
+  log(c, x, y, z, len, r, ry, rz){ return this.put('log', c, x, y, z, len, r, r, 0, ry, rz); }
+  post(c, x, y, z, h, r){ return this.put('log', c, x, y + h / 2, z, h, r, r, 0, 0, PI / 2); }   // stands on y
+  beam(c, a, b, r, kind){ const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(); d.divideScalar(L);
+    const m = new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d), new THREE.Vector3(L, r, r));
+    if (this.at) m.premultiply(this.at); return this.b[kind || 'log'].add(m, c); }
+  build(scene){ for (const k in this.b) this.b[k].build(scene, 'kit-' + k); }
+}
+const LOGS = [0x6d5138, 0x7a5c40, 0x5e4733, 0x84684a, 0x6a5444, 0x57432f, 0x75604c];
+
+// after building: fold all the separate stone, gold and trim pieces into one mesh per material, so the gate costs a few draw calls instead of hundreds
+function mergeStatic(scene){
+  const by = new Map(), gone = []; scene.updateMatrixWorld(true);
+  scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !Object.values(MAT).includes(o.material)) return; const k = o.material.uuid + (o.castShadow ? 1 : 0); if (!by.has(k)) by.set(k, {mat:o.material, cast:o.castShadow, p:[], n:[]});
+    const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld), b = by.get(k); b.p.push(g.attributes.position.array); b.n.push(g.attributes.normal.array); gone.push(o); });
+  gone.forEach(o => { o.parent.remove(o); o.geometry.dispose(); }); const cat = L => { const a = new Float32Array(L.reduce((s, x) => s + x.length, 0)); let i = 0; L.forEach(x => { a.set(x, i); i += x.length; }); return a; };
+  by.forEach((b, k) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(cat(b.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(cat(b.n), 3)); const m = new THREE.Mesh(g, b.mat); m.castShadow = b.cast; m.receiveShadow = true; m.name = 'static'; scene.add(m); });
+}
