@@ -51,6 +51,11 @@ const onBridge = (x, z) => x > BRIDGE.x0 && x < BRIDGE.x1 && Math.abs(z) < BRIDG
 const surfaceY = (x, z) => onBridge(x, z) ? BRIDGE.y : groundY(x, z);
 
 function fadeMap(){ const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 60, 128, 128, 127); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); }
+let GRID = null;
+const cell = (a, v) => { let lo = 0, hi = a.length - 2; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (a[m] <= v) lo = m; else hi = m - 1; } return lo; };
+function snowY(x, z){   // height of the snow exactly as drawn (the mesh is coarser than groundY away from the Golden Gate), so feet and hooves touch it
+  const {xs, zs, H} = GRID, i = cell(xs, x), j = cell(zs, z), u = (x - xs[i]) / (xs[i + 1] - xs[i]), v = (z - zs[j]) / (zs[j + 1] - zs[j]), a = H(i, j), b = H(i + 1, j), d = H(i, j + 1), e = H(i + 1, j + 1);
+  if ((i + j) % 2) return u + v < 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v); return v > u ? a + (d - a) * v + (e - d) * u : a + (b - a) * u + (e - b) * v; }
 function buildTerrain(scene, treads){
   const steps = (a, b, st) => { const n = Math.max(1, Math.round((b - a) / st)); return Array.from({length:n}, (_, i) => a + (b - a) * i / n); };   // fine near the Golden Gate, coarser elsewhere
   const xs = steps(LAND.x0, -104, 1.9).concat(steps(-104, 60, .656), steps(60, LAND.x1, 1.9), [LAND.x1]), zs = steps(LAND.z0, -66, 1.9).concat(steps(-66, 66, .66), steps(66, LAND.z1, 1.9), [LAND.z1]);
@@ -68,6 +73,7 @@ function buildTerrain(scene, treads){
     ice[n] = iceAt(x, z); if (ice[n] > 0) c.lerp(cRiver, ice[n] * .85);
     col.set([c.r, c.g, c.b], k); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; if ((i + j) % 2) idx.push(a, d, b, b, d, e); else idx.push(a, d, e, a, e, b); }
+  GRID = {xs, zs, H};
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('ice', new THREE.BufferAttribute(ice, 1)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, winterMat({vertexColors:true, roughness:.88}, {ground:true, ice:true})); m.receiveShadow = true; m.castShadow = true; m.name = 'ground'; scene.add(m);
 

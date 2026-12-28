@@ -84,6 +84,6 @@ function buildTown(kit){
 function buildTrees(kit){
   const r = rng(99), spots = [];
   const fir = (x, z, h) => { const y = groundY(x, z) - .1; kit.post(0x4c3a2b, x, y, z, h * .3, h * .025); for (let i = 0; i < 4; i++) { const u = i / 4, s = h * .2 * (1 - u * .72); kit.put('cone', [0x2f4436, 0x35503d, 0x2b3f35][i % 3], x, y + h * (.26 + u * .56), z, s, h * .36, s, r.r(-.03, .03), r() * 6, r.r(-.03, .03)); } };
-  for (let i = 0; i < 400 && spots.length < 34; i++) { const x = r.r(-102, -44), z = (r() < .72 ? -1 : 1) * r.r(47, 64); if (z > 0 && (x > -84 || x < -97) || x > ditchX(z) - 17 || spots.some(s => Math.hypot(s[0] - x, s[1] - z) < 3)) continue; spots.push([x, z]); fir(x, z, r.r(5.5, 10.5)); }
+  for (let i = 0; i < 400 && spots.length < 34; i++) { const x = r.r(-102, -44), z = (r() < .72 ? -1 : 1) * r.r(47, 64); if (z > 0 && (x > -84 || x < -97) || x > ditchX(z) - 17 || spots.some(s => Math.hypot(s[0] - x, s[1] - z) < 3)) continue; spots.push([x, z]); FIRS.push([x, z]); fir(x, z, r.r(5.5, 10.5)); }
   for (let i = 0; i < 24; i++) { const x = r.r(-98, -52), z = (r() < .5 ? -1 : 1) * r.r(36, 48); if (x > ditchX(z) - 14 || z > 0 && x > -80) continue; kit.post(0x84684a, x, groundY(x, z) - .2, z, .7, r.r(.16, .3)); }   // felled for the siege works
 }

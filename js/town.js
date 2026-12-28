@@ -2,6 +2,9 @@
 'use strict';
 const TOWERS = [];   // footprints of towers and gates
 const BLOCKED = [];  // circles nobody may build in
+const WALK = [];     // places to stand on the city walls: {k, x, y, z, face}
+const FIRS = [];     // trunks, for keeping people out
+const CLEARED = [[-74, -34, -120, -76]];   // felled for the northern attack: x0, x1, z0, z1
 
 // ---------- churches ----------
 // A cross-domed church of any size. Sizes come from P. A. Rappoport's catalogue (1982). o: w across, d along (without apses), h to the springing of the gables, cuts across and along
@@ -65,7 +68,7 @@ function buildCityWalls(kit){
       for (let j = 0; j < n; j++) { const c = (j + .5) / n * L, x = a[0] + ux * c, z = a[1] + uz * c, len = L / n;
         const e = [-1, 0, 1].map(q => at(x + ux * q * len / 2, z + uz * q * len / 2)), y0 = Math.min(...e) - .35, top = Math.max(...e) + (low ? 5.2 : 3.6), floor = top - 1.35; kit.at = mtx(x, 0, z, 0, yaw, 0);   // outside is local -x
         for (let y = y0 + .2, m = 0; y < top; y += .5, m++) { kit.log(r.pick(LOGS), -1.35, y, 0, len + .3, .27, PI / 2); if (y < floor) { kit.log(r.pick(LOGS), 1.2, y, 0, len + .3, .27, PI / 2); if (m % 2) kit.log(r.pick(LOGS), -.05, y + .25, -len / 2, 3.3, .22, 0); } }
-        kit.put('box', 0x6b523a, 0, floor, 0, 2.7, .14, len); for (const q of [-1, 1]) kit.post(0x57432f, 1.2, floor, q * len * .46, 2.8, .1), kit.post(0x57432f, -1.35, top, q * len * .46, 1.35, .1);
+        WALK.push({k, x, z, y:floor + .07, ox:-Math.cos(yaw), oz:Math.sin(yaw), ux, uz, len, face:Math.atan2(-Math.cos(yaw), Math.sin(yaw))}); kit.put('box', 0x6b523a, 0, floor, 0, 2.7, .14, len); for (const q of [-1, 1]) kit.post(0x57432f, 1.2, floor, q * len * .46, 2.8, .1), kit.post(0x57432f, -1.35, top, q * len * .46, 1.35, .1);
         const an = .48; for (const s of [-1, 1]) { kit.put('box', r.pick(LOGS), -.08 + s * .98, floor + 3.1, 0, 2.25, .12, len + .1, 0, 0, -s * an); kit.put('snow', 0xffffff, -.08 + s * .96, floor + 3.3, 0, 2.2, .4, len + .05, 0, 0, -s * an); }
         kit.at = null; } } }
   const yawOn = (k, x, z) => { const P = LINES[k].pts, o = {}; lineDist(x, z, P, o); const i = Math.min(P.length - 2, Math.floor(o.at)); return Math.atan2(-(P[i + 1][0] - P[i][0]), -(P[i + 1][1] - P[i][1])); };
@@ -120,9 +123,9 @@ function buildWoods(kit){
   const r = rng(4242), spots = [], fir = (x, z, h) => { const y = groundY(x, z) - .2; kit.post(0x4c3a2b, x, y, z, h * .3, h * .026); for (let i = 0; i < 3; i++) { const u = i / 3, s = h * .2 * (1 - u * .7); kit.put('cone', [0x2f4436, 0x35503d, 0x2b3f35][i], x, y + h * (.3 + u * .55), z, s, h * .44, s, 0, r() * 6, 0); } };
   for (let i = 0; i < 9000 && spots.length < 420; i++) { const x = r.r(LAND.x0 + 3, LAND.x1 - 3), z = r.r(LAND.z0 + 3, LAND.z1 - 3), dk = lineDist(x, z, KLYAZMA.line, _o), far = _o.side < 0; if (dk < 27) continue; const dl = lineDist(x, z, LYBED.line, _o), north = _o.side > 0 && x < 450; if (dl < 13) continue;
     const wild = fbm(x * .022 + 5, z * .022 + 9); let ok = north && dl > 14 ? wild > .42 : (x > 20 && far && z > -60) ? wild > .46 : x < -108 ? (z < -95 || z > 84) && wild > .47 : x < -40 && z < -66 && z > -172 && wild > .44; if (x > 440) ok = ok || wild > .55 && dk > 40; if (!ok || x > -112 && x < 10 && Math.abs(z) < 68 || inside(x, z, TOWNS.newTown) || spots.some(s => Math.hypot(s[0] - x, s[1] - z) < 4)) continue;
-    if (Math.abs(z) < 90 && x < -108 && x > -140) continue; spots.push([x, z]); fir(x, z, r.r(6, 11.5)); }
+    if (Math.abs(z) < 90 && x < -108 && x > -140) continue; spots.push([x, z]); if (CLEARED.some(c => inBox(x, z, c))) { r(); r(); r(); r(); continue; } FIRS.push([x, z]); fir(x, z, r.r(6, 11.5)); }
   for (let i = 0, n = 0; i < 6000 && n < 210; i++) { const x = r.r(-60, LAND.x1 - 6), z = r.r(LAND.z0 + 5, LAND.z1 - 5); if (inside(x, z, PLATEAU) || Math.abs(z) < 72 && x < 40 || nearStreet(x, z).d < 4 || wild2(x, z) < .5) continue; const s = Math.hypot(groundY(x + 3, z) - groundY(x - 3, z), groundY(x, z + 3) - groundY(x, z - 3)) / 6; if (s < .22 || lineDist(x, z, LINES.volga.pts) < 12) continue; n++;
-    if (r() < .55) { fir(x, z, r.r(2.2, 5.5)); continue; }
+    FIRS.push([x, z]); if (r() < .55) { fir(x, z, r.r(2.2, 5.5)); continue; }
     const y = groundY(x, z) - .1, m = 8 + Math.floor(r() * 5), hh = r.r(1.3, 2.6); for (let j = 0; j < m; j++) { const a = j / m * TAU + r(), h = hh * r.r(.6, 1.1), q = r.r(.2, .75), mid = [x + Math.cos(a) * h * q * .4, y + h * .5, z + Math.sin(a) * h * q * .4]; kit.beam(0x5a4838, [x, y, z], mid, .035); kit.beam(0x4c3a2b, mid, [x + Math.cos(a + .3) * h * q, y + h, z + Math.sin(a + .3) * h * q], .022); } kit.put('snow', 0xffffff, x, y + .15, z, 1.7, .5, 1.5, 0, r() * 3, 0); }   // young firs and bare thickets on the steep banks
   return spots.length;
 }
