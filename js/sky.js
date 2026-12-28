@@ -26,11 +26,24 @@ function makeEnv(renderer){   // what gold and snow "see": the dawn sky above, a
     }`});
   s.add(new THREE.Mesh(g, m)); const t = pm.fromScene(s, .02).texture; pm.dispose(); g.dispose(); m.dispose(); return t;
 }
+// Two shadow maps for the one sun: a sharp one that follows what you are looking at, and one for the whole city that is drawn once.
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= all\( bvec2\( directLight\.visible, receiveShadow \) \) \? getShadow\( directionalShadowMap\[ i \][^;]*;/, m => `#if UNROLLED_LOOP_INDEX == 0
+		{ vec3 q = vDirectionalShadowCoord[ 0 ].xyz / vDirectionalShadowCoord[ 0 ].w; vec2 e = min(q.xy, 1. - q.xy); float inn = q.z < 1. ? smoothstep(.0, .03, min(e.x, e.y)) : 0.;
+		#if NUM_DIR_LIGHT_SHADOWS > 1
+		float sh = 1.; if (receiveShadow) { float a_ = inn > 0. ? getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] ) : 1.;
+		float b_ = inn < 1. ? getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ) : 1.; sh = mix(b_, a_, inn); } directLight.color *= sh;
+		#endif
+		}
+		#endif`);
 function makeLights(scene, small){
-  const sun = new THREE.DirectionalLight(0xffbe8a, 2.4); sun.position.set(-20 + SUN_DIR[0] * 190, SUN_DIR[1] * 190, SUN_DIR[2] * 190); sun.target.position.set(-20, 0, 0); sun.castShadow = true;
-  const c = sun.shadow.camera; Object.assign(c, {left:-104, right:104, top:52, bottom:-46, near:20, far:360}); sun.shadow.mapSize.set(small ? 2048 : 4096, small ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .07;
+  const D = new THREE.Vector3(...SUN_DIR), mk = (w, h, size, bias, nb) => { const l = new THREE.DirectionalLight(0xffbe8a, 0); l.castShadow = true; Object.assign(l.shadow.camera, {left:-w, right:w, top:h, bottom:-h, near:20, far:900}); l.shadow.mapSize.set(...size); l.shadow.bias = bias; l.shadow.normalBias = nb; scene.add(l, l.target); return l; };
+  const sun = mk(104, 50, small ? [2048, 1024] : [4096, 2048], -.0005, .07), city = mk(400, 170, small ? [2048, 1024] : [4096, 2048], -.0012, .3); sun.intensity = 2.1; sun.shadow.camera.far = 620;
+  city.target.position.set(151, -18, -29); city.position.copy(city.target.position).addScaledVector(D, 450);
   const hemi = new THREE.HemisphereLight(0x8fb4ec, 0x8a94a8, .27), fill = new THREE.DirectionalLight(0xc2cfe6, .34); fill.position.set(-90, 55, 25);   // cool light off the open sky and snow, so the white stone still reads in shade
-  scene.add(sun, sun.target, hemi, fill); return {sun, hemi, fill};
+  scene.add(hemi, fill); const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), D).normalize(), up = new THREE.Vector3().crossVectors(D, right), c = new THREE.Vector3(); let size = 0;
+  function follow(p, dist){ const w = dist < 55 ? 52 : dist < 300 ? 104 : 150; if (w !== size) { size = w; Object.assign(sun.shadow.camera, {left:-w, right:w, top:w * .5, bottom:-w * .5}); sun.shadow.camera.updateProjectionMatrix(); }
+    const tx = 2 * w / sun.shadow.mapSize.x, a = Math.round(p.dot(right) / tx) * tx, b = Math.round(p.dot(up) / tx) * tx; c.set(0, 0, 0).addScaledVector(right, a).addScaledVector(up, b).addScaledVector(D, p.dot(D)); sun.target.position.copy(c); sun.position.copy(c).addScaledVector(D, 300); }   // moves in whole shadow pixels, so edges don't crawl
+  follow(new THREE.Vector3(-20, 0, 0), 100); return {sun, city, hemi, fill, follow};
 }
 function makeTorches(scene, kit){   // on the gate deck, in the passage, along the walkway and among the besiegers
   const w = GATE.x0 + 2.2, list = [[w, GATE.deck + 1.9, -4.7], [w, GATE.deck + 1.9, 4.7], [GATE.x0 + 1.3, GATE.lower + 2.2, -2.45], [GATE.x0 + 1.3, GATE.lower + 2.2, 2.45]];
@@ -41,7 +54,7 @@ function makeTorches(scene, kit){   // on the gate deck, in the passage, along t
   const mm = new THREE.Matrix4(); return {lamps, update(t){ list.forEach((p, i) => { const f = 1 + .16 * Math.sin(t * 11 + i * 2.1) + .1 * Math.sin(t * 23 + i); mm.makeScale(1, f, 1).setPosition(p[0] + .03 * Math.sin(t * 9 + i), p[1] + .22 * f, p[2]); im.setMatrixAt(i, mm); }); im.instanceMatrix.needsUpdate = true; lamps.forEach((l, i) => { l.intensity = l.k * (1 + .1 * Math.sin(t * 9 + i) + .07 * Math.sin(t * 17 + i * 3)); }); }};
 }
 function makePuffs(scene){
-  const N = 420, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv;
+  const N = 760, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv;
   const a = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4), b = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); a.setUsage(THREE.DynamicDrawUsage); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iP', a); g.setAttribute('iC', b);
   const m = new THREE.ShaderMaterial({transparent:true, depthWrite:false, vertexShader:`attribute vec4 iP, iC; varying vec4 vC; varying vec2 vU; varying float vS; void main(){ vC = iC; vU = uv - .5; vS = fract(iP.w * 7.3 + iP.x); vec4 p = viewMatrix * vec4(iP.xyz, 1.); p.xy += position.xy * iP.w * 2.; gl_Position = projectionMatrix * p; }`,
     fragmentShader:`varying vec4 vC; varying vec2 vU; varying float vS; ${NOISE_GLSL} void main(){ float d = length(vU) * 2.; float n = vn(vU * 5. + vS * 40.); float k = smoothstep(1., .15, d + (n - .5) * .55); gl_FragColor = vec4(vC.rgb * .62, vC.a * k);
