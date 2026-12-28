@@ -14,9 +14,8 @@ function domeOn(scene, x, y, z, R, H, gold){   // drum with slit windows and a c
   solid(scene, new THREE.CylinderGeometry(R, R, H, 24), MAT.trim, x, y + H / 2, z);
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + PI / 8, g = ext(slit(R * .26, H * .62), .08); const o = solid(scene, g, MAT.dark, x + Math.sin(a) * (R - .03), y + H * .16, z + Math.cos(a) * (R - .03), a); o.castShadow = false;
     const f = ext(slit(R * .42, H * .72), .06); solid(scene, f, MAT.trim, x + Math.sin(a) * (R - .05), y + H * .11, z + Math.cos(a) * (R - .05), a); }
-  const n = 24; const teeth = new Bucket(SHAPE.box, MAT.trim), arc = new Bucket(SHAPE.box, MAT.trim);
-  for (let i = 0; i < n; i++) { const a = i / n * TAU; teeth.add(mtx(x + Math.sin(a) * (R + .05), y + H * .93, z + Math.cos(a) * (R + .05), 0, a + PI / 4, 0, .22, .2, .22)); arc.add(mtx(x + Math.sin(a) * (R + .04), y + H * .82, z + Math.cos(a) * (R + .04), 0, a, 0, .1, .34, .12)); }
-  teeth.build(scene, 'belt'); arc.build(scene, 'arcature');
+  const n = 24, tooth = (w, h, d, px, py, pz, ry) => solid(scene, new THREE.BoxGeometry(w, h, d), MAT.trim, px, py, pz, ry);
+  for (let i = 0; i < n; i++) { const a = i / n * TAU; tooth(.22, .2, .22, x + Math.sin(a) * (R + .05), y + H * .93, z + Math.cos(a) * (R + .05), a + PI / 4); tooth(.1, .34, .12, x + Math.sin(a) * (R + .04), y + H * .82, z + Math.cos(a) * (R + .04), a); }
   solid(scene, new THREE.CylinderGeometry(R * 1.1, R * 1.04, .28, 24), MAT.trim, x, y + H + .1, z);
   const prof = [[1.08, 0], [1.12, .1], [1.1, .3], [1.0, .56], [.82, .82], [.58, 1.03], [.34, 1.19], [.14, 1.33], [.05, 1.46], [.035, 1.62]].map(([r, h]) => new THREE.Vector2(r * R, h * R));   // a warrior's helmet, never an onion
   solid(scene, new THREE.LatheGeometry(prof, 28), gold || MAT.gold, x, y + H + .22, z);
@@ -41,7 +40,7 @@ function church(scene, o){
   [[-.31, .19], [0, .2], [.31, .19]].forEach(([c, r]) => { const R = w * r * .82, H = h * .86; solid(scene, new THREE.CylinderGeometry(R, R, H, 18), MAT.stone, x + d / 2, y + H / 2, z + c * w);
     solid(scene, new THREE.SphereGeometry(R, 18, 8, 0, TAU, 0, PI / 2), MAT.trim, x + d / 2, y + H, z + c * w); });
   const R = o.drum, top = y + h + w * .19; block(scene, MAT.trim, x + d * .04, top - .5, z, R * 2.15, .75, R * 2.15);
-  return domeOn(scene, x + d * .04, top + .2, z, R, o.drumH);
+  return domeOn(scene, x + d * .04, top + .2, z, R, o.drumH, o.mat);
 }
 function buildGate(scene, kit){
   const G = GATE, W = G.half * 2, H = 16.3, skin = .85, core = W - skin * 2, a = G.pass, spring = 11.25, r = rng(1164);
