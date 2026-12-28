@@ -11,7 +11,7 @@ const VIEWS = {
   town: {name:'Behind the wall', wide:{pos:[62, 30, -40], tgt:[14, 6, 4]}, tall:{pos:[72, 38, -46], tgt:[14, 7, 4]}},
   city: {name:'The whole city', wide:{pos:[-135, 215, 335], tgt:[158, -25, -28]}, tall:{pos:[-235, 400, 520], tgt:[132, -25, -20]}},
   cathedrals: {name:'The cathedrals', wide:{pos:[128, 38, 92], tgt:[206, 8, -22]}, tall:{pos:[112, 52, 116], tgt:[206, 8, -22]}},
-  arrival: {name:'The arrival', wide:{pos:[-164, 40, 62], tgt:[-78, -6, 6]}, tall:{pos:[-168, 46, 40], tgt:[-62, 2, 0]}, hide:true},
+  arrival: {name:'The arrival', wide:{pos:[-170, 36, 64], tgt:[-66, 1, 3]}, tall:{pos:[-168, 46, 40], tgt:[-62, 2, 0]}, hide:true},
   ride: {name:'The ride to Suzdal', wide:{pos:[-52, 36, 34], tgt:[-124, -2, -44]}, tall:{pos:[-50, 50, 34], tgt:[-118, 0, -42]}, hide:true},
   works: {name:'Building the machines', wide:{pos:[-117, 25, 63], tgt:[-66, 1, 8]}, tall:{pos:[-122, 36, 56], tgt:[-68, 1, 14]}, hide:true},
   night: {name:'The fence at night', wide:{pos:[-122, 42, 70], tgt:[-42, 2, -4]}, tall:{pos:[-136, 58, 62], tgt:[-44, 2, 2]}, hide:true},
