@@ -7,7 +7,9 @@ A snowy tabletop model of the Mongol siege of Vladimir, centred on the Golden Ga
 Six scenes in about 4 minutes 20 seconds, with falling snow, breath, fire glow, captions, a guided tour, sound and names on tap. In English and Russian.
 
 ## Open it
-Double-click `index.html`. It needs an internet connection for three.js and the fonts.
+Live: https://vladimir-1238.vercel.app/
+
+Or double-click `index.html`. It needs an internet connection for three.js and the fonts.
 
 ## Controls
 Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide. The menu at top left jumps between views. Drag the time bar to any moment, or tap a number from 1 to 6 to jump to a scene. The camera moves with the scenes until you take hold of it; tapping a number hands it back. Tap a building or a group to see its name. Bottom bar: Play/Pause, Rotate, Tour (the camera follows the story by itself; dragging ends it), Speed, Top view (north is up). Sound is the button at top right, off until pressed. The RU/EN button beside it changes the language; the first visit follows the language of the browser, and the choice is remembered.
@@ -41,7 +43,7 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 ## Phones
 Phones get fewer snowflakes, about 85 fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture still runs slowly, quality steps down by itself.
 
-## Before publishing
-`share.jpg` (1200 x 630) is the picture shown when a link is shared. The `og:image` line in `index.html` needs the full web address once the site has one; many apps ignore a short one.
+## Live site
+https://vladimir-1238.vercel.app/ is updated by every push to `main`. `share.jpg` (1200 x 630) is the picture shown when a link is shared.
 
 What is documented, disputed or guessed: see [SOURCES.md](SOURCES.md).
