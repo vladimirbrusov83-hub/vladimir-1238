@@ -10,7 +10,7 @@ function makeSnow(scene, small){
       vertexShader:`attribute vec2 seed; uniform float t, amount, flake, px; uniform vec3 eye, box; varying float vA;
         void main(){ float v = .8 + seed.x * .7; vec3 q = position * box + vec3(sin(t * .7 + seed.x * 40.) * .5 + t * .35, -t * v * 1.5, cos(t * .6 + seed.x * 31.) * .5 - t * 1.05);
           vec3 lo = eye - box * .5; q = lo + mod(q - lo, box); vec3 e = abs(q - eye) / (box * .5); float edge = 1. - smoothstep(.72, 1., max(e.x, max(e.y, e.z)));
-          float on = step(seed.y, amount) * step(${LAND.x0}., q.x) * step(q.x, ${LAND.x1}.) * step(${LAND.z0}., q.z) * step(q.z, ${LAND.z1}.);
+          float on = step(seed.y, amount) * step(${LAND.x0}., q.x) * step(q.x, ${LAND.x1}.) * step(${LAND.z0}., q.z) * step(q.z, ${LAND.z1}.) * (1. - smoothstep(55., 85., q.y));
           vec4 p = viewMatrix * vec4(q, 1.); float s = flake * (.6 + seed.x * .8) * px / max(1., -p.z); vA = edge * on * min(1., s / 1.6) * smoothstep(3., 9., -p.z); gl_PointSize = clamp(s, 1.6, 9.); gl_Position = on * edge > .01 ? projectionMatrix * p : vec4(2., 2., 2., 1.); }`,
       fragmentShader:`uniform vec3 lit; varying float vA; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(lit, vA * smoothstep(1., .25, d) * .85);
         #include <tonemapping_fragment>
@@ -19,7 +19,7 @@ function makeSnow(scene, small){
   const L = [layer(84, .085), layer(300, .2)], buf = new THREE.Vector2(); let thin = 1;
   return {layers:L, thin(){ thin = .45; }, set(t, bright, stars){ L.forEach(l => { l.u.t.value = t; const k = clamp(.12 + bright * .95, 0, 1.05); l.u.lit.value.set(k * .92, k * .97, k * (stars > .5 ? 1.25 : 1.04)); }); this.a = snowAt(t) * thin; },
     look(renderer, camera, target, dist){ renderer.getDrawingBufferSize(buf); const px = buf.y / (2 * Math.tan(camera.fov * PI / 360)), far = sstep(75, 190, dist); L.forEach((l, i) => { const share = i ? far : 1 - far; l.u.amount.value = this.a * share; l.o.visible = this.a * share > .01; l.u.px.value = px;
-      l.u.eye.value.copy(target).sub(camera.position).setLength(Math.min(dist, l.size * .46)).add(camera.position); }); }};
+      const e = l.u.eye.value.copy(target).sub(camera.position), drop = camera.position.y > 45 && e.y < 0 ? (camera.position.y - 45) / -e.y * dist : 0; e.setLength(Math.min(dist, Math.max(l.size * .46, drop))).add(camera.position); }); }};   // from high up, the flakes stay down near the model
 }
 
 // ---------- flames on the burning roofs, and a soft light round every fire ----------
@@ -46,6 +46,7 @@ function makeFires(scene){
 }
 
 // ---------- breath: only for people and horses near the camera ----------
-function breathOf(sets, cam, room){ return (t, out) => { if (!room.on) return; const R = 58, near = []; for (const S of sets) for (const s of S.sets) { if (!s.im.visible) continue; const M = s.im.instanceMatrix.array, A = s.anim.array; for (let i = 0; i < s.L.length; i++) { if (A[i * 4 + 3] < .9) continue; const j = i * 16, dx = M[j + 12] - cam.x, dy = M[j + 13] - cam.y, dz = M[j + 14] - cam.z, d = dx * dx + dy * dy + dz * dz; if (d < R * R) near.push([d, s.L[i], M[j + 12], M[j + 13], M[j + 14], Math.atan2(-M[j + 2], M[j]), i]); } }
+function breathOf(sets, cam, room){ return (t, out) => { if (!room.on) return; const R = 58, near = [], G = 1.15 / Math.max(.3, room.lit ? room.lit.x : 1);   // the moon still catches it at night
+   for (const S of sets) for (const s of S.sets) { if (!s.im.visible) continue; const M = s.im.instanceMatrix.array, A = s.anim.array; for (let i = 0; i < s.L.length; i++) { if (A[i * 4 + 3] < .9) continue; const j = i * 16, dx = M[j + 12] - cam.x, dy = M[j + 13] - cam.y, dz = M[j + 14] - cam.z, d = dx * dx + dy * dy + dz * dz; if (d < R * R) near.push([d, s.L[i], M[j + 12], M[j + 13], M[j + 14], Math.atan2(-M[j + 2], M[j]), i]); } }
   near.sort((a, b) => a[0] - b[0]); near.length = Math.min(near.length, 90); near.forEach(([d, f, x, y, z, yaw, i]) => { const h = hash2(i, x * .0 + (f.size || 1) * 31), T = f.horse ? 4.1 : 3.1, w = ((t / T + h) % 1) * T, s = Math.sin(yaw), c = Math.cos(yaw), F = f.horse ? 1.55 : f.rider ? .5 : .36, H = f.horse ? 1.62 : f.rider ? 2.72 : 1.86, fade = 1 - Math.sqrt(d) / R; if (w > 1.7) return;
-    for (let k = 0; k < 2; k++) { const v = w - k * .22; if (v <= 0) continue; const u = v / 1.7; out.push(x + s * (F + u * .55), y + H * (f.size || 1) + u * .22, z + c * (F + u * .55) - u * u * .35, .07 + u * (f.horse ? .34 : .24), .86, .9, .97, .42 * fade * Math.min(1, u * 9) * Math.pow(1 - u, 1.5)); } }); }; }
+    for (let k = 0; k < 3; k++) { const v = w - k * .2; if (v <= 0) continue; const u = v / 1.7; out.push(x + s * (F + u * .55), y + H * (f.size || 1) + u * .22, z + c * (F + u * .55) - u * u * .35, (.1 + u * (f.horse ? .5 : .36)), .93 * G, .97 * G, 1.05 * G, .85 * fade * Math.min(1, u * 9) * Math.pow(1 - u, 1.2)); } }); }; }
