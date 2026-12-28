@@ -60,7 +60,7 @@ function makeTorches(scene, kit, fires){   // on the gate deck, in the passage, 
   list.forEach((p, i) => { p.push(0, i < 8 ? 0 : S3 + 20 + (i - 8) * .5, 1e9); }); const posts = (kit, from, to) => list.slice(from, to).forEach(([x, y, z], j) => { const i = from + j, h = i < 8 ? 1.7 : 2.3; kit.post(0x4a3626, x, y - h, z, h, .05); kit.post(0x2a211b, x, y - .15, z, .3, .1); }); posts(kit, 0, 8); staging(scene, 'torch-posts', t => t < S3 + 19 ? 0 : 1, k => posts(k, 8, 13));
   (fires || []).forEach(f => list.push([f.x, snowY(f.x, f.z) + .35, f.z, f.s || 1.6, campFrom(f.ord) + 1.5, 1e9]));   // camp fires: bigger flames, no post
   TYN.fires.forEach(([x, z], i) => list.push([x, snowY(x, z) + 2.3, z, 0, S4 + 3 + (i % 9) * .7, S5 + 5 + (i % 7) * .5]));   // torches where the fence is being built
-  BURNING.forEach(b => list.push([b[0], b[1], b[2], b[3], b[4], 1e9, b[5]]));
+  BURNING.forEach(b => list.push([b[0], b[1], b[2], b[3], b[4], 1e9, b[5], b[6] || 1]));
   TORCHES = list; const g = new THREE.OctahedronGeometry(.2, 1).scale(1, 2.1, 1), m = new THREE.MeshBasicMaterial({color:0xffffff}); m.color.setRGB(9, 3.6, .75); const im = new THREE.InstancedMesh(g, m, list.length); im.frustumCulled = false; im.name = 'flames'; scene.add(im);
   const lamps = [[-10.3, 11.4, 0, 1.5, 15], [-9.6, 19.6, 0, 1.1, 12], [-66.5, 2.9, 17, 1.3, 13]].map(([x, y, z, k, d]) => { const l = new THREE.PointLight(0xff8a3c, k, d, 2); l.position.set(x, y, z); l.k = k; scene.add(l); return l; });
   // a pool of light on the snow under each flame, seen only when it is dark

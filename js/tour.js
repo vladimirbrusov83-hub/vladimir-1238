@@ -25,9 +25,10 @@ const TOUR = [
   [S5 + 78, [10.5, 14, -11], [15, 0, 14], [10, 12, -10], [15, 0, 11]],                       // the wall of shields
   [S6 + 3, [47, 13, 4], [24, 0, 0], [52, 14, 0], [28, 0, 0]],                             // the street
   [S6 + 14, [-6, 48, 84], [60, 0, -16], [-30, 52, 98], [56, 0, -20]],
-  [S6 + 26, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14]],
+  [S6 + 24, [216, 44, 84], [189, 3, -2], [196, 47, 92], [189, 4, -2]],                      // the cathedral burns
+  [S6 + 37, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14], 8.5],
 ];
-const TURN = TOUR.map((s, i) => i ? clamp(Math.hypot(s[1][0] - TOUR[i - 1][3][0], s[1][2] - TOUR[i - 1][3][2]) / 30, 2.4, 5) : 0);   // seconds to pass from the shot before
+const TURN = TOUR.map((s, i) => i ? clamp(Math.hypot(s[1][0] - TOUR[i - 1][3][0], s[1][2] - TOUR[i - 1][3][2]) / 30, 2.4, s[5] || 5) : 0);   // seconds to pass from the shot before
 function tourAt(t, tall, calm, out, low){
   let i = 0; while (i < TOUR.length - 1 && t >= TOUR[i + 1][0]) i++; const at = (k, time, p, q) => { const s = TOUR[k], end = k < TOUR.length - 1 ? TOUR[k + 1][0] : END, u = calm ? .5 : clamp((time - s[0]) / (end - s[0]), 0, 1); for (let j = 0; j < 3; j++) { p[j] = lerp(s[1][j], s[3][j], u); q[j] = lerp(s[2][j], s[4][j], u); } };
   const p = [], q = []; at(i, t, p, q); const w = t - TOUR[i][0]; if (i && w < TURN[i] && !calm) { const a = [], b = [], k = smooth(w / TURN[i]); at(i - 1, t, a, b); const far = Math.hypot(a[0] - p[0], a[2] - p[2]); for (let j = 0; j < 3; j++) { p[j] = lerp(a[j], p[j], k); q[j] = lerp(b[j], q[j], k); } p[1] += Math.sin(k * PI) * Math.max(0, far - 45) * .16; }   // long moves rise a little, over roofs and walls

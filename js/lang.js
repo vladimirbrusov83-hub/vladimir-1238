@@ -36,7 +36,7 @@ const RU = {
   'A wall of shields closes the way to the street':'Стена щитов закрывает путь к улице', 'The same history says Möngke, grandson of Genghis Khan, fought in person.':'Там же сказано, что Менгу, внук Чингисхана, бился лично.',
   'The princes fall back to the middle town':'Князья отходят в Печерний город', 'Their men hold the street so that others can get away.':'Дружина держит улицу, чтобы другие успели уйти.',
   'Before midday the New Town is taken':'До полудня Новый город взят', 'It is set on fire. The dead and wounded of both sides lie where they fell.':'Его поджигают. Убитые и раненые с обеих сторон лежат там, где упали.',
-  'The city falls':'Город пал', 'Many who sheltered in the Dormition Cathedral die in the fire.':'Многие, кто укрылся в Успенском соборе, гибнут в огне.',
+  'The Dormition Cathedral is set on fire':'Успенский собор подожжён', 'Timber is piled against its walls. Many who sheltered inside die.':'К стенам наволокли брёвен. Многие, кто укрылся внутри, гибнут.',
   'The Golden Gate still stands today':'Золотые ворота стоят и сегодня', 'Its white stone walls were finished in 1164.':'Их белокаменные стены закончили в 1164 году.',
   // views
   'The Golden Gate':'Золотые ворота', 'Stone thrower':'Камнемёт', 'Log wall and ditch':'Стена и ров', 'Gate close up':'Ворота вблизи', 'Behind the wall':'За стеной', 'The whole city':'Весь город', 'The cathedrals':'Соборы', 'The breach':'Пролом', 'Inside the breach':'За проломом', 'The street fight':'Бой на улице', 'The camp':'Стан', 'Camp to city':'От стана к городу', 'Orinin Gate attack':'Приступ у Орининых ворот', 'Volga Gate attack':'Приступ у Волжских ворот', 'From the Klyazma':'С Клязьмы',

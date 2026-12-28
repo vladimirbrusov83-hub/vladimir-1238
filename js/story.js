@@ -37,7 +37,7 @@ const BEATS = [
   [S5 + 79, 'A wall of shields closes the way to the street', 'The same history says Möngke, grandson of Genghis Khan, fought in person.'],
   [S6 + 2, 'The princes fall back to the middle town', 'Their men hold the street so that others can get away.'],
   [S6 + 14, 'Before midday the New Town is taken', 'It is set on fire. The dead and wounded of both sides lie where they fell.'],
-  [S6 + 27, 'The city falls', 'Many who sheltered in the Dormition Cathedral die in the fire.'],
+  [S6 + 26.5, 'The Dormition Cathedral is set on fire', 'Timber is piled against its walls. Many who sheltered inside die.'],
   [S6 + 40, 'The Golden Gate still stands today', 'Its white stone walls were finished in 1164.'],
 ];
 const beatAt = t => { let b = BEATS[0]; for (const q of BEATS) if (t >= q[0]) b = q; return b; };

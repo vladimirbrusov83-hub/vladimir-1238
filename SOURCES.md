@@ -40,7 +40,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - Mongol dwellings: a round frame of sticks covered with white felt, sometimes blackened, a collar on top that serves as a chimney, decorated felt, door to the south, up to about 30 feet wide; carts with chests drawn up in two rows either side. Nobody camps directly south of Batu's own tent. [Ru]
 - Steppe horses dig through snow to feed, as our tethered horses do. [Ca]
 - First day: they ask for Prince Yuri, the people of Vladimir shoot first and the Mongols answer, "do not shoot", then the captive Prince Vladimir is shown; they ride round the whole city and camp in sight of the Golden Gate. [C]
-- The New Town was set on fire, and the princes and people fled to the middle town. Bishop, princess and many others died in the Dormition. We show only distant smoke and one line of text. [C]
+- The New Town was set on fire, and the princes and people fled to the middle town. Bishop, princess and many others shut themselves in the Dormition. The Mongols broke the doors, dragged timber around the church and into it, and set it alight. We show the building burning and one line of text, and no people there. The white stone church survived the fire. [C, R]
 - The people of the city "began to fight hard" while the engines beat the wall and arrows flew "without number"; Prince Vsevolod saw the battle growing fiercer. (Hypatian Chronicle, in [C])
 
 ## Disputed
@@ -66,6 +66,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - **The fence of the last night.** The chronicle says it went round the whole city. Its line, height and openings are ours; it is left open at the road and in front of the crossing so that Sunday's attack can pass.
 - **The ranks on the first day**, how many rode to Suzdal, and their road north. The captives brought back from Suzdal are not shown.
 - **The crossing itself:** four lanes, four ladders, how long it took. The wall opens where the stones hit.
+- **The cathedral fire:** how high the flames rise, and fire on the roof. The chronicle gives only the timber around and inside.
 - **Which houses burn**, and the smoke beyond the middle wall.
 - **Moonlight.** The moon was about three weeks old on 6 February (our calculation), so it rose late; the bright moonlight fits only the hours after midnight.
 - **Shelters.** We follow the note in [P] and show "lesy" as wooden shelters.
