@@ -2,13 +2,17 @@
 // carry timber to its walls and set it alight. The church stays shut: nobody inside is shown. The times are in story.js (CHURCH).
 'use strict';
 // where the timber is piled: [u along the church, w across it, turned, who lights it and in what order]. The same numbers place logs, torches and flames
-const PYRES = (() => { const N = -SITES.dormition.w / 2 - 1.75, S = -N, W = -SITES.dormition.d / 2 - 1.75; return [[0, N, 0, 0, 0], [5.8, N, 0, 0, 1], [11.5, N, 0, 0, 2], [-5.8, N, 0, 1, 0], [-11.5, N, 0, 1, 1], [W, -11, 1, 2, 0], [W, -5.5, 1, 2, 1], [W, 0, 1, 3, 0], [W, 5.5, 1, 3, 1], [W, 11, 1, 3, 2], [-9.5, S, 0, 4, 0], [-3, S, 0, 4, 1]].map(([u, w, side, man, k], i) => ({i, u, w, side, man, k, t:CHURCH.fire + k * 3.4 + man * .45, n:0})); })();
-const STACKS = [{u:-1, w:-28.2, n:0}, {u:-7, w:27, n:0}];   // timber lying in the yard: north of the church, and south of it
+// Nine pairs, and each has a stack of timber, a heap at the wall and a straight lane between them to itself, so nobody has to cross anybody.
+// side: 0 the north wall, 1 the west front. a: place along that wall. man: who lights it.
+const CARRY = [[1, 10.8, 3, 1.5], [1, 5.4, 3, 4.2], [1, 0, 3, 6.9], [1, -5.4, 2, 4.4], [1, -10.8, 2, 1.7], [0, -14.3, 1, 2.2], [0, -9.4, 1, 5], [0, -4.5, 0, 3.4], [0, .2, 0, .4]];
+const atWall = (side, a, d) => side ? [-SITES.dormition.d / 2 - d, a] : [a, -SITES.dormition.w / 2 - d];   // d metres out from the wall
+const PYRES = CARRY.map(([side, a, man, wait], i) => { const [u, w] = atWall(side, a, 1.75); return {i, u, w, side, a, man, t:CHURCH.fire + wait, n:0}; });
+const STACKS = CARRY.map(([side, a]) => { const [u, w] = atWall(side, a + .8, 12.1); return {u, w, side, a:a + .8}; });
 const TIMBER = [];      // every log: {from, to, L, r, col, lift, drop, held(t) -> [x, y, z, yaw]}
 const TORCH_MEN = [];   // {f, t0}
 const TWINS = [];       // the same man without his spear: [with, without]
 const churchYaw = (du, dw) => { const D = SITES.dormition, c = Math.cos(D.ry), s = Math.sin(D.ry); return Math.atan2(du * c + dw * s, -du * s + dw * c); };   // facing this way, in the church's own directions
-const PAIR = 3;         // steps between two men under the same logs
+const HALF = 1.6, PAIR = 3.2;       // metres between two men under the same log
 
 function stormTheChurch(first, groups){
   const r = rng(1238238), o = {}, G = n => groups.find(g => g.name === n).list, pos = (f, t) => { offStage(o); f.at(t, o); return {x:o.x, y:o.y, z:o.z, yaw:o.yaw, vis:o.vis, down:o.down}; }, cut = (f, t) => { while (f.acts.length && f.acts[f.acts.length - 1].a >= t) f.acts.pop(); Object.assign(f.acts[f.acts.length - 1], {b:t, out:0}); };
@@ -25,51 +29,56 @@ function stormTheChurch(first, groups){
   { const hows = ['dieB', 'dieF', 'sink']; let n = 0; G('walls').forEach(f => { const p = pos(f, CHURCH.go); if (p.down || p.x < 95 || p.x > 215 || p.z < -95 || p.z > 45) return; struck(f, clamp(CHURCH.go + 17 + (p.x - 95) * .27, 0, CHURCH.fire - 30) + r.r(0, 3), hows[n++ % 3], p.yaw + PI / 2); }); }
 
   // ----- the men who go in: those standing furthest along the street -----
-  const men = BREACH.A.filter(a => a.side === 'att' && a.up && a.f.kind === 'lancer').map(a => ({f:a.f, p:pos(a.f, CHURCH.go)})).filter(m => m.p.x > 20 && Math.abs(m.p.z) < 6).sort((a, b) => b.p.x - a.p.x).slice(0, 31);
-  const torch = [2, 6, 11, 17, 4].map(i => men[i]), work = men.filter(m => !torch.includes(m)), L = [];
-  const wayIn = (m, j) => [[m.p.x, m.p.z], ...wayToChurch(m.p.x, m.p.z, false, j).slice(0, -2)], jit = () => [r.r(-1, 1), r.r(-1, 1)];
-  const twin = (m, kind, t) => { const f = {kind, side:'att', at:null}; staged(f, []); TWINS.push([m.f, f]); L.push(f); m.g = f; return f; };
-  const V = 4.1, C = (...q) => q.map(p => inChurch(p[0], p[1])), hd = SITES.dormition.d / 2, hw = SITES.dormition.w / 2, NW = [-hd - 4.4, -hw - 4.4], SW = [-hd - 4.4, hw + 4.4];
-  const around = (a, b) => { const s = p => p[1] > hw ? 2 : p[0] < -hd ? 1 : 0, i = s(a), j = s(b), W = []; if (i === j) return W; const k = r.r(0, 1.7), c = [[NW[0] - k, NW[1] - k * .6], [SW[0] - k, SW[1] + k * .6]].slice(Math.min(i, j), Math.max(i, j)); if (i > j) c.reverse(); const gap = [-6.3 + k, -hw - 6.3 - k * .5]; if (a[1] < -24.5) c.unshift(gap); if (b[1] < -24.5) c.push(gap); return c; };   // corners between two places, by the west end
+  const T0 = CHURCH.go, V = 4.5, hd = SITES.dormition.d / 2, hw = SITES.dormition.w / 2, L = [], spears = [], C = (...q) => q.map(p => inChurch(p[0], p[1]));
+  const men = BREACH.A.filter(a => a.side === 'att' && a.up && a.f.kind === 'lancer').map(a => ({f:a.f, p:pos(a.f, T0)})).filter(m => m.p.x > 26 && Math.abs(m.p.z) < 6).sort((a, b) => b.p.x - a.p.x).slice(0, 30);
+  const round = pts => { for (let n = 0; n < 3; n++) { const o = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; if (i) o.push([lerp(a[0], b[0], .25), lerp(a[1], b[1], .25)]); if (i < pts.length - 2) o.push([lerp(a[0], b[0], .75), lerp(a[1], b[1], .75)]); } o.push(pts[pts.length - 1]); pts = o; } return trail(pts); };
+  const put = (m, a, b, p, clip, ph) => m.g.acts.push(act(a, b, (t, o) => { const q = p(t); o.x = q.x; o.z = q.z; o.y = floorY(q.x, q.z); o.yaw = q.yaw; o.clip = clip; o.ph = ph(t); }, {in:0, out:0}));
+  const wait = (m, a, b, q, yaw, clip) => { if (b > a + .001) m.g.acts.push(act(a, b, standAt(q[0], q[1], yaw, clip), {in:0, out:0})); };
+  const walk = (m, a, R, v, clip, len) => { const b = a + R.L / v + .35, h = hash2(R.L, a); put(m, a, b, t => R.at(easeWalk(t - a, b - a) * R.L, 0, .8), clip, t => easeWalk(t - a, b - a) * R.L / len + h); return b; };
 
-  // spears are left standing in the snow by the citadel wall; from then on it is the twin who acts
-  const plots = []; for (let i = 0; i < 32; i++) plots.push([-7.8 - (i % 8) * .95, -27.6 + Math.floor(i / 8) * 1.05]); plots.sort((a, b) => a[0] - b[0]);
-  const spears = []; work.forEach((m, i) => { const q = plots[i], e = inChurch(...q), f = m.f; const off = CHURCH.go + i * .2; m.p = pos(f, off); cut(f, off); const b = run(f, [...wayIn(m, jit()), ...C([5, -23.6], [-5, -23.4]), e], off, V * r.r(.985, 1.02)); m.free = b + .55; f.acts.push(act(b, m.free, standAt(e[0], e[1], churchYaw(-1, 0), 'spear'), {in:0, out:0})); m.at = q; m.yaw = churchYaw(-1, 0); spears.push({t:m.free, x:e[0], z:e[1], yaw:m.yaw, f}); twin(m, 'hauler'); });
-  // torches are lit at the burning houses, before they set out
-  torch.forEach((m, i) => { cut(m.f, CHURCH.go); const f = twin(m, 'torchman'), P = PYRES.filter(p => p.man === i).sort((a, b) => a.k - b.k), by = p => p.side ? [p.u - 2.1, p.w] : [p.u, p.w + Math.sign(p.w) * 2.1], wait = i === 4 ? [-15, hw + 8] : i > 1 ? [-hd - 7, i === 2 ? -11 : 2.5] : [i ? -17 : 15.5, -hw - 6], face = i === 4 ? churchYaw(0, -1) : i > 1 ? churchYaw(1, 0) : churchYaw(0, 1);
-    let t = run(f, [...wayIn(m, jit()), ...C([6, -22.5], ...around([6, -22.5], wait), wait)], CHURCH.go, V, 'torchrun'), here = wait; const w0 = C(wait)[0]; const stand = (a, b, p, yaw, clip) => { const e = inChurch(...p); f.acts.push(act(a, b, standAt(e[0], e[1], yaw, clip), {in:0, out:0})); };
-    P.forEach((p, n) => { const q = by(p), D = Math.hypot(q[0] - here[0], q[1] - here[1]), leaveAt = Math.max(t, p.t - .9 - D / 2.6 - .35); stand(t, leaveAt, here, n ? face : face, n ? 'ignite' : 'torch'); const b = run(f, C(here, q), leaveAt, 2.6, 'torchrun'); stand(b, p.t + .5, q, face, 'ignite'); t = p.t + .5; here = q; });
-    const back = i === 4 ? [2, hw + 9.5] : i > 1 ? [-hd - 7.2, i === 2 ? -9 : 13] : [i ? -14 : 14, -hw - 9.5], b = run(f, C(here, back), t, 2.4, 'torchrun'); stand(b, END, back, face, 'torch'); TORCH_MEN.push({f, t0:CHURCH.go}); });
+  // ----- the way in, two abreast: along the street, through the Trade Gate, past the houses, through the gate of the citadel -----
+  const gt = GATES.trade, g = k => [gt.x + Math.cos(gt.yaw) * k, gt.z - Math.sin(gt.yaw) * k], out = g(5)[0] > gt.x ? 1 : -1;
+  const street = [[24, 0], [56, 0], [98, -22], [126, -41.6], g(-6.5 * out), g(-2 * out), g(2 * out), g(5.5 * out), [153, -48.5], [157.5, -43.6], [167, -44.2], [172.6, -44], [175.4, -40.9], [180.6, -29.1]];
+  const LEAD = 10.7, REAR = LEAD + PAIR, OFF = 2.75, spot = (p, d) => atWall(p.side, p.a + OFF, d);   // where the two men stand beside their stack
+  const north = [[8.4, -23.6], [4, -22.3]], west = [...north, [-13, -22.3], [-19.2, -19.6], [-22.4, -15.5]];
+  const file = [{to:[...west, [-22.4, 12], [-21.8, 17.5]], torch:3}, ...PYRES.slice(0, 5).map(p => ({to:[...west.slice(0, p.i === 4 ? -1 : 5), ...(p.i === 4 ? [[-22, -14]] : []), spot(p, 6.4), spot(p, REAR)], p})), {to:[...north, [-13, -22.3], [-18.6, -20.2], [-21.8, -17.2]], torch:2}, ...[0, 1, 2, 3].map(k => ({to:[...north, [-13, -22.3], [-18, -23.6], [-29, -25.6]], back:k * 2})), {to:[...north, [-13, -22.3], [-17.6, -21.6]], torch:1},
+    ...PYRES.slice(5).map(p => ({to:p.i === 8 ? [[8.4, -23.6], spot(p, 7.4), spot(p, REAR)] : [...north, spot(p, 6.6), spot(p, REAR)], p})), {to:[[9.4, -23.3], [13, -21.6], [18, -21]], torch:0}];
+  const units = [], torch = [], front = men[0].p.x - 24, HEAD = 2; let n = 0, gap = 0;
+  file.forEach((F, row) => { const isTorch = F.torch !== undefined, two = men.slice(n, n += isTorch ? 1 : 2); if (!two.length) return; two.sort((a, b) => a.p.z - b.p.z); const R = round([...street, ...C(...F.to)]), back = row * HEAD + gap; if (F.p) gap += F.p.side ? 1.7 : 1.8;
+    two.forEach((m, j) => { const f = m.f, side = isTorch ? 0 : j ? .6 : -.6, s0 = m.p.x - 24, lat = m.p.z, D = R.L - (F.back || 0) - (F.p && j ? PAIR : 0), h = hash2(row, j), raw = t => front - back + V * (t - T0);
+      const S = t => { let s = Math.max(s0, raw(t)); if (F.p && j) s = Math.max(s0, s - 2.5 * sstep(R.L - 17, R.L - 9, s)); return s < D - 2 ? s : D - 2 * Math.exp((D - 2 - s) / 2); };
+      const where = t => { const s = S(t); return R.at(s, lerp(lat, side * (F.p ? 1 - sstep(R.L - 10.5, R.L - 6.5, s) : 1), sstep(0, 9, s - s0)), .8); };
+      const t1 = T0 + Math.max(0, (s0 - front + back) / V), t2 = T0 + (R.L + 6 - front + back) / V; cut(f, T0); const e = where(t2); m.home = [e.x, e.z]; m.yaw = e.yaw;
+      const twin = {kind:isTorch ? 'torchman' : 'hauler', side:'att', at:null}; staged(twin, []); TWINS.push([f, twin]); L.push(twin); m.g = isTorch ? twin : {acts:f.acts};
+      wait(m, T0, t1, [m.p.x, m.p.z], m.p.yaw, isTorch ? 'torch' : 'spear'); put(m, t1, t2 - 1.2, where, isTorch ? 'torchrun' : 'charge', t => S(t) / RUN_LEN + h);
+      if (F.back !== undefined) { put(m, t2 - 1.2, END, where, 'spear', t => t * .15); return; }   // these keep their spears and stand guard
+      m.free = t2; put(m, t2 - 1.2, t2, where, isTorch ? 'torch' : 'spear', t => t * .15);
+      if (isTorch) { m.who = F.torch; torch.push(m); TORCH_MEN.push({f:twin, t0:T0}); } else { m.g = twin; const q = inChurch(...atWall(F.p.side, F.p.a + OFF + 1.15, j ? LEAD : REAR)); spears.push({t:t2, x:q[0], z:q[1], yaw:m.yaw, f}); } });
+    if (F.p) units.push({p:F.p, men:two, row}); });
 
-  // ----- carrying: always two men together, a long log on each shoulder -----
-  const units = []; for (let i = 0; i < work.length;) { const pair = i + 1 < work.length; units.push(work.slice(i, i + (pair ? 2 : 1))); i += pair ? 2 : 1; }
-  const slotIn = (S, L1, big) => { const n = S.n++, lay = n % 7, row = Math.floor(n / 7), e = inChurch(S.u + r.r(-.35, .35) + (big ? 0 : (n % 2 ? 1 : -1) * .9), S.w - 1.3 + lay * .42 + (row % 2) * .2); return {x:e[0], z:e[1], y:floorY(...e) + .2 + row * .36, yaw:churchYaw(0, 1) + r.r(-.05, .05), tip:0}; };
-  const slotAt = (P, big) => { const n = P.n++, row = Math.floor(n / 4), c = n % 4, across = 1.15 - c * .72 - row * .08, lean = !big && n % 3 === 2, al = r.r(-.8, .8) + (big ? 0 : (n % 2 ? 1.15 : -1.15)), e = P.side ? inChurch(P.u - across + .5, P.w + al) : inChurch(P.u + al, P.w + Math.sign(P.w) * (across - .5)); return {x:e[0], z:e[1], y:floorY(...e) + .2 + row * .37, yaw:P.side ? churchYaw(1, 0) + r.r(-.14, .14) : churchYaw(0, 1) + r.r(-.14, .14), tip:lean ? r.r(.1, .2) : r.r(-.04, .04)}; };
-  const goals = [PYRES.filter(p => p.i < 10), PYRES.filter(p => p.i >= 10)], order = [0, 9, 3, 8, 1, 7, 4, 6, 2, 5]; let north = 0, south = 0, crowd = 0;
-  const heaps = down => (down ? goals[1] : order.map(i => PYRES[i])).slice().sort((a, b) => a.load - b.load); PYRES.forEach(p => { p.load = 0; });
-  units.forEach((U, ui) => { const pair = U.length === 2, down = ui % 5 === 1, S = STACKS[down ? 1 : 0], far = down ? 1 : -1, ds = U.map(m => ({m, at:m.at, t:m.free}));
-    const lane0 = S.u + (pair ? (ui % 2 ? 1.75 : -1.75) : -4.2 + (ui * 5 % 9) * 1.05), w0 = S.w - far * (pair ? 2.3 + (Math.floor(ui / 2) % 2) * .95 : 2.1); let trip = 0; const myTurn = down ? 0 : CHURCH.fire - 28.6 + (ui - Math.floor((ui + 3) / 5)) * 1.15;   // pairs come to the stack in turn, so there is room between them
-    const first = q => down ? q : q.filter(p => !!p.side === !(ui % 2)).concat(q.filter(p => !!p.side !== !(ui % 2)));   // every other pair goes round to the west front
-    for (let list = first(heaps(down)); list.length;) { const P = list.shift(), dir = P.side ? -1 : Math.sign(P.u - S.u) || 1, spots = pair ? [[S.u + dir * PAIR / 2, w0], [S.u - dir * PAIR / 2, w0]] : [[lane0, w0]], speed = trip ? 2.9 : down ? 4.1 : 3.1;
-      // to the stack
-      const come = ds.map((d, i) => { const W = C(d.at, ...around(d.at, spots[i]), spots[i]), R = trail(W); const a = trip ? d.t : Math.max(d.t, myTurn - R.L / speed - .35); return {R, a, b:a + R.L / speed + .35}; }), t0 = Math.max(...come.map(c => c.b)) + (trip ? r.r(0, .8) : 0), up = t0 + 1.5;
-      const off = P.w > 0 ? 1 : -1, sideU = P.u - 1.9, end = P.side ? (pair ? [sideU, P.w + PAIR / 2] : [sideU, P.w + r.r(-1, 1)]) : pair ? [P.u + dir * PAIR / 2, P.w + off * 1.9] : [P.u + r.r(-1.2, 1.2), P.w + off * 1.9];
-      const last = pair ? P.side ? [[sideU - .3, P.w - PAIR / 2 - 1.2]] : [[P.u - dir * (PAIR / 2 + 1.4), P.w + off * 2.6]] : [], from = pair ? [spots[1], spots[0]] : [spots[0]], turn = around(spots[0], end), W = C(...from, ...(pair && !P.side ? [[spots[0][0] + dir * .8, w0 - far * .1]] : []), ...turn, ...last, end), R = trail(W), dist = R.L - (pair ? PAIR : 0), t1 = up + dist / 2.25 + .35, put = t1 + (pair ? .8 : .85);
-      if (put > CHURCH.fire - 1.6 + P.k * 2) continue; P.load += pair ? 3 : 2; trip++; list = heaps(down);
-      ds.forEach((d, i) => { const f = d.m.g, c = come[i], a = c.a, s0 = pair && !i ? PAIR : 0, h = hash2(ui, i + trip), start = inChurch(...spots[i]); if (a > d.t) { const e = inChurch(...d.at); f.acts.push(act(d.t, a, standAt(e[0], e[1], d.m.yaw, 'stand'), {in:0, out:0})); } f.acts.push(go(c.R, a, c.b, 'run', RUN_LEN, h));
-        const to = pair ? R.at(s0, 0, .8).yaw : churchYaw(0, far); f.acts.push(act(c.b, up, (t, q) => { const p = pair ? R.at(s0, 0, .8) : null; q.x = p ? p.x : start[0]; q.z = p ? p.z : start[1]; q.y = floorY(q.x, q.z); q.yaw = to; if (t < t0) { q.clip = 'stand'; q.ph = t * .15; } else { q.clip = 'lift'; q.ph = (t - t0) / (up - t0); } }, {in:0, out:0}));
-        f.acts.push(act(up, t1, (t, q) => { const s = easeWalk(t - up, t1 - up) * dist, p = R.at(s0 + s, 0, .8); q.x = p.x; q.z = p.z; q.y = floorY(p.x, p.z); q.yaw = p.yaw; q.clip = 'haul'; q.ph = s / WALK_LEN + h; }, {in:0, out:0}));
-        const e = R.at(s0 + dist, 0, .8), toward = pair ? e.yaw : P.side ? churchYaw(1, 0) : churchYaw(0, -off); f.acts.push(act(t1, put + .5, (t, q) => { q.x = e.x; q.z = e.z; q.y = floorY(e.x, e.z); q.yaw = toward; q.clip = 'toss'; q.ph = clamp((t - t1) / (put - t1), 0, 1); }, {in:0, out:0})); d.t = put + .5; const q = ofChurch(e.x, e.z); d.at = q; });
-      // the logs themselves
-      const num = pair ? 2 : 4; for (let j = 0; j < num; j++) { const big = pair, len = big ? r.r(4.3, 4.9) : r.r(2.2, 2.7); TIMBER.push({from:slotIn(S, len, big), to:slotAt(P, big), L:len, r:big ? r.r(.19, .23) : r.r(.11, .15), col:r.pick(LOGS), lift:up - .75, up, drop:t1 + .12, put:put + .25,
-        held:big ? t => { const s = easeWalk(t - up, t1 - up) * dist, a = R.at(s + PAIR, 0, .8), b = R.at(s, 0, .8), x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, yaw = Math.atan2(a.x - b.x, a.z - b.z), k = (j ? -1 : 1) * .42, ya = floorY(a.x, a.z), yb = floorY(b.x, b.z); return {x:x + Math.cos(yaw) * k, z:z - Math.sin(yaw) * k, y:(ya + yb) / 2 + 1.86, yaw:yaw - PI / 2, tip:Math.atan2(ya - yb, PAIR)}; }
-          : t => { const s = easeWalk(t - up, t1 - up) * dist, p = R.at(s, 0, .8), c = [-.17, .17, -.08, .1][j]; return {x:p.x + Math.sin(p.yaw) * (.26 + c), z:p.z + Math.cos(p.yaw) * (.26 + c), y:floorY(p.x, p.z) + 1.93 + (j > 1 ? .22 : 0), yaw:p.yaw, tip:0}; }}); } }
-    // then everyone steps back and stands round the church
-    ds.forEach((d, i) => { let g; if (down) { g = [-14 + south * 3.1, hw + 8.2 + (south % 2) * 1.5]; south++; } else if (crowd % 4 === 3) { const n = Math.floor(crowd / 4); g = [-hd - 6.2 - (n % 2) * 1.3, -12 + n * 4.1]; crowd++; } else { const n = crowd - Math.floor(crowd / 4); g = [15.5 - (n % 11) * 3 + r.r(-.4, .4), -hw - 7.6 - Math.floor(n / 11) * 2.1 - (n % 2) * .9]; crowd++; }
-      const go1 = d.t + r.r(.1, .9), e = inChurch(...d.at), last = d.m.g.acts, hold = last.length ? last[last.length - 1] : null, q = {}; if (hold) hold.fn(d.t - .001, q); d.m.g.acts.push(act(d.t, go1, standAt(e[0], e[1], hold ? q.yaw : d.m.yaw, 'stand'), {in:0, out:0})); const W = C(d.at, ...around(d.at, g), g), b = run(d.m.g, W, go1, 2.3, 'walkfast'); const p = inChurch(...g), yaw = g[1] > hw ? churchYaw(-g[0] * .02, -1) : g[0] < -hd ? churchYaw(1, 0) : churchYaw(-g[0] * .02, 1); rest(d.m.g, b, p[0], p[1], yaw, 'stand'); }); });
-  // stacks keep a few logs that nobody took
-  STACKS.forEach(S => { for (let i = 0; i < 9; i++) { const q = slotIn({u:S.u, w:S.w, n:i}, 4, true); TIMBER.push({from:q, to:q, L:r.r(4, 4.8), r:.2, col:r.pick(LOGS), lift:1e9}); } });
-  TIMBER.forEach(q => { if (q.lift < 1e9) q.from.y += .72; });
+  // ----- the men with torches wait, then light one heap after another -----
+  torch.forEach(m => { const i = m.who, by = p => atWall(p.side, p.a, 3.9), face = i > 1 ? churchYaw(1, 0) : churchYaw(0, 1); let t = m.free, here = ofChurch(...m.home);
+    PYRES.filter(p => p.man === i).sort((a, b) => a.t - b.t).forEach((p, k) => { const q = by(p), R = trail(C(here, q)), go1 = Math.max(t, p.t - .9 - R.L / 2.8 - .35); wait(m, t, go1, inChurch(...here), face, k ? 'ignite' : 'torch'); const b = walk(m, go1, R, 2.8, 'torchrun', RUN_LEN); wait(m, b, p.t + .5, inChurch(...q), face, 'ignite'); t = p.t + .5; here = q; });
+    const back = atWall(i > 1 ? 1 : 0, here[i > 1 ? 1 : 0] + .4, 5.4), b = walk(m, t, trail(C(here, back)), 1.6, 'torchrun', RUN_LEN); wait(m, b, END, inChurch(...back), face, 'torch'); });
+
+  // ----- carrying: always two men under one log, there and back along their own lane -----
+  const deliveries = [], SPEED = 2.7, EMPTY = 3.4, LIFT = 1.2, DROP = 1.05;
+  units.forEach(U => { const p = U.p, face = p.side ? churchYaw(1, 0) : churchYaw(0, 1), W = d => inChurch(...atWall(p.side, p.a + OFF, d)), K = (a, d) => inChurch(...atWall(p.side, p.a + a, d)), R = round([W(REAR), W(LEAD), W(6.2), K(1.9, 3.6), K(-HALF, 3.4)]), dist = R.L - PAIR, T = dist / SPEED + .35, last = [R.L, dist].map(s => R.at(s, 0, .8));
+    const hands = [U.men[1], U.men[0]];   // [the man in front, the man behind]
+    const ret = [trail([[last[0].x, last[0].z], K(1.2, 4.6), W(6.4), W(LEAD)]), trail([[last[1].x, last[1].z], W(6), W(REAR)])]; let t = Math.max(...U.men.map(m => m.free)) + .3 + hash2(U.row, 3) * .5;
+   
+    for (let trip = 0; trip < 4; trip++) { const up = t + LIFT, t1 = up + T, t2 = t1 + DROP; if (t2 > p.t - 3.4) break; const t0 = t, ends = [];
+      hands.forEach((m, i) => { const s0 = i ? 0 : PAIR, spotAt = R.at(s0, 0, .8), h = hash2(U.row, i), lag = i ? 0 : .55; wait(m, m.free, t0, W(i ? REAR : LEAD), face, 'stand'); put(m, t0, up, () => ({x:spotAt.x, z:spotAt.z, yaw:face}), 'liftone', q => (q - t0) / LIFT); put(m, up, t1, q => R.at(s0 + easeWalk(q - up, T) * dist, 0, .8), 'shoulder', q => easeWalk(q - up, T) * dist / WALK_LEN + h);
+        put(m, t1, t2 + lag, () => ({x:last[i].x, z:last[i].z, yaw:face}), 'toss', q => clamp((q - t1) / .8, 0, 1)); m.free = walk(m, t2 + lag, ret[i], EMPTY, 'run', RUN_LEN); ends.push(m.free); });
+      deliveries.push({p, R, T, dist, t0, up, t1}); t = Math.max(...ends) + .25; }
+    // when it burns they step forward and watch
+    hands.forEach((m, i) => { const go1 = Math.max(m.free, p.t + 1.2 + i * .9), q = i ? K(OFF, 7) : K(.2, 7.4), R2 = trail([W(i ? REAR : LEAD), W(8.4), q]); wait(m, m.free, go1, W(i ? REAR : LEAD), face, 'stand'); const b = walk(m, go1, R2, 1.7, 'walkfast', RUN_LEN); wait(m, b, END, q, face, 'stand'); }); });
+
+  // ----- the logs: the stack goes down from the top, the heaps grow from the ground -----
+  const slotIn = (S, n) => { const row = Math.floor(n / 4), e = inChurch(...atWall(S.side, S.a + (n % 4 - 1.5) * .46 + (row % 2) * .2, 12.1 + r.r(-.12, .12))); return {x:e[0], z:e[1], y:floorY(...e) + .22 + row * .4, yaw:(S.side ? churchYaw(0, 1) : churchYaw(1, 0)) + r.r(-.03, .03), tip:0}; };
+  const slotAt = P => { const n = P.n++, row = Math.floor(n / 3), across = .95 - (n % 3) * .72 - row * .1, al = r.r(-.7, .7), e = P.side ? inChurch(P.u - across + .4, P.w + al) : inChurch(P.u + al, P.w + Math.sign(P.w) * (across - .4)); return {x:e[0], z:e[1], y:floorY(...e) + .22 + row * .42, yaw:(P.side ? churchYaw(1, 0) : churchYaw(0, 1)) + r.r(-.14, .14), tip:r.r(-.04, .04)}; };
+  STACKS.forEach((S, i) => { const D = deliveries.filter(d => d.p.i === i).reverse(); let n = 0; for (; n < 5;) { const q = slotIn(S, n++); TIMBER.push({from:q, to:q, L:r.r(4.4, 4.7), r:.22, col:r.pick(LOGS), lift:1e9}); } D.forEach(d => { d.from = slotIn(S, n++); }); });
+  deliveries.sort((a, b) => a.t1 - b.t1).forEach(q => { const {up, t1} = q; TIMBER.push({from:q.from, to:slotAt(q.p), L:r.r(4.4, 4.7), r:r.r(.21, .25), col:r.pick(LOGS), lift:up - .8, up, drop:t1 + .2, put:t1 + .95, held(t){ const s = easeWalk(t - up, q.T) * q.dist, A = q.R.at(s + PAIR, 0, .8), B = q.R.at(s, 0, .8), yaw = Math.atan2(A.x - B.x, A.z - B.z), ya = floorY(A.x, A.z), yb = floorY(B.x, B.z), k = -.47; return {x:(A.x + B.x) / 2 + Math.cos(yaw) * k, z:(A.z + B.z) / 2 - Math.sin(yaw) * k, y:(ya + yb) / 2 + 1.98, yaw:yaw - PI / 2, tip:Math.atan2(ya - yb, PAIR)}; }}); });
   SPEARS.push(...spears);
   return {name:'burners', seed:12381, list:L}; }
 const SPEARS = [];

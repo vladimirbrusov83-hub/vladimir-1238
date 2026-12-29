@@ -56,6 +56,8 @@ Object.assign(CLIP, {
 const TORCH_ARM = {rsx:-1.25, rsz:-.25, re:-.75, wx:.25, lsx:-.4, lsz:.12, le:-.9};
 Object.assign(CLIP, {
   lift: keyed([[0, Object.assign({}, arms(-.3, .15, -.5))], [.4, Object.assign({tor:1.0, lhx:-.9, rhx:-.9, lk:1.2, rk:1.2}, arms(-1.1, .1, -.1))], [.55, Object.assign({tor:1.0, lhx:-.9, rhx:-.9, lk:1.2, rk:1.2}, arms(-1.2, .1, -.1))], [1, Object.assign({tor:.34, head:-.2}, arms(-2.45, .32, -1.1))]]),
+  shoulder: gait(.42, .8, .07, a => ({rsx:-2.5, rsz:-.42, re:-.75, lsx:.35 * Math.sin(a), lsz:.12, le:-.45, head:0})),   // one side of a long log
+  liftone: keyed([[0, Object.assign({}, arms(-.3, .15, -.5))], [.4, Object.assign({tor:1.0, lhx:-.9, rhx:-.9, lk:1.2, rk:1.2}, arms(-1.1, .1, -.1))], [.55, Object.assign({tor:1.0, lhx:-.9, rhx:-.9, lk:1.2, rk:1.2}, arms(-1.2, .1, -.1))], [1, {tor:.07, rsx:-2.5, rsz:-.42, re:-.75, lsz:.12, le:-.45}]]),
   walkfast: gait(.46, .85, .08), torch: t => Object.assign({tor:.03, hdy:br(t, .3), lhx:-.08, rhx:.08}, TORCH_ARM), torchrun: gait(.6, 1.2, .16, () => TORCH_ARM),
   ignite: t => Object.assign({tor:.5 + br(t, .03), head:-.1, lhx:-.85, lk:.95, rhx:.35, rk:.25}, TORCH_ARM, {rsx:-1.15, re:-.15, wx:1.75}),
 });
@@ -98,7 +100,7 @@ const SEAT = 4.72, RIDE = {zo:.05, lhx:-.95, rhx:-.95, lhz:.5, rhz:-.5, lk:1.0, 
 const RIDER_ARMS = {spear:{rsx:-.3, rsz:-.28, re:-1.3, lsx:-.45, lsz:.05, le:-.85}, bow:{lsx:-.4, lsz:.3, le:-.75, vx:.75, rsx:-.5, rsz:-.02, re:-.8}, point:{rsx:-1.5, rsz:-.15, re:-.08, wx:1.45, lsx:-.45, lsz:.05, le:-.85}, bound:{rsx:-.55, rsz:.34, re:-.95, lsx:-.55, lsz:-.34, le:-.95, head:.3}};
 for (const g of ['stand', 'walk', 'trot', 'canter']) for (const a in RIDER_ARMS) CLIP['r_' + g + '_' + a] = t => Object.assign({hy:SEAT + horsePose(g, t).dy, tor:.04 + (g === 'trot' ? .1 : g === 'canter' ? .22 : 0), hdy:br(t, g === 'stand' ? .35 : .08)}, RIDE, RIDER_ARMS[a]);
 const FRAMES = 32, BONES = 13, CLIP_ROW = {}; Object.keys(CLIP).concat(Object.keys(HCLIP)).forEach((k, i) => { CLIP_ROW[k] = i * FRAMES; });
-const LOOPED = new Set(['stand', 'spear', 'sword', 'guard', 'walk', 'run', 'haul', 'basket', 'shootUp', 'shootLow', 'shootDown', 'drop', 'point', 'carryBeam', 'warm', 'sit', 'pray', 'groom', 'lead', 'hammer', 'charge', 'climb', 'ready', 'readyS', 'hurt', 'kneel', 'walkfast', 'torch', 'torchrun', 'ignite'].concat(Object.keys(CLIP).filter(k => k.startsWith('r_')), Object.keys(HCLIP)));
+const LOOPED = new Set(['stand', 'spear', 'sword', 'guard', 'walk', 'run', 'haul', 'basket', 'shootUp', 'shootLow', 'shootDown', 'drop', 'point', 'carryBeam', 'warm', 'sit', 'pray', 'groom', 'lead', 'hammer', 'charge', 'climb', 'ready', 'readyS', 'hurt', 'kneel', 'shoulder', 'walkfast', 'torch', 'torchrun', 'ignite'].concat(Object.keys(CLIP).filter(k => k.startsWith('r_')), Object.keys(HCLIP)));
 function boneMatrices(p0){   // same joint tree as the gym: body > torso > neck, shoulders > elbows > hands; body > hips > knees
   const p = Object.assign({}, STAND, p0); if (p.hy === null) p.hy = hipY(p);
   const M = (x, y, z, rx, ry, rz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new THREE.Vector3(1, 1, 1));

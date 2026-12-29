@@ -84,7 +84,7 @@ function buildStoneworks(scene){
   // the citadel wall: 1 to 1.7 m thick, white stone, with its gate and the church of Joachim and Anna above it
   const H = 6.2, gx = 178, gz = -35; for (let i = 0; i < CITADEL.length - 1; i++) { const a = CITADEL[i], b = CITADEL[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 5), ry = -Math.atan2(b[1] - a[1], b[0] - a[0]);
     for (let j = 0; j < n; j++) { const u = (j + .5) / n, x = lerp(a[0], b[0], u), z = lerp(a[1], b[1], u); BLOCKED.push({x, z, r:5}); if (Math.hypot(x - gx, z - gz) < 7) continue; const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); g.rotation.y = ry; scene.add(g); block(g, MAT.stone, 0, -1.2, 0, L / n + .3, H + 1.2, 1.6); for (const q of [-.25, .25]) block(g, MAT.stone, q * L / n, H, .5, L / n * .3, 1.3, .5); } }
-  { const G = new THREE.Group(); G.position.set(gx, groundY(gx, gz) - .2, gz); G.rotation.y = 24 * DEG; scene.add(G); solid(G, ext(archShape(12, 8.6, 2.2, 4.4), 12.5), MAT.stone, 0, 0, -6.25); block(G, MAT.trim, 0, 8.6, 0, 12.5, .35, 13); block(G, MAT.dark, 0, 0, 0, 4.4, 6.4, .3); BLOCKED.push({x:gx, z:gz, r:12});
+  { const G = new THREE.Group(); G.position.set(gx, groundY(gx, gz) - .2, gz); G.rotation.y = 24 * DEG; scene.add(G); solid(G, ext(archShape(12, 8.6, 2.2, 4.4), 12.5), MAT.stone, 0, 0, -6.25); block(G, MAT.trim, 0, 8.6, 0, 12.5, .35, 13); BLOCKED.push({x:gx, z:gz, r:12});
     church(G, {x:0, y:8.9, z:0, w:8, d:7.4, h:3.8, drum:1.7, drumH:2.9, mat:MAT.lead}); }
 }
 
