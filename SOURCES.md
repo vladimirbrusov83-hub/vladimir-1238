@@ -40,7 +40,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - Mongol dwellings: a round frame of sticks covered with white felt, sometimes blackened, a collar on top that serves as a chimney, decorated felt, door to the south, up to about 30 feet wide; carts with chests drawn up in two rows either side. Nobody camps directly south of Batu's own tent. [Ru]
 - Steppe horses dig through snow to feed, as our tethered horses do. [Ca]
 - First day: they ask for Prince Yuri, the people of Vladimir shoot first and the Mongols answer, "do not shoot", then the captive Prince Vladimir is shown; they ride round the whole city and camp in sight of the Golden Gate. [C]
-- The New Town was set on fire, and the princes and people fled to the middle town. Bishop, princess and many others shut themselves in the Dormition. The Mongols broke the doors, dragged timber around the church and into it, and set it alight. We show the building burning and one line of text, and no people there. The white stone church survived the fire. [C, R]
+- The New Town was set on fire, and the princes and people fled to the middle town. Bishop, princess and many others shut themselves in the Dormition. The Mongols broke the doors, dragged timber around the church and into it, and set it alight. We show people running to the church and praying inside, then the walls close and the building burns; nobody is shown in the fire. The white stone church survived the fire. [C, R]
 - The people of the city "began to fight hard" while the engines beat the wall and arrows flew "without number"; Prince Vsevolod saw the battle growing fiercer. (Hypatian Chronicle, in [C])
 
 ## Disputed
@@ -76,7 +76,9 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - Two of the three stone throwers, and which parts of the wall they aim at. The number of machines is not recorded in what we read.
 - The riders on the frozen Lybed and Klyazma, the wooden shields at the side gates, the timber sledges.
 - The people in the streets, the clergy and worshippers outside the Dormition, and all clothing of townspeople.
-- **Numbers:** about 280 people in the city, 450 outside and 150 horses stand in for far larger, uncertain figures.
+- **The way to the cathedral:** who runs there, when, by which streets and doors, and how the crowd stands inside. The cut-away north wall is a device of this model. The altar screen, icons and candles are invented.
+- **What the besiegers do between the recorded events:** fires for the foot soldiers, riders on the frozen rivers, the column turning back within sight of the city (Suzdal itself is about 30 km away), the captive prince held in the camp, and the cavalry drawn up before the gate at the end.
+- **Numbers:** about 480 people in the city, 450 outside and 150 horses stand in for far larger, uncertain figures.
 - **Distances in the city** are squeezed to about a third, and more in the far east, while buildings keep full size. So the churches look closer together than they were.
 - Heights without a source: the Dormition, the Nativity, St George, the Princess's Convent, the market church, the citadel wall and the river bluff (26 m here).
 - The Church of the Saviour's size and look: nothing of its walls survives, so it copies St George.
@@ -95,7 +97,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - Light and weather on each day; Sunday's sun is low in the south-east to light the gate from the side.
 - Distances are compressed. The composition is original; the museum diorama inside the gate was not consulted.
 - **Russian text:** our own translation of the English lines, not quotations. The words "порок" (stone thrower), "примет" (ditch fill) and "тын" (fence) come from the chronicle [C]: "лесы и пороки ставиша до вечера, а ночь огородиша тыном около всего города".
-- Phones show about 85 fewer background riders and townspeople than the numbers above.
+- Phones show fewer background riders and townspeople than the numbers above.
 
 ## Surface photos
 All free of copyright (CC0), used for grain and relief only; the colours are ours.

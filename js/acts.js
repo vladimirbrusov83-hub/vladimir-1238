@@ -70,11 +70,11 @@ function storyOfTheGate(L, nDef, r){
 function planFires(made){ const near = HOUSES.filter(h => h.w > 5 && (h.x > 34 && h.x < 128) && Math.abs(h.z) < 120 && Math.hypot(h.x - 47, h.z - 37) > 20), pick = [[42, -84], [74, -12], [70, -70], [88, -112], [98, 30], [84, 60], [56, -92], [112, -84]], used = new Set();
   pick.forEach(([x, z], i) => { const h = near.filter(q => !used.has(q)).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]; if (!h) return; used.add(h); BURNING.push([h.x, h.y + (h.rows || 8) * .42 + h.d * .57 * .7, h.z, 5.5, S6 + 1 + i * 1.3, 34 + (i % 3) * 6]); });
   [[182, -58, 44]].forEach(([x, z, H], i) => BURNING.push([x, snowY(x, z) + 6, z, .01, S6 + 21 + i * 2, H])); }
-// The Dormition Cathedral burns. The chronicle: they dragged timber round the church and into it, and set it alight. Nobody is shown there.
-const CATHEDRAL_FIRE = S6 + 22;
+// The Dormition Cathedral burns. The chronicle: they dragged timber round the church and into it, and set it alight. The people who went in are not shown again.
+const CATHEDRAL_FIRE = S6 + 40;
 function burnCathedral(scene){ const D = SITES.dormition, c = Math.cos(D.ry), s = Math.sin(D.ry), at = (x, z) => [D.x + x * c + z * s, D.z - x * s + z * c], hd = D.d / 2, hw = D.w / 2, r = rng(1185), piles = [];
   for (const k of [-1, 1]) for (const u of [-11.5, -5.8, 0, 5.8, 11.5]) piles.push([u, k * (hw + 1.7), 0]); for (const u of [-11, -5.5, 0, 5.5, 11]) piles.push([-hd - 1.7, u, PI / 2]);
-  staging(scene, 'cathedral-timber', t => t < S6 + 16 ? 0 : 1, kit => piles.forEach(([x, z, a]) => { for (let i = 0; i < 17; i++) { const [X, Z] = at(x + r.r(-1, 1) * (a ? .9 : 2.2), z + r.r(-1, 1) * (a ? 2.2 : .9)), l = Math.floor(i / 5); kit.log(r.pick(LOGS), X, snowY(X, Z) + .22 + l * .4, Z, r.r(2.6, 4.4), r.r(.13, .22), D.ry + a + r.r(-.45, .45), r.r(-.12, .12)); } }));
+  staging(scene, 'cathedral-timber', t => t < S6 + 35 ? 0 : 1, kit => piles.forEach(([x, z, a]) => { for (let i = 0; i < 17; i++) { const [X, Z] = at(x + r.r(-1, 1) * (a ? .9 : 2.2), z + r.r(-1, 1) * (a ? 2.2 : .9)), l = Math.floor(i / 5); kit.log(r.pick(LOGS), X, snowY(X, Z) + .22 + l * .4, Z, r.r(2.6, 4.4), r.r(.13, .22), D.ry + a + r.r(-.45, .45), r.r(-.12, .12)); } }));
   const fire = (x, y, z, size, late, H, big) => { const [X, Z] = at(x, z); BURNING.push([X, D.y + y, Z, size, CATHEDRAL_FIRE + late, H, big]); };
   piles.forEach(([x, z, a], i) => fire(x, 1.3, z, 3, Math.hypot(x + hd, z) * .16, i % 2 ? 26 : 16, 1.75));
   [[-9, 6], [4, -9], [8, 8], [-7, -6]].forEach(([x, z], i) => fire(x, 15, z, 4, 3 + i * .9, 56 + i * 5, 2.3)); [[-3, 5.5], [6, -5.5]].forEach(([x, z], i) => fire(x, 19.6, z, 3, 5 + i * 1.5, 70, 2));

@@ -63,7 +63,7 @@ function makeTorches(scene, kit, fires){   // on the gate deck, in the passage, 
   const w = GATE.x0 + 2.2, list = [[w, GATE.deck + 1.9, -4.7], [w, GATE.deck + 1.9, 4.7], [GATE.x0 + 1.3, GATE.lower + 2.2, -2.45], [GATE.x0 + 1.3, GATE.lower + 2.2, 2.45]];
   for (const z of [-26.5, -44, 18, 48.5]) list.push([wallX(z) + WALL.inn - .2, WALL.floor + 1.95, z]); [[-66.5, 17], [-73.5, 40.5], [-67, -17], [-57, 5], [-61, 47]].forEach(([x, z]) => list.push([x, groundY(x, z) + 2.3, z]));
   list.forEach((p, i) => { p.push(0, i < 8 ? 0 : S3 + 20 + (i - 8) * .5, 1e9); }); const posts = (kit, from, to) => list.slice(from, to).forEach(([x, y, z], j) => { const i = from + j, h = i < 8 ? 1.7 : 2.3; kit.post(0x4a3626, x, y - h, z, h, .05); kit.post(0x2a211b, x, y - .15, z, .3, .1); }); posts(kit, 0, 8); staging(scene, 'torch-posts', t => t < S3 + 19 ? 0 : 1, k => posts(k, 8, 13));
-  (fires || []).forEach(f => list.push([f.x, snowY(f.x, f.z) + .35, f.z, f.s || 1.6, campFrom(f.ord) + 1.5, 1e9]));   // camp fires: bigger flames, no post
+  (fires || []).forEach(f => list.push([f.x, snowY(f.x, f.z) + .35, f.z, f.s || 1.6, f.t || campFrom(f.ord) + 1.5, 1e9]));   // camp fires: bigger flames, no post
   TYN.fires.forEach(([x, z], i) => list.push([x, snowY(x, z) + 2.3, z, 0, S4 + 3 + (i % 9) * .7, S5 + 5 + (i % 7) * .5]));   // torches where the fence is being built
   BURNING.forEach(b => list.push([b[0], b[1], b[2], b[3], b[4], 1e9, b[5], b[6] || 1]));
   TORCHES = list; const g = new THREE.OctahedronGeometry(.2, 1).scale(1, 2.1, 1), m = new THREE.MeshBasicMaterial({color:0xffffff}); m.color.setRGB(9, 3.6, .75); const im = new THREE.InstancedMesh(g, m, list.length); im.frustumCulled = false; im.name = 'flames'; scene.add(im);

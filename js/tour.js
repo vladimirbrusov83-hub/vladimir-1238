@@ -2,8 +2,9 @@
 'use strict';
 // [from second, camera at the start, looking at, camera at the end, looking at]: the camera drifts from one to the other while the shot lasts
 const TOUR = [
-  [0, [-74, 15, 27], [-10, 7, 0], [-56, 11, 19], [-9, 6, 0]],                              // the leaves swing shut
-  [10, [-146, 19, 28], [-88, -5, 0], [-134, 15, 24], [-80, -3, 0]],                          // the riders stop out of bowshot
+  [0, [64, 13, 6], [34, 1, 0], [50, 13, 5], [8, 5, 0]],                                  // the street behind the gate
+  [8.5, [-74, 15, 27], [-10, 7, 0], [-64, 13, 22], [-9, 6, 0]],                              // the leaves are shut
+  [13, [-146, 19, 28], [-88, -5, 0], [-134, 15, 24], [-80, -3, 0]],                          // the riders stop out of bowshot
   [20, [-126, 13, 23], [-84, -2, 0], [-86, 10, 20], [-55, -1.5, 0]],
   [33, [-99, 9.5, 27], [-40, 2.5, 0], [-92, 8, 23], [-36, 4.5, 0]],                          // the captive before the gate
   [S2, [-112, 22, -22], [-143, -3, -58], [-116, 17, -30], [-144, -2, -60]],
@@ -24,9 +25,11 @@ const TOUR = [
   [S5 + 63, [31, 14, 17], [10, 3, 34], [29, 12, 20], [12, 1, 33]],                         // the fight at the foot of the bank
   [S5 + 78, [10.5, 14, -11], [15, 0, 14], [10, 12, -10], [15, 0, 11]],                       // the wall of shields
   [S6 + 3, [47, 13, 4], [24, 0, 0], [52, 14, 0], [28, 0, 0]],                             // the street
-  [S6 + 14, [-6, 48, 84], [60, 0, -16], [-30, 52, 98], [56, 0, -20]],
-  [S6 + 24, [216, 44, 84], [189, 3, -2], [196, 47, 92], [189, 4, -2]],                      // the cathedral burns
-  [S6 + 37, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14], 8.5],
+  [S6 + 9, [122, 38, -76], [166, 0, -44], [142, 32, -46], [179, 1, -20], 3],                  // the people run to the cathedral
+  [S6 + 19, [146, 33, -36], [184, 1, -9], [159, 18, -22], [187, 1.5, -5]],                  // and shelter inside
+  [S6 + 33, [-6, 48, 84], [60, 0, -16], [-30, 52, 98], [56, 0, -20]],
+  [S6 + 42, [216, 44, 84], [189, 3, -2], [196, 47, 92], [189, 4, -2]],                      // the cathedral burns
+  [S6 + 55, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14], 8.5],
 ];
 const TURN = TOUR.map((s, i) => i ? clamp(Math.hypot(s[1][0] - TOUR[i - 1][3][0], s[1][2] - TOUR[i - 1][3][2]) / 30, 2.4, s[5] || 5) : 0);   // seconds to pass from the shot before
 function tourAt(t, tall, calm, out, low){

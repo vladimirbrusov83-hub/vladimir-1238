@@ -4,7 +4,7 @@
 
 A snowy tabletop model of the Mongol siege of Vladimir, centred on the Golden Gate. Built with three.js 0.128.0; no build step.
 
-Six scenes in about 4 minutes 50 seconds, with falling snow, breath, fire glow, captions, a guided tour, sound and names on tap. In English and Russian.
+Six scenes in about 5 minutes 10 seconds, with falling snow, breath, fire glow, captions, a guided story, sound and names on tap. In English and Russian.
 
 ## Open it
 Live: https://vladimir-1238.vercel.app/
@@ -12,9 +12,9 @@ Live: https://vladimir-1238.vercel.app/
 Or double-click `index.html`. It needs an internet connection for three.js and the fonts.
 
 ## Controls
-Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide. The menu at top left jumps between views. Drag the time bar to any moment, or tap a number from 1 to 6 to jump to a scene. The camera moves with the scenes until you take hold of it; tapping a number hands it back. Tap any place to fly the camera there and see its name (this ends the Tour; press Tour to resume it). Bottom bar: Play/Pause, Rotate, Tour (the camera follows the story by itself; dragging ends it), Speed, Top view (north is up). Sound is the button at top right, off until pressed. The RU/EN button beside it changes the language; the first visit follows the language of the browser, and the choice is remembered.
+Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide. The menu at top left jumps between views. Drag the time bar to any moment, or tap a number from 1 to 6 to jump to a scene. The camera moves with the scenes until you take hold of it; tapping a number hands it back. Tap any place to fly the camera there and see its name (this ends the guided camera; press Play the story to resume it). Bottom bar: Play the story (the camera follows the story by itself; dragging ends it), Play/Pause, Rotate, Speed, Top view (north is up). Sound is the button at top right, off until pressed. The RU/EN button beside it changes the language; the first visit follows the language of the browser, and the choice is remembered.
 
-Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`, `city`, `cathedrals`, `river`, `camp`, `over`, `north`, `volga`, and the scene views `arrival`, `ride`, `works`, `night`, `breach`, `inner`, `street`, `end`) opens on a view, `?t=26` starts at a moment (0 to 290 seconds), `?lang=ru` or `?lang=en` opens in that language, `?fixed` stops quality from stepping down.
+Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`, `city`, `cathedrals`, `river`, `refuge`, `camp`, `over`, `north`, `volga`, and the scene views `arrival`, `ride`, `works`, `night`, `breach`, `inner`, `street`, `end`) opens on a view, `?t=26` starts at a moment (0 to 308 seconds), `?lang=ru` or `?lang=en` opens in that language, `?fixed` stops quality from stepping down.
 
 ## How it is built
 | File | What is in it |
@@ -27,6 +27,8 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 | `js/story.js` | the story clock: scenes, short lines of text, light through the days, what is built when |
 | `js/acts.js` | the crossing, the night fence, the escape to the middle town, the fires |
 | `js/battle.js` | the assault: every fighter picks an opponent, strikes, parries, falls back or falls; worked out once at loading, then looked up by the clock |
+| `js/journeys.js` | joins up everyone's parts, so people and horses walk or ride from one to the next and nobody blinks out |
+| `js/refuge.js` | the townspeople, their run to the Dormition Cathedral, and the cut-away church with its inside |
 | `js/air.js` | falling snow, breath, flames and the light round fires |
 | `js/sound.js` | sound made in the browser from noise and tones, no recordings |
 | `js/tour.js` | camera path of the tour, names shown on tap, where the camera goes on tap |
@@ -43,7 +45,7 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 +x is east, +z is south, 1 unit is 1 metre. Everything that moves is a function of the clock, so any moment can be drawn directly.
 
 ## Phones and slow computers
-Phones get smaller surface photos (0.8 MB instead of 3.7 MB), fewer snowflakes, about 85 fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture runs slowly, on a phone or a computer, quality steps down by itself in up to six steps (resolution, shadows, corner shading, surface detail). The browser remembers the step, and the next visit starts one step better. While paused with nothing moving, nothing is redrawn.
+Phones get smaller surface photos (0.8 MB instead of 3.7 MB), fewer snowflakes, fewer background figures, a lower drawing resolution and a layout of their own when held sideways. If the picture runs slowly, on a phone or a computer, quality steps down by itself in up to six steps (resolution, shadows, corner shading, surface detail). The browser remembers the step, and the next visit starts one step better. While paused with nothing moving, nothing is redrawn.
 
 ## Live site
 https://vladimir-1238.vercel.app/ is updated by every push to `main`. `share.jpg` (1200 x 630) is the picture shown when a link is shared.

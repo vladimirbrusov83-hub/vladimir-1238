@@ -72,6 +72,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .hint{text-wrap:balance;position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 206px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:16px;background:var(--panel);color:var(--mut);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .8s}
 .hint.gone{opacity:0}
 @media (max-width:480px){.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 238px)}.cap{min-height:80px;display:grid;align-content:center}#beat,#why{font-size:15.5px}#bSpeed span{display:none}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:48px}}
+@media (max-width:480px) and (orientation:portrait){.bar{flex-wrap:wrap;width:calc(100% - 24px)}#bTour{flex:1 0 100%;font-size:17px;font-weight:700}.bar button:not(#bTour){flex:1 1 auto}.clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 102px)}.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 288px)}}
 @media (max-width:360px){h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
 /* a phone on its side: caption at the top, time and buttons in one row, so the scene stays in view */
@@ -102,8 +103,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="tag" class="tag" role="status" hidden></div>
 <button id="bLang" class="sound lang" aria-label="Переключить на русский">RU</button>
 <button id="bSound" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-<div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><div id="marks" class="marks" role="group" data-al="Scenes" aria-label="Scenes"></div><input id="time" type="range" min="0" max="262" step="0.05" value="0" data-al="Time" aria-label="Time"></div>
-<div class="bar"><button id="bPlay">Pause</button><button id="bRot" data-t="Rotate" aria-pressed="false">Rotate</button><button id="bTour" data-t="Tour" aria-pressed="false">Tour</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button><button id="bTop" data-t="Top view">Top view</button></div>
+<div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><div id="marks" class="marks" role="group" data-al="Scenes" aria-label="Scenes"></div><input id="time" type="range" min="0" max="308" step="0.05" value="0" data-al="Time" aria-label="Time"></div>
+<div class="bar"><button id="bTour" data-t="Play the story" aria-pressed="false">Play the story</button><button id="bPlay">Pause</button><button id="bRot" data-t="Rotate" aria-pressed="false">Rotate</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button><button id="bTop" data-t="Top view">Top view</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="js/lang.js"></script>
@@ -120,6 +121,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/camp.js"></script>
 <script src="js/acts.js"></script>
 <script src="js/battle.js"></script>
+<script src="js/journeys.js"></script>
+<script src="js/refuge.js"></script>
 <script src="js/crowd.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/air.js"></script>

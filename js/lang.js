@@ -11,6 +11,9 @@ const RU = {
   'The army arrives':'Войско подходит', 'Camp, and the ride to Suzdal':'Стан и поход на Суздаль', 'Stone throwers go up':'Ставят камнемёты', 'A fence around the city':'Тын вокруг города', 'The assault':'Приступ', 'The New Town falls':'Новый город взят',
   'Tuesday 2 February':'Вторник, 2 февраля', '3 to 5 February':'3–5 февраля', 'Saturday 6 February':'Суббота, 6 февраля', 'Saturday 6 February, night':'Суббота, 6 февраля, ночь', 'Sunday 7 February, dawn':'Воскресенье, 7 февраля, рассвет', 'Sunday 7 February, before midday':'Воскресенье, 7 февраля, до полудня',
   // captions
+  'Play the story':'Смотреть', 'Shelter in the cathedral':'Укрытие в соборе',
+  'The people run to the Dormition Cathedral':'Люди бегут в Успенский собор', 'It is the largest stone church in the city, behind two more walls.':'Это самый большой каменный храм города, за двумя рядами стен.',
+  'The bishop, the princess and many others shut themselves in':'Епископ, княгиня и многие другие затворяются в соборе', 'They pray inside. Here the north wall is cut away so you can see them.':'Внутри молятся. Северная стена здесь убрана, чтобы их было видно.',
   'The Mongol army comes up to the Golden Gate':'Монгольское войско подходит к Золотым воротам', 'The city of the grand prince shuts itself in.':'Стольный город великого князя затворяется.',
   'They ask: is Grand Prince Yuri in the city?':'Они спрашивают: в городе ли великий князь Юрий?', 'He is away, gathering an army. His sons Vsevolod and Mstislav hold Vladimir.':'Он уехал собирать войско. Город держат его сыновья Всеволод и Мстислав.',
   'Both sides loose arrows':'Обе стороны пускают стрелы', 'The people of the city refuse to open, and shoot first.':'Владимирцы не открывают ворота и стреляют первыми.',
