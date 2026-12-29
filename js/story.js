@@ -1,7 +1,8 @@
 // The story clock: 0 to END seconds, six scenes. Who is on stage when, what has been built by then, and what light it stands in.
 // Nothing here remembers anything: ask for any second and you get the same picture, forwards or backwards.
 'use strict';
-const S1 = 0, S2 = 46, S3 = 88, S4 = 122, S5 = 154, S6 = 240, END = 308;
+const S1 = 0, S2 = 46, S3 = 88, S4 = 122, S5 = 154, S6 = 240, END = 376;
+const CHURCH = {go:S6 + 25.5, leave:S6 + 32, fire:S6 + 108};   // the attackers set out for the cathedral, the last defenders give up the street, the timber is lit
 const SCENES = [
   {t:S1, name:'The army arrives', date:'Tuesday 2 February', view:'arrival'},
   {t:S2, name:'Camp, and the ride to Suzdal', date:'3 to 5 February', view:'ride'},
@@ -39,8 +40,11 @@ const BEATS = [
   [S6 + 9.5, 'The people run to the Dormition Cathedral', 'It is the largest stone church in the city, behind two more walls.'],
   [S6 + 20.5, 'The bishop, the princess and many others shut themselves in', 'They pray inside. Here the north wall is cut away so you can see them.'],
   [S6 + 33.5, 'Before midday the New Town is taken', 'It is set on fire. The dead and wounded of both sides lie where they fell.'],
-  [S6 + 44.5, 'The Dormition Cathedral is set on fire', 'Timber is piled against its walls. Many who sheltered inside die.'],
-  [S6 + 58, 'The Golden Gate still stands today', 'Its white stone walls were finished in 1164.'],
+  [S6 + 42, 'The Mongols break into the middle town', 'They follow the princes’ men through the Trade Gate.'],
+  [S6 + 67, 'They surround the Dormition Cathedral', 'Its doors are shut, with the bishop, the princess and many others inside.'],
+  [S6 + 79, 'They drag timber to the church', 'The chronicle says it was piled around the walls and inside.'],
+  [CHURCH.fire - .5, 'The Dormition Cathedral is set on fire', 'Timber is piled against its walls. Many who sheltered inside die.'],
+  [S6 + 127, 'The Golden Gate still stands today', 'Its white stone walls were finished in 1164.'],
 ];
 const beatAt = t => { let b = BEATS[0]; for (const q of BEATS) if (t >= q[0]) b = q; return b; };
 const sceneAt = t => { let k = 0; SCENES.forEach((s, i) => { if (t >= s.t) k = i; }); return k; };

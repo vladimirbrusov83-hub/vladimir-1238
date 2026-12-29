@@ -40,6 +40,9 @@ const RU = {
   'The princes fall back to the middle town':'Князья отходят в Печерний город', 'Their men hold the street so that others can get away.':'Дружина держит улицу, чтобы другие успели уйти.',
   'Before midday the New Town is taken':'До полудня Новый город взят', 'It is set on fire. The dead and wounded of both sides lie where they fell.':'Его поджигают. Убитые и раненые с обеих сторон лежат там, где упали.',
   'The Dormition Cathedral is set on fire':'Успенский собор подожжён', 'Timber is piled against its walls. Many who sheltered inside die.':'К стенам наволокли брёвен. Многие, кто укрылся внутри, гибнут.',
+  'The Mongols break into the middle town':'Монголы врываются в Печерний город', 'They follow the princes’ men through the Trade Gate.':'Они идут по пятам за дружиной через Торговые ворота.',
+  'They surround the Dormition Cathedral':'Они окружают Успенский собор', 'Its doors are shut, with the bishop, the princess and many others inside.':'Двери закрыты, внутри епископ, княгиня и многие другие.',
+  'They drag timber to the church':'К храму тащат лес', 'The chronicle says it was piled around the walls and inside.':'По летописи, его наволокли вокруг стен и внутрь.', 'Timber for the cathedral':'Брёвна у собора',
   'The Golden Gate still stands today':'Золотые ворота стоят и сегодня', 'Its white stone walls were finished in 1164.':'Их белокаменные стены закончили в 1164 году.',
   // views
   'The Golden Gate':'Золотые ворота', 'Stone thrower':'Камнемёт', 'Log wall and ditch':'Стена и ров', 'Gate close up':'Ворота вблизи', 'Behind the wall':'За стеной', 'The whole city':'Весь город', 'The cathedrals':'Соборы', 'The breach':'Пролом', 'Inside the breach':'За проломом', 'The street fight':'Бой на улице', 'The camp':'Стан', 'Camp to city':'От стана к городу', 'Orinin Gate attack':'Приступ у Орининых ворот', 'Volga Gate attack':'Приступ у Волжских ворот', 'From the Klyazma':'С Клязьмы',

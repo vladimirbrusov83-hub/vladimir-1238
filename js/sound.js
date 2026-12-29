@@ -2,10 +2,10 @@
 'use strict';
 // steady layers: how loud each one is at each moment of the story
 const BEDS = {
-  wind: curve([[0, .5], [46, .6], [56, .85], [88, .55], [122, .7], [150, .6], [156, .4], [S6, .45], [S6 + 44, .85], [END, 1]]),
+  wind: curve([[0, .5], [46, .6], [56, .85], [88, .55], [122, .7], [150, .6], [156, .4], [S6, .45], [S6 + 112, .85], [END, 1]]),
   camp: curve([[0, 0], [S2 + 8, 0], [S2 + 16, .8], [S3, .6], [S4 + 4, 1], [S5 - 2, .9], [S5 + 6, .3], [S6, .25], [S6 + 12, 0], [END, 0]]),
-  burn: curve([[0, 0], [S6, 0], [S6 + 10, 1], [S6 + 42, .7], [S6 + 50, .8], [END, .35]]),
-  crowd: curve([[0, .35], [9, .5], [20, .15], [32, .2], [46, .3], [52, .4], [88, .45], [118, .35], [124, .15], [S5 - 1, .15], [S5 + 6, .6], [S5 + 26, .95], [S5 + 50, 1], [S6 + 12, 1], [S6 + 21, .4], [S6 + 26, 0], [END, 0]]),
+  burn: curve([[0, 0], [S6, 0], [S6 + 10, 1], [S6 + 42, .7], [CHURCH.fire, .7], [CHURCH.fire + 10, 1], [END, .35]]),
+  crowd: curve([[0, .35], [9, .5], [20, .15], [32, .2], [46, .3], [52, .4], [88, .45], [118, .35], [124, .15], [S5 - 1, .15], [S5 + 6, .6], [S5 + 26, .95], [S5 + 50, 1], [S6 + 12, 1], [S6 + 21, .4], [S6 + 26, 0], [S6 + 36, .1], [S6 + 48, .45], [S6 + 100, .4], [CHURCH.fire + 8, .15], [END, 0]]),
   hooves: curve([[0, .5], [10, .5], [11.5, 0], [21, 0], [22, .3], [33, .3], [35, .22], [44, .22], [46, 0], [S2 + 5.4, 0], [S2 + 6, 1], [S2 + 15, .9], [S2 + 19, 0], [S2 + 21, 0], [S2 + 22.5, .9], [S2 + 33, .8], [S2 + 35, 0], [END, 0]]),
 };
 const BED_AT = {camp:[-140, -40], hooves:t => t < 46 ? [-90, 0] : [-98, -70], crowd:t => t < 46 ? [-60, 0] : t < 154 ? [-80, 0] : t < S6 ? [0, 33] : [28, 6], burn:t => t < S6 + 42 ? [75, -40] : [189, -3]};
@@ -18,6 +18,7 @@ function soundList(){ const E = [], r = rng(4711); E.push([4.1, 'creak', -8, 0, 
   for (const M of ENGINES) for (const S of M.shots) E.push([S.t0 - .75, 'creak', M.x, M.z, .8], [S.t0, 'fling', M.x, M.z, .9], [S.hit, 'crash', S.p1[0], S.p1[2], 1]);
   for (let t = S5 + 8; t < S5 + 26; t += r.r(.4, 1)) E.push([t, 'stake', -30, 35, r.r(.3, .6)]);
   for (let t = S5 + 4; t < S6 + 6; t += r.r(.3, 1.1)) E.push([t, 'arrow', -20, r.r(-50, 50), r.r(.15, .4)]);
+  for (const q of TIMBER) if (q.put) E.push([q.put - .1, 'stake', q.to.x, q.to.z, q.r > .17 ? .6 : .35]);   // timber thrown down by the church
   // every blow of the battle that can be told apart: iron on iron, or on a wooden shield
   for (const G of [BREACH, GATE_N, GATE_S]) { const B = []; for (const a of G.A) for (const e of a.ev) if (e[1] !== 'parry' && e[1] !== 'reel') B.push([e[0] + .42, a, e[0]]); B.sort((p, q) => p[0] - q[0]); let last = -9; for (const [t, a, t0] of B) { if (t - last < .11) continue; last = t; const i = clamp((t0 - G.t0) / REC, 0, a.X.length - 1) | 0; E.push([t, r() < .55 ? 'clash' : 'knock', a.X[i], a.Z[i], r.r(.18, .5)]); } }
   return E.sort((a, b) => a[0] - b[0]); }

@@ -29,12 +29,13 @@ function makeFires(scene){
     if (p[3] < 1) { Q.push({p, x:p[0], y:p[1] + 1, z:p[2], s:15, k:0, seed:S, a:.42}); return; }   // beyond the middle wall: only a glow under the smoke
     Q.push({p, x:p[0], y:p[1] + 1.5, z:p[2], s:14, k:0, seed:S, a:.62}); for (let j = 0; j < 9; j++) { const a = r() * TAU, d = Math.sqrt(r()) * 2.3, s = r.r(1.5, 2.9) * (1 - d * .13) * p[7]; Q.push({p, x:p[0] + Math.cos(a) * d, y:p[1] - .5 + s * .6, z:p[2] + Math.sin(a) * d, s, k:1, seed:r(), a:1, wait:j * .5}); }
     for (let j = 0; j < 9; j++) Q.push({p, x:p[0] + r.r(-1.5, 1.5), y:p[1], z:p[2] + r.r(-1.5, 1.5), s:.16, k:2, seed:r(), a:1}); });
+  TORCH_MEN.forEach((m, i) => { const p = [0, 0, 0, 0, m.t0, 1e9]; Q.push({p, m, x:0, y:-60, z:0, s:3.4, k:0, seed:r(), a:.5}, {p, m, x:0, y:-60, z:0, s:.8, k:1, seed:r(), a:1}); });   // torches carried in the hand
   const N = Q.length, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv; const A = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); B.setUsage(THREE.DynamicDrawUsage);
-  Q.forEach((f, i) => { A.array.set([f.x, f.y, f.z, f.s], i * 4); B.array.set([f.k, f.seed, 0], i * 3); }); g.setAttribute('iP', A); g.setAttribute('iK', B);
+  A.setUsage(THREE.DynamicDrawUsage); Q.forEach((f, i) => { A.array.set([f.x, f.y, f.z, f.s], i * 4); B.array.set([f.k, f.seed, 0], i * 3); }); g.setAttribute('iP', A); g.setAttribute('iK', B);
   const m = new THREE.ShaderMaterial({transparent:true, depthWrite:false, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor, uniforms:{t:{value:0}, dark:{value:0}},
     vertexShader:`attribute vec4 iP; attribute vec3 iK; uniform float t; varying vec2 vU; varying vec3 vK; varying float vL; void main(){ vU = uv; vK = iK; vec3 c = iP.xyz; vL = 1.; float s = iP.w;
         if (iK.x > 1.5) { float u = fract(t * (.16 + iK.y * .12) + iK.y * 9.); vL = (1. - u) * smoothstep(0., .1, u); c += vec3(sin(u * 9. + iK.y * 30.) * .8 + u * 2., u * 13., -u * u * 9.); }
-        vec4 p = viewMatrix * vec4(c, 1.); vec2 q = position.xy; if (iK.x > .5 && iK.x < 1.5) { vec3 up = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); vec2 U = normalize(up.xy + vec2(0., 1e-4)); q = vec2(U.y, -U.x) * position.x * .8 + U * position.y * 1.5; p.z += 2.4; } else if (iK.x < .5) p.z += 1.2;
+        vec4 p = viewMatrix * vec4(c, 1.); vec2 q = position.xy; if (iK.x > .5 && iK.x < 1.5) { vec3 up = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); vec2 U = normalize(up.xy + vec2(0., 1e-4)); q = vec2(U.y, -U.x) * position.x * .8 + U * position.y * 1.5; if (iP.w < 1.) p.xyz *= 1. - .5 / length(p.xyz); else p.z += 2.4; } else if (iK.x < .5) { if (abs(iP.w - 3.4) < .01) p.xyz *= 1. - 1.2 / length(p.xyz); else p.z += 1.2; }
         p.xy += q * s; gl_Position = iK.z > .003 ? projectionMatrix * p : vec4(2., 2., 2., 1.); }`,
     fragmentShader:`varying vec2 vU; varying vec3 vK; varying float vL; uniform float t, dark; ${NOISE_GLSL} void main(){ vec2 p = vU - .5; vec3 c; float solid = 0.;
         if (vK.x < .5) { float d = length(p) * 2., f = .9 + .1 * sin(t * 9. + vK.y * 40.) * sin(t * 5.3 + vK.y * 17.); c = vec3(1., .36, .09) * pow(max(0., 1. - d), 2.4) * f * mix(.22, 1.15, dark); }
@@ -42,7 +43,7 @@ function makeFires(scene){
         else c = vec3(4., 1.5, .3) * smoothstep(1., .2, length(p) * 2.) * vL;
         gl_FragColor = vec4(c * vK.z, solid * vK.z); }`});   // flames cover what is behind them, light only adds to it
   const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 7; o.name = 'fires'; scene.add(o);
-  return {o, update(t, dark){ m.uniforms.t.value = t; m.uniforms.dark.value = dark; Q.forEach((f, i) => { B.array[i * 3 + 2] = t < f.p[4] || t > f.p[5] ? 0 : f.a * (f.p[6] ? sstep(0, 5, t - f.p[4] - (f.wait || 0)) : Math.min(1, t - f.p[4])); }); B.needsUpdate = true; }};
+  return {o, update(t, dark){ m.uniforms.t.value = t; m.uniforms.dark.value = dark; let moved = false; Q.forEach((f, i) => { if (f.m && t >= f.p[4]) { const q = torchFlame(f.m, t); if (q) { A.array.set([q[0], q[1] + (f.k ? .3 : .1), q[2]], i * 4); moved = true; } } B.array[i * 3 + 2] = t < f.p[4] || t > f.p[5] ? 0 : f.a * (f.p[6] ? sstep(0, 5, t - f.p[4] - (f.wait || 0)) : Math.min(1, t - f.p[4])); }); B.needsUpdate = true; if (moved) A.needsUpdate = true; }};
 }
 
 // ---------- breath: only for people and horses near the camera ----------

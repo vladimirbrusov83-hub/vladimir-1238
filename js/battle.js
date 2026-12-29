@@ -19,7 +19,7 @@ class Arena {
   run(){ const n = Math.ceil((END - this.t0) / STEP); for (let i = 0; i <= n; i++) { const t = this.t0 + i * STEP; if (i % 2 === 0) this.write(); this.step(t); } this.write(); return this; }
   write(){ for (const a of this.A) if (a.up || a.X.length === 0) { a.X.push(a.x); a.Z.push(a.z); a.W.push(a.yaw); a.D.push(a.d); a.C.push(a.c || 'ready'); } }
   step(t){ const L = this.A.filter(a => a.up), r = this.r; for (const a of L) a.y = this.H(a.x, a.z);
-    for (const a of L) { if (!a.up) continue; if (a.hit && t >= a.hit.t) this.land(a, t); if (this.danger) { const p = this.danger(a, t); if (p && r() < p * STEP) { this.fell(a, t); continue; } }
+    for (const a of L) { if (!a.up) continue; if (a.hit && t >= a.hit.t) this.land(a, t); if (this.danger && t < S6 + 68) { const p = this.danger(a, t); if (p && r() < p * STEP) { this.fell(a, t); continue; } }
       const P = this.post(a, t); let foe = null, fd = 1e9; if (!(P && P.flee) && t >= a.go && !(this.calm && t > this.calm)) for (const e of L) { if (e.side === a.side || !e.up || t < e.go && !e.posts) continue; const d = Math.hypot(e.x - a.x, e.z - a.z); if (d < fd && d < a.sight && Math.abs(e.y - a.y) < 2 && (!this.sees || this.sees(a, e, d))) { fd = d; foe = e; } }
       let tx = a.x, tz = a.z, v = 0, face = null; const still = t < a.busy;
       if (foe && fd <= a.reach) { face = foe; if (!still && t >= a.next && !a.hit) this.strike(a, foe, t); if (fd < a.reach - .75) { tx = 2 * a.x - foe.x; tz = 2 * a.z - foe.z; v = .7; } }

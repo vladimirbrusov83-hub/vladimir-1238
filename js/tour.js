@@ -28,8 +28,14 @@ const TOUR = [
   [S6 + 9, [122, 38, -76], [166, 0, -44], [142, 32, -46], [179, 1, -20], 3],                  // the people run to the cathedral
   [S6 + 19, [146, 33, -36], [184, 1, -9], [159, 18, -22], [187, 1.5, -5]],                  // and shelter inside
   [S6 + 33, [-6, 48, 84], [60, 0, -16], [-30, 52, 98], [56, 0, -20]],
-  [S6 + 42, [216, 44, 84], [189, 3, -2], [196, 47, 92], [189, 4, -2]],                      // the cathedral burns
-  [S6 + 55, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14], 8.5],
+  [S6 + 41, [84, 20, -52], [101, -2, -22], [118, 21, -76], [134, -2, -46]],                  // the attackers follow through the Trade Gate
+  [S6 + 56, [134, 24, -84], [147, -4, -57], [160, 28, -72], [176, -5, -44], 3],              // into the yard of the cathedral
+  [S6 + 68, [148, 22, -10], [172, -5, -21], [150, 19, -12], [173, -6, -20], 3.5],            // timber from the stack to the walls
+  [S6 + 84, [155, 19, -31], [173, -6, -14], [153, 21, -27], [172, -6, -11], 3],
+  [S6 + 95, [159, 21, -17], [171, -5, 3], [157, 22, -19], [171, -5, 1], 3],                  // and round the west front
+  [CHURCH.fire - 3, [153, 17, -20], [176, -6, -18], [149, 20, -25], [177, -5, -16], 3],      // the torches
+  [CHURCH.fire + 8, [142, 31, -50], [179, -4, -12], [130, 42, -62], [183, -3, -8], 4],       // the cathedral burns
+  [S6 + 124, [-120, 54, 104], [44, 0, -20], [-168, 66, 122], [30, 2, -14], 8.5],
 ];
 const TURN = TOUR.map((s, i) => i ? clamp(Math.hypot(s[1][0] - TOUR[i - 1][3][0], s[1][2] - TOUR[i - 1][3][2]) / 30, 2.4, s[5] || 5) : 0);   // seconds to pass from the shot before
 function tourAt(t, tall, calm, out, low){
@@ -41,7 +47,7 @@ function tourAt(t, tall, calm, out, low){
   out.pos.set(...p); out.tgt.set(...q); return out; }
 
 // ---------- names. A line from the eye is walked forward until it meets a building, a person or the ground ----------
-const PEOPLE = {noyan:'Möngke, grandson of Genghis Khan', prince:'Princes Vsevolod and Mstislav', captive:'Prince Vladimir, held captive', standard:'Mongol standard bearer', guard:'Warriors of the princes', sword:'Warriors of the princes', townBow:'Town archers', townSpear:'Townsmen under arms', townAxe:'Townsmen under arms', townHands:'Townspeople', woman:'Townspeople', priest:'Clergy', labour:'Labourers of the besiegers', camper:'People of the camp', pony:'Spare horses'};
+const PEOPLE = {noyan:'Möngke, grandson of Genghis Khan', prince:'Princes Vsevolod and Mstislav', captive:'Prince Vladimir, held captive', hauler:'Armoured Mongol warriors', torchman:'Armoured Mongol warriors', standard:'Mongol standard bearer', guard:'Warriors of the princes', sword:'Warriors of the princes', townBow:'Town archers', townSpear:'Townsmen under arms', townAxe:'Townsmen under arms', townHands:'Townspeople', woman:'Townspeople', priest:'Clergy', labour:'Labourers of the besiegers', camper:'People of the camp', pony:'Spare horses'};
 const NEAR = {'The Golden Gate':46, 'The breach in the log wall':34, 'The log wall':34, 'The earth rampart':38, 'The ditch':40, 'The filled ditch':36, 'The Klyazma, frozen':60, 'The Lybed, frozen':50, 'Log houses':32, 'Tent of Batu Khan':32};   // how close the camera comes when one of these is tapped; churches 60, people 22
 function makeNamer(sets, camera, height){
   const V = []; const add = (name, x, z, r, y0, y1, a, b) => V.push({name, x, z, r, y0, y1, a:a || 0, b:b || 1e9});

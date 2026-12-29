@@ -14,7 +14,7 @@ Or double-click `index.html`. It needs an internet connection for three.js and t
 ## Controls
 Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide. The menu at top left jumps between views. Drag the time bar to any moment, or tap a number from 1 to 6 to jump to a scene. The camera moves with the scenes until you take hold of it; tapping a number hands it back. Tap any place to fly the camera there and see its name (this ends the guided camera; press Play the story to resume it). Bottom bar: Play the story (the camera follows the story by itself; dragging ends it), Play/Pause, Rotate, Speed, Top view (north is up). Sound is the button at top right, off until pressed. The RU/EN button beside it changes the language; the first visit follows the language of the browser, and the choice is remembered.
 
-Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`, `city`, `cathedrals`, `river`, `refuge`, `camp`, `over`, `north`, `volga`, and the scene views `arrival`, `ride`, `works`, `night`, `breach`, `inner`, `street`, `end`) opens on a view, `?t=26` starts at a moment (0 to 308 seconds), `?lang=ru` or `?lang=en` opens in that language, `?fixed` stops quality from stepping down.
+Handy address endings: `?plain` turns the film look off, `?view=gate` (also `hero`, `engine`, `wall`, `town`, `city`, `cathedrals`, `river`, `refuge`, `timber`, `camp`, `over`, `north`, `volga`, and the scene views `arrival`, `ride`, `works`, `night`, `breach`, `inner`, `street`, `end`) opens on a view, `?t=26` starts at a moment (0 to 376 seconds), `?lang=ru` or `?lang=en` opens in that language, `?fixed` stops quality from stepping down.
 
 ## How it is built
 | File | What is in it |
@@ -29,6 +29,7 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 | `js/battle.js` | the assault: every fighter picks an opponent, strikes, parries, falls back or falls; worked out once at loading, then looked up by the clock |
 | `js/journeys.js` | joins up everyone's parts, so people and horses walk or ride from one to the next and nobody blinks out |
 | `js/refuge.js` | the townspeople, their run to the Dormition Cathedral, and the cut-away church with its inside |
+| `js/burning.js` | the end of the cathedral: who follows into the middle town, who carries which log where, the torches |
 | `js/air.js` | falling snow, breath, flames and the light round fires |
 | `js/sound.js` | sound made in the browser from noise and tones, no recordings |
 | `js/tour.js` | camera path of the tour, names shown on tap, where the camera goes on tap |
