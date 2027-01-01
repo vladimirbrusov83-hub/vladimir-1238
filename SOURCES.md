@@ -79,7 +79,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - The people in the streets, the clergy and worshippers outside the Dormition, and all clothing of townspeople.
 - **The way to the cathedral:** who runs there, when, by which streets and doors, and how the crowd stands inside. The cut-away north wall is a device of this model. The altar screen, icons and candles are invented.
 - **What the besiegers do between the recorded events:** fires for the foot soldiers, riders on the frozen rivers, the column turning back within sight of the city (Suzdal itself is about 30 km away), the captive prince held in the camp, and the cavalry drawn up before the gate at the end.
-- **Numbers:** about 480 people in the city, 450 outside and 150 horses stand in for far larger, uncertain figures.
+- **Numbers:** about 480 people in the city, 600 outside and 200 horses stand in for far larger, uncertain figures.
 - **Distances in the city** are squeezed to about a third, and more in the far east, while buildings keep full size. So the churches look closer together than they were.
 - Heights without a source: the Dormition, the Nativity, St George, the Princess's Convent, the market church, the citadel wall and the river bluff (26 m here).
 - The Church of the Saviour's size and look: nothing of its walls survives, so it copies St George.
@@ -106,3 +106,18 @@ All free of copyright (CC0), used for grain and relief only; the colours are our
 - Ice: [Ice 003](https://ambientcg.com/view?id=Ice003), ambientCG
 - Timber: [Rough Wood](https://polyhaven.com/a/rough_wood), Poly Haven
 - Stone and worn earth: [Rock 08](https://polyhaven.com/a/rock_08), Poly Haven
+
+## Explore (js/explore-data.js)
+- "How Vladimir fell": order, days and gates from [C]; walls and gates placed from [V]. Exact positions of the Mongol groups are our reconstruction, and the card says so.
+- "Beside the gate, not through it": the crossing place from [C], *primet* from [C] and [P], sizes of bank and ditch from [V]. Why they crossed there is our reading, not in the chronicle; the card says so.
+- The Golden Gate today: later corner towers and the risen ground from [V]. The rebuilt church on top and the restoration since 2023 come from Russian Wikipedia only: https://ru.wikipedia.org/wiki/Золотые_ворота_(Владимир)
+- Dormition Cathedral: size, older core and additions after the fire of 1185 from [R]; the fire of 1238 from [C].
+- The text under the chronicle picture was read from the picture itself and translated by us.
+
+**Pictures** (all made smaller; the small square ones in the list are cut from the same files)
+- gate-2017.jpg: Olga Cherepkova, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Владимир_-_Золотые_ворота.jpg
+- gate-2026.jpg: Artyom Svetlov, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Golden_Gate_2026-03_1774784122.JPG
+- rampart-2013.jpg: Vadim Indeikin, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Золотые_ворота_и_Козлов_вал._Владимир._Август_2013_-_panoramio.jpg
+- dormition-1911.jpg: S. M. Prokudin-Gorskii, Library of Congress, https://www.loc.gov/item/2018681195/
+- dormition-2011.jpg: Yulia K, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Успенский_собор,_Владимир.jpg
+- chronicle.jpg: Illustrated Chronicle of Ivan the Terrible, 16th century, public domain, https://commons.wikimedia.org/wiki/File:Mongols_vladimir.jpg

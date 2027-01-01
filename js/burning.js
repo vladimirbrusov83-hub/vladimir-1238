@@ -22,7 +22,7 @@ function stormTheChurch(first, groups){
   // ----- the defenders who got away do not stop: through the middle town to the Ivan Gate -----
   const east = trail(STREETS[0].pts), sOf = x => { let s = 0; while (east.pos(s)[0] < x) s += .5; return s; }, S1 = sOf(280); let k = 0;
   const leave = (f, t) => { const p = pos(f, t), s = S1 - Math.floor(k / 2) * 1.9, side = k % 2 ? 1.2 : -1.2, e = east.at(s, side, 1), W = [[p.x, p.z]]; k++; for (const g of [[136.3, -48.8], [147.7, -51.2], [160, -58.5]]) if (g[0] > p.x + 2) { if (g[0] < 137) W.push(...STREETS[0].pts.filter(q => q[0] > p.x + 2 && q[0] < 130).map(q => [q[0], q[1] + side * .7])); W.push([g[0], g[1] + side * .5]); } for (let q = sOf(Math.max(p.x, 172) + 3); q < s - 1; q += 6) { const a = east.at(q, side, 1); W.push([a.x, a.z]); } W.push([e.x, e.z]);
-    cut(f, t); const b = run(f, W, t, 4.1); rest(f, b, e.x, e.z, e.yaw + PI, f.kind === 'sword' || f.kind === 'townAxe' || f.kind === 'prince' ? 'sword' : 'spear'); };
+    cut(f, t); const b = run(f, W, t, 4.1); f.acts[f.acts.length - 1].go = true; rest(f, b, e.x, e.z, e.yaw + PI, f.kind === 'sword' || f.kind === 'townAxe' || f.kind === 'prince' ? 'sword' : 'spear'); };
   const fled = BREACH.A.filter(a => a.side === 'def' && a.up && !a.deck).map(a => a.f).concat(first.slice(0, 5)).map(f => [f, pos(f, CHURCH.leave)]).filter(q => q[1].x > 40).sort((a, b) => b[1].x - a[1].x); fled.forEach(([f]) => leave(f, CHURCH.leave));
   G('battle').filter(f => !f.fighter).forEach((f, i) => leave(f, CHURCH.leave + 11 + i * .12));
   // the last watchmen on the walls above the way are shot down as the attackers come through

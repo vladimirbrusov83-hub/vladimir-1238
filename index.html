@@ -71,10 +71,32 @@ h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .hint{text-wrap:balance;position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 206px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:16px;background:var(--panel);color:var(--mut);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .8s}
 .hint.gone{opacity:0}
+.xbtn{position:fixed;right:calc(max(16px,env(safe-area-inset-right)) + 52px);top:max(14px,env(safe-area-inset-top));height:44px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;z-index:5}
+.xbtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
+.xbtn[hidden],.xlist[hidden],.xcard[hidden],.xopen .cap,.xopen .hint,.xopen .tag{display:none}
+.xlist,.xcard{position:fixed;overflow-y:auto;overscroll-behavior:contain;border-radius:14px;background:#1a202d;border:1px solid var(--line);box-shadow:0 10px 30px #0008;z-index:6}
+.xlist{right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 104px);width:310px;max-height:calc(100dvh - 134px);padding:12px 8px 10px}
+.xhead{display:flex;align-items:center;justify-content:space-between;padding:0 2px 0 8px}.xhead h2{font:600 22px/1.1 Alegreya,Georgia,serif;margin:0}.xhead .xclose{position:static;float:none;margin:0}
+.xlist h3{margin:10px 8px 2px;font-size:15px;font-weight:700;color:var(--mut)}
+.xitem{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;line-height:1.2;text-align:left;cursor:pointer}.xitem:hover{background:#ffffff14}
+.xitem img,.xicon{flex:none;width:48px;height:48px;border-radius:9px;object-fit:cover}.xicon{display:grid;place-items:center;background:#8e2614;font-size:20px}
+.xitem b,.xitem b+span{display:block}.xitem b+span{color:var(--mut);font-size:15px}
+.xcard{right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 104px);width:350px;max-height:calc(100dvh - 134px);padding:18px 20px 0;font-size:17px}
+.xcard h2{font:600 24px/1.1 Alegreya,Georgia,serif;margin:0 44px 0 0;min-height:38px}.xcard h2:focus{outline:none}.xcard p{margin:10px 0 0}.xcard .xrole{margin-top:4px;color:var(--mut)}
+.xclose{position:sticky;top:0;float:right;width:44px;height:44px;margin:-8px -10px 0 0;border:1px solid var(--line);border-radius:10px;background:#2a3140;color:var(--ink);font:inherit;font-size:26px;line-height:1;cursor:pointer;z-index:1}
+.xcard figure{position:relative;margin:12px 0 0}.xcard img{display:block;width:100%;height:auto;border-radius:8px}.xcard figcaption{position:absolute;left:6px;bottom:6px;padding:2px 9px 3px;border-radius:8px;background:#151a24e6;font-size:14px;font-weight:700}
+.xcard .xsay{font-weight:700;min-height:5.6em}.xsteps{display:flex;align-items:center;gap:12px;margin-top:8px}.xsteps span{color:var(--mut)}
+.xsteps button,.xfoot button{min-width:60px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#2a3140;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}.xsteps .xnext{background:var(--acc);border-color:var(--acc);color:#1c1508}.xsteps button[aria-disabled=true]{opacity:.4;cursor:default}
+.xcard .xkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut)}.xkey i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:4px;vertical-align:-2px}.xkey .red{background:#cc3a22}.xkey .blue{background:#2466d6}.xkey .pale{background:#fff3d6}.xkey .dash{width:26px;background:repeating-linear-gradient(90deg,#d5d8de 0 7px,transparent 7px 10px)}
+.xcard .xnote,.xcard .xsource{font-size:14px;color:var(--mut)}.xcard a{color:var(--ink)}
+.xfoot{position:sticky;bottom:0;display:flex;justify-content:space-between;gap:10px;margin:14px -20px 0;padding:8px 20px 10px;background:#1a202d;border-top:1px solid var(--line)}
+.xname{position:fixed;left:0;top:0;padding:2px 9px 3px;border-radius:8px;border:1px solid;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2}.xname.red{background:#8e2614f2;border-color:#ff9d86}.xname.blue{background:#164494f2;border-color:#9cc3ff}.xname.pale{background:#f6e8c4f2;color:#241c0c;border-color:#5a4a2a}
+.xname.stem::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:16px;margin-left:-1px;background:#fff3d6;box-shadow:0 0 3px #000}
 @media (max-width:480px){.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 238px)}.cap{min-height:80px;display:grid;align-content:center}#beat,#why{font-size:15.5px}#bSpeed span{display:none}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:48px}}
 @media (max-width:480px) and (orientation:portrait){.bar{flex-wrap:wrap;width:calc(100% - 24px)}#bTour{flex:1 0 100%;font-size:17px;font-weight:700}.bar button:not(#bTour){flex:1 1 auto}.clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 102px)}.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 288px)}}
 @media (max-width:360px){h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
+@media (max-width:640px) and (orientation:portrait){.xbtn{right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 104px)}.xlist,.xcard{left:0;right:0;top:auto;bottom:0;width:auto;max-height:54dvh;border-radius:16px 16px 0 0;z-index:8}.xlist{max-height:70dvh;padding-bottom:max(10px,env(safe-area-inset-bottom))}.xfoot{padding-bottom:max(10px,env(safe-area-inset-bottom))}.xcard .xsay{min-height:4.2em}.xname{font-size:13px;padding:1px 7px 2px}}
 /* a phone on its side: caption at the top, time and buttons in one row, so the scene stays in view */
 @media (max-height:480px) and (orientation:landscape){
 .top p{font-size:13px}h1{font-size:18px;white-space:nowrap}.top>div{padding:0}.top{gap:10px}
@@ -85,6 +107,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .marks{height:34px}.marks button{height:34px;width:34px;margin-left:-17px;font-size:16px}#time{height:24px}
 .bar{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;bottom:max(16px,env(safe-area-inset-bottom));gap:5px;max-width:360px}
 .bar button{padding:0 11px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:44px}#bSpeed span{display:none}
+.xbtn{right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 52px)}.xlist,.xcard{top:8px;max-height:calc(100dvh - 16px);z-index:8}.xcard{width:320px;padding-top:12px;font-size:16px}.xcard .xsay{min-height:0}.xlist:not([hidden])~.bar,.xcard:not([hidden])~.bar{visibility:hidden}
 .hud:has(#chips:not([hidden])){z-index:7}.hint{bottom:90px}
 }
 </style>
@@ -102,6 +125,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <p id="hint" class="hint" data-t="Tap a place to go there. Drag to turn, pinch or scroll to zoom">Tap a place to go there. Drag to turn, pinch or scroll to zoom</p>
 <div id="tag" class="tag" role="status" hidden></div>
 <button id="bLang" class="sound lang" aria-label="Переключить на русский">RU</button>
+<button id="bExplore" class="xbtn" aria-pressed="false" hidden>Explore</button>
+<div id="xpins" aria-hidden="true"></div>
+<nav id="xlist" class="xlist" aria-label="Explore" hidden></nav>
+<section id="xcard" class="xcard" role="dialog" aria-labelledby="xtitle" hidden></section>
 <button id="bSound" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><div id="marks" class="marks" role="group" data-al="Scenes" aria-label="Scenes"></div><input id="time" type="range" min="0" max="376" step="0.05" value="0" data-al="Time" aria-label="Time"></div>
 <div class="bar"><button id="bTour" data-t="Play the story" aria-pressed="false">Play the story</button><button id="bPlay">Pause</button><button id="bRot" data-t="Rotate" aria-pressed="false">Rotate</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button><button id="bTop" data-t="Top view">Top view</button></div>
@@ -129,6 +156,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/air.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/tour.js"></script>
+<script src="js/explore-data.js"></script>
+<script src="js/explore-ground.js"></script>
+<script src="js/explore.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
