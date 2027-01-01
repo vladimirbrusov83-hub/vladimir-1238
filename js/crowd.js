@@ -13,8 +13,8 @@ const ringRect = (x0, z0, x1, z1, R) => { const o = []; [[x1 - R, z0 + R, -PI / 
 const SHIELDS2 = [];    // more wooden shields: {x, z, yaw}
 const LADDERS2 = [];
 const NORTH = {x:1.6, z:-97}, SOUTH = {x:136, z:126};   // what the two side attacks are aimed at
-[-114, -107, -91.5, -85, -79].forEach(z => SHIELDS2.push({x:-37.5, z, yaw:0}));
-[106, 113.5, 121, 146, 153.5].forEach(x => SHIELDS2.push({x, z:145, yaw:PI / 2}));
+[-114, -107, -91.5, -85, -79].forEach(z => SHIELDS2.push({x:-37.5, z, yaw:0, T:12}));
+[106, 113.5, 121, 146, 153.5].forEach(x => SHIELDS2.push({x, z:145, yaw:PI / 2, T:12})); SHIELDS2.forEach((m, i) => { m.t0 = S3 + 26 + (i * 3 % 5) * 1.5; });
 LADDERS2.push({x:-47, z:-99.5, a:.04}, {x:-47, z:-103, a:-.05}, {x:133, z:149.5, a:PI / 2 + .04}, {x:137.5, z:149.5, a:PI / 2 - .04});
 
 const offStage1 = (t, o) => offStage(o);
@@ -81,7 +81,7 @@ function crowdGroups(){
     CAMP.lines.forEach((l, k) => { for (let i = 0; i < 14; i++) { const x = l.x0 + 2.2 + i * 3.3 + r.r(-.3, .3), up = i % 2, z = l.z + (up ? 2.1 : -2.1), yaw = (up ? N : S) + r.r(-.12, .12), clip = r() < .5 ? 'h_graze' : 'h_stand', ph = r(), y = snowY(x, z), sp = r.r(.08, .14); T.add(r() < .4 ? 'saddled' : 'pony', (t, o) => { o.x = x; o.y = y; o.z = z; o.yaw = yaw; o.clip = clip; o.ph = t * sp + ph; }, {horse:true});
         if ((i + k) % 5 === 0) { const gx = x + 1.62; T.still('camper', gx, z, W, 'groom'); } } }); });
   const side = at => [act(S5 - 1.2, S6 + 22, at)], along = (R, s0, lat, k) => { const w = t0 => t => { const d = s0 + (t - t0) * 1.6, p = R.at(d, lat, 1.2); p.gait = 'walk'; p.s = d; return p; }; return [[24, 44.6, w(20)], ...suzdal(k), [S5 - 1, S6 + 24, w(S5)]]; };   // they ride round the city on the first day, to Suzdal, then to the side attacks
-  const party = (T, g, list) => list.forEach(m => { const c = Math.cos(m.yaw), s = Math.sin(m.yaw); for (const q of [-.72, .72]) { const x = m.x - 1.6 * c + q * s, z = m.z + 1.6 * s + q * c; T.archer('bowman', x, snowY(x, z), z, g.x + (m.yaw ? (m.x - g.x) * .8 : 0), g.z + (m.yaw ? 0 : (m.z - g.z) * .8), m.yaw ? -15.5 : 9.5); } });
+  const party = (T, g, list) => list.forEach(m => { const c = Math.cos(m.yaw), s = Math.sin(m.yaw); for (const q of [-.72, .72]) { const x = m.x - 1.6 * c + q * s, z = m.z + 1.6 * s + q * c; T.archer('bowman', x, snowY(x, z), z, g.x + (m.yaw ? (m.x - g.x) * .8 : 0), g.z + (m.yaw ? 0 : (m.z - g.z) * .8), m.yaw ? -15.5 : 9.5).builds = {m, front:q > 0}; } });
   group('north', 314, [-52, 0, -98, 30], (L, r) => { const T = tools(L, r, 'att'); T.win = [[S5 + 3, S6 + 12]]; T.days = side; party(T, NORTH, SHIELDS2.slice(0, 5)); LADDERS2.slice(0, 2).forEach(T.team); { const n0 = L.length; T.block('lancer', -55, -101, E, 7, 4, 2.1, 2.3, ['spear', 'spear', 'guard']); const men = L.slice(n0); men.sort((a, b) => { const p = {}, q = {}; a.base(S5, p); b.base(S5, q); return q.x - p.x; }); const H = []; for (let i = 0; i < 14; i++) H.push([-20 + Math.floor(i / 4) * 5.2 + (i % 2) * 1.1, -103.4 + (i % 4) * 1.75, W]);   // in depth along the causeway, not in one heap before the gate
  sideFight(GATE_N, T, H, men, (q, i) => [[-41, -100.8 + (i % 4 - 1.5) * 1.1, 1.6], [-26, -100.9 + (i % 4 - 1.5) * 1.8, 1.5], [-2 - (i % 7) * 2.6, -100.9 + (i % 4 - 1.5) * 1.8, .8]]); T.days = side; } T.still('chief', -52, -112, E, 'point'); T.still('standard', -53.6, -114, E, 'spear'); });
   group('lybed', 315, [10, -17, -190, 195], (L, r) => { const T = tools(L, r, 'att'), R = trail(LYBED.line.filter(p => p[0] > -175 && p[0] < 150));                             // riders come down the frozen Lybed
@@ -97,7 +97,8 @@ function crowdGroups(){
 }
 // the captors and the prince ride up, stop out of bowshot while arrows fly, then come close to the gate
 const parley = (z, back) => t => { const a = Math.min(26, 3 * t), b = clamp((t - 20.5) * 3, 0, 40), s = a + b, go = a < 26 || b > 0 && b < 40; return {x:-124 + s - back, z, yaw:PI / 2, gait:go ? 'trot' : 'stand', s:go ? s : undefined}; };
-function buildSideProps(scene){ const r = rng(1239); staging(scene, 'bivouac', ramp(S2 + 3, S2 + 38), kit => BIVOUAC.forEach(f => { ORD = (f.t - S2 - 3) / 35; const y = snowY(f.x, f.z); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; kit.beam(0x3a2a20, [f.x + Math.cos(a) * .75, y + .08, f.z + Math.sin(a) * .75], [f.x, y + .5, f.z], .08); } }), null, true); staging(scene, 'side-attacks', ramp(S4 + 6, S4 + 26), kit => { SHIELDS2.forEach((m, i) => { ORD = .05 + i * .07; mantlet(kit, m.x, m.z, m.yaw, r); }); LADDERS2.forEach((l, i) => { ORD = .8 + i * .05; ladder(kit, l); }); }, null, true); }
+function buildSideProps(scene){ const r = rng(1239); staging(scene, 'bivouac', ramp(S2 + 3, S2 + 38), kit => BIVOUAC.forEach(f => { ORD = (f.t - S2 - 3) / 35; const y = snowY(f.x, f.z); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; kit.beam(0x3a2a20, [f.x + Math.cos(a) * .75, y + .08, f.z + Math.sin(a) * .75], [f.x, y + .5, f.z], .08); } }), null, true); staging(scene, 'side-attacks', ramp(S4 + 6, S4 + 26), kit => { LADDERS2.forEach((l, i) => { ORD = .8 + i * .05; ladder(kit, l); }); }, null, true);
+  staging(scene, 'side-shields', ramp(...SHIELD_ON), kit => SHIELDS2.forEach(m => mantlet(kit, m.x, m.z, m.yaw, r, m)), null, true); }
 
 // phones: none of the extra army of the first day, fewer riders on the frozen rivers and in the reserve, fewer walkers in the middle town. Nobody with a part in the story is left out
 function lighter(groups){ groups.forEach(g => { let n = 0; if (g.name === 'host') g.list = []; else if (['lybed', 'klyazma', 'horsemen'].includes(g.name)) { const keep = []; for (let i = 0; i < g.list.length; i++) { const f = g.list[i], q = g.list[i + 1]; if (f.horse && q && q.rider) { if (n++ % 3 !== 1) keep.push(f, q); i++; } else if (f.kind === 'pony' ? n++ % 3 !== 1 : true) keep.push(f); } g.list = keep; }
