@@ -92,11 +92,11 @@ def bumps(seed, k=5):                                                    # soft 
 # ---------- a length of the log wall, 5.55 m. x out of the city is minus, heights are true heights, z runs along the wall ----------
 BASE, FLOOR, PARA, EAVE, RIDGE, OUT, INN, LEN = 8.7, 11.6, 12.8, 14.15, 15.25, -1.5, 1.35, 5.55
 def bay(name, seed, L=LEN, roof=True, hole=False, low=False):
-    begin(name, seed, low); y, n = BASE, 0; h = L / 2
+    begin(name, seed, low); y, n = BASE, 0; h = L / 2; tone = random.Random(seed + 500); tones = [tone.choice(WOODS) for _ in range(99)]; roofs = [tone.choice(WOODS) for _ in range(99)]     # the near and the far shape take the same tints
     while y < PARA - .1:
         t = .012 if n % 2 else -.012
-        if not (hole and y > 9.9): log((OUT + rnd.uniform(-.025, .025), y, -h - .13), (OUT + rnd.uniform(-.025, .025), y, h + .13), .188 + t, .188 - t)
-        if y < FLOOR - .2 and not low: log((INN, y, -h - .1), (INN, y, h + .1), .185, n=6, seg=1)
+        if not (hole and y > 9.9): log((OUT + rnd.uniform(-.025, .025), y, -h - .13), (OUT + rnd.uniform(-.025, .025), y, h + .13), .188 + t, .188 - t, col=tones[n])
+        if y < FLOOR - .2 and not low: log((INN, y, -h - .1), (INN, y, h + .1), .185, n=6, seg=1, col=tones[n + 30])
         if n % 2 and y < FLOOR:
             for e in (-h, h - .2):       # logs laid across tie the two faces together. Their ends stick out, cut with an axe
                 log((OUT - .43 - rnd.uniform(0, .16), y + .172, e + .1), (1.72, y + .172, e + .1), .178, .17, seg=1, col=rnd.choice(WOODS))
@@ -105,7 +105,7 @@ def bay(name, seed, L=LEN, roof=True, hole=False, low=False):
     else:
         for i in range(8): x = OUT + .22 + i * .385; board((x, FLOOR - .035 + rnd.uniform(-.012, .012), -h), (x, FLOOR - .035, h), .36, .08)
     for e in (-h + .12, 0, h - .12):
-        beam((OUT, PARA - .32, e), (OUT, EAVE + .04, e), .19, .17); beam((INN, FLOOR - .1, e), (INN, EAVE + .04, e), .19, .17)
+        beam((OUT, FLOOR - .1 if hole else PARA - .32, e), (OUT, EAVE + .04, e), .19, .17); beam((INN, FLOOR - .1, e), (INN, EAVE + .04, e), .19, .17)
         if not hole and not low: beam((OUT + .02, EAVE - .5, e), (OUT + .02, EAVE - .03, e + (.42 if e <= 0 else -.42)), .1, .09); beam((INN, EAVE - .55, e), (INN, EAVE - .03, e + (.46 if e <= 0 else -.46)), .1, .09)
     if not hole: log((INN, FLOOR + .95, -h), (INN, FLOOR + .95, h), .065, n=6, seg=1)
     for x in (OUT, INN): log((x, EAVE, -h - .1), (x, EAVE, h + .1), .125, n=7)
@@ -234,7 +234,7 @@ begin('shieldWheel', 57); wheel((0, 0, 0), .37, .1, 0, True, .4)
 
 # ---------- ladders, 8.4 m, lying along x ----------
 begin('ladder', 61)
-for s in (-1, 1): log((-4.2, 0, s * .29), (4.2, 0, s * .26), .068, .052, 8, 5, PALE[0], .02)
+for s in (-1, 1): log((-4.2, 0, s * .29), (4.2, 0, s * .26), .068, .052, 7, 3, PALE[0], .02)
 for i in range(17):
     x = -3.9 + i * .49; log((x, .01, -.37), (x + rnd.uniform(-.03, .03), .01, .36), .037, .034, 6, 1, rnd.choice(PALE), 0)
     if i % 2 == 0: [lash((x, .005, s * .278), (0, 0, 1), .055, .075, 2, .015, m=7) for s in (-1, 1)]
@@ -254,7 +254,7 @@ def tent(name, seed, R, wall, crown, rc, dw, dh, chief):
     at = lambda u, v, l=0: (lambda i, f: (lambda r, y: (math.sin(u) * (r + l), y + l * 1.1, math.cos(u) * (r + l)))(P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f))(min(4, int(v)), v - min(4, int(v)))
     wl = lambda u, y, l=0: (math.sin(u) * (R * 1.012 + l), y, math.cos(u) * (R * 1.012 + l))
     for y in ((.3, .52, .74) if chief else (.34, .68)):     # ropes round the wall, leaving the doorway free
-        rope([wl(dang + (TAU - 2 * dang) * i / n, wall * y + .012 * math.sin(i * 2.1), .025) for i in range(n + 1)], .034 if chief else .026, 4, None, TIE)
+        rope([wl(dang + (TAU - 2 * dang) * i / n, wall * y + .012 * math.sin(i * 2.1), .025) for i in range(0, n + 1, 1 if chief else 2)], .034 if chief else .026, 4, None, TIE)
     m = 16 if chief else 10
     for i in range(m):                   # ropes over the roof, crossing each other, tied to the ropes of the wall
         a = (i + .5) / m * TAU; d = TAU / m * .8

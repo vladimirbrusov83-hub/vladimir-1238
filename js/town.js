@@ -51,7 +51,7 @@ const lowest = (x, z, a, b, ry) => { let y = 1e9; const c = Math.cos(ry), s = Ma
 // ---------- walls ----------
 function tower(kit, x, z, yaw, o){   // a square log tower. o.gate: the road runs through it along local x
   const s = o.s || 6.4, h = o.h || 9.5, r = rng(Math.round(x * 7 + z * 3) + 900), y = lowest(x, z, s / 2, s / 2, yaw) - .3, st = .44, rad = .235, G = o.gate ? 1.75 : 0, gh = 4.4; TOWERS.push({x, z, r:s * .72}); kit.at = mtx(x, y, z, 0, yaw, 0);
-  if (TIMBER_MADE) { kit.part(G ? 'gate' : 'tower', G ? null : mtx(0, h - 10, 0)); if (G) kit.part(o.open ? 'leavesOpen' : 'leaves'); kit.at = null; return; }   // made 10 m high; a lower one stands deeper in the bank
+  if (TIMBER_MADE) { const tall = mtx(0, 0, 0, 0, 0, 0, 1, h / 10, 1); kit.part(G ? 'gate' : 'tower', G ? tall : mtx(0, h - 10, 0)); if (G) kit.part(o.open ? 'leavesOpen' : 'leaves', tall); kit.at = null; return; }   // made 10 m high; a lower tower stands deeper in the bank, a higher gate is stretched
   for (let i = 0; i * st < h; i++) { const yy = i * st + .2, half = G && yy < gh, c = () => r.pick(LOGS);
     for (const k of [-1, 1]) { kit.log(c(), 0, yy, k * s / 2, s + .7, rad, 0); if (half) for (const q of [-1, 1]) kit.log(c(), k * s / 2, yy + st / 2, q * (s / 4 + G / 2), s / 2 - G + .3, rad, PI / 2); else kit.log(c(), k * s / 2, yy + st / 2, 0, s + .7, rad, PI / 2); }
     if (half) for (const q of [-1, 1]) kit.log(c(), 0, yy, q * G, s, rad, 0); }
