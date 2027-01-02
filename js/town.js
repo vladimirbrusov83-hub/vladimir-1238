@@ -30,7 +30,7 @@ function temple(scene, o){
   return g;
 }
 function buildChurches(scene){
-  const S = SITES, put = (k, x) => { const s = S[k]; s.y = lowest(s.x, s.z, s.w / 2, s.d / 2, s.ry) - .1; BLOCKED.push({x:s.x, z:s.z, r:s.clear}); const g = temple(scene, Object.assign({}, s, x)); if (k === 'dormition') setApart(g); return g; };
+  const S = SITES, put = (k, x) => { const s = S[k]; s.y = lowest(s.x, s.z, s.w / 2, s.d / 2, s.ry) - .1; BLOCKED.push({x:s.x, z:s.z, r:s.clear}); if (k === 'dormition' && CATHEDRAL_MADE) return placeCathedral(scene); const g = temple(scene, Object.assign({}, s, x)); if (k === 'dormition') setApart(g); return g; };
   // Dormition: the church of 1158-60 with its gilded dome, wrapped in 1185-89 by lower aisles with four more domes (31.3 x 37.8 m)
   { const h = 12.4, wide = [-.5, -.29, -.1, .1, .29, .5], long = [-.5, -.3, -.1, .1, .3, .5], c = {w:17.6, d:21.5, h:16.6, cd:[-.5, -.17, .17, .5]}; const R = 2.2, z = 12.1, x = 11.6, y = h + 2.9;
     put('dormition', {h, cw:wide, cd:long, core:c, belt:true, apseW:26, domes:[{x:1.6, y:c.h + 3.5, z:0, R:3.55, H:6.0}].concat([[-x, -z], [-x, z], [x, -z], [x, z]].map(([a, b]) => ({x:a, y, z:b, R, H:4.4, mat:MAT.lead})))}); }

@@ -19,7 +19,7 @@ async function loadGate(){
       if (m.part === 'stone') { put('uv', 6, 2, q => q / 65535 * 8 - 4); put('uv2', 8, 2, q => q / 65535); const a = new Float32Array(n * 3), c = col(10); for (let i = 0; i < n * 3; i++) a[i] = c[i / 3 | 0] / 40000; g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
       g.setIndex(new THREE.BufferAttribute(new (m.wide ? Uint32Array : Uint16Array)(bytes(m.i)), 1));
       const o = new THREE.Mesh(g, mats[m.mat]); o.receiveShadow = true; o.castShadow = m.mat !== 'dark'; o.name = 'gate-' + m.part + '-' + m.mat; return {o, part:m.part}; });
-    GATE_MADE = {top:D.top, meshes};
+    GATE_MADE = {top:D.top, meshes, map, normalMap};
   } catch (e) { console.warn('Blender gate skipped:', e.message); GATE_MADE = null; }
 }
 function placeGate(scene){

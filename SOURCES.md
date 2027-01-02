@@ -77,7 +77,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - Two of the three stone throwers, and which parts of the wall they aim at. The number of machines is not recorded in what we read.
 - The riders on the frozen Lybed and Klyazma, the wooden shields at the side gates, the timber sledges.
 - The people in the streets, the clergy and worshippers outside the Dormition, and all clothing of townspeople.
-- **The way to the cathedral:** who runs there, when, by which streets and doors, and how the crowd stands inside. The cut-away north wall is a device of this model. The altar screen, icons and candles are invented.
+- **The way to the cathedral:** who runs there, when, by which streets and doors, and how the crowd stands inside. The cut-away north wall is a device of this model. The altar screen, icons and candles are invented. So are the wall paintings, which are only hinted at, and the exact places of the pillars and inner arches.
 - **What the besiegers do between the recorded events:** fires for the foot soldiers, riders on the frozen rivers, the column turning back within sight of the city (Suzdal itself is about 30 km away), the captive prince held in the camp, and the cavalry drawn up before the gate at the end.
 - **Numbers:** about 480 people in the city, 600 outside and 200 horses stand in for far larger, uncertain figures.
 - **Distances in the city** are squeezed to about a third, and more in the far east, while buildings keep full size. So the churches look closer together than they were.

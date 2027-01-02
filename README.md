@@ -41,6 +41,8 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 | `js/gate-blender.js` | puts that model into the scene |
 | `blender/engine.py` | makes the stone thrower in Blender and writes `textures/engine-model.js` (and `engine-model-small.js` for phones) |
 | `js/engine-blender.js` | puts it into the scene three times, in building order, with a moving arm and sling (`?engine=old` shows the earlier one) |
+| `blender/cathedral.py` | makes the Dormition Cathedral in Blender, outside and inside, and writes `textures/cathedral-model.js` (and `cathedral-model-small.js` for phones) |
+| `js/cathedral-blender.js` | puts it into the scene so that it can be sliced open (`?cathedral=old` shows the earlier one) |
 | `js/gate.js` | the gate's timber deck, its doors' movement, and the earlier gate, used if the model does not load (or with `?gate=old`) |
 | `js/works.js` | log wall, bridge, houses, trees |
 | `js/figures.js` | people: gym proportions and joints, drawn as instances from a baked pose texture |

@@ -114,5 +114,5 @@ function init(){
   renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; document.body.appendChild(msg); msg.textContent = T('The 3D view stopped. Reload the page to start again.'); }); renderer.domElement.addEventListener('webglcontextrestored', () => { const q = new URLSearchParams(location.search); q.set('t', clock.toFixed(1)); q.set('lang', LANG); location.search = q; }); frame();
   window.__v = {explore, snow, fires, puffs, sound, sets, nameAt, tour:() => tour, bakes:() => bakes, bake, torches, first, groups, action, made, firs, renderer, scene, camera, controls, people, list, look, L, set, draw, VIEWS, level:() => level, clock:() => clock, info:() => renderer.info};
 }
-Promise.all([loadGate(), loadEngine()]).then(init).catch(e => { console.error(e); delete msg.dataset.t; msg.textContent = T('3D view could not start on this device: ') + e.message; });
+const gateLoad = loadGate(); Promise.all([gateLoad, loadEngine(), loadCathedral(gateLoad)]).then(init).catch(e => { console.error(e); delete msg.dataset.t; msg.textContent = T('3D view could not start on this device: ') + e.message; });
 })();
