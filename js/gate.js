@@ -45,6 +45,14 @@ function church(scene, o){
   return domeOn(scene, x + d * .04, top + .2, z, R, o.drumH, o.mat);
 }
 function buildGate(scene, kit){
+  const G = GATE, a = G.pass, r = rng(1164);
+  if (GATE_MADE) placeGate(scene); else oldGate(scene);
+  // the timber fighting deck across the passage: beams in sockets, planks, a breast-high log front
+  for (let i = 0; i < 6; i++) kit.log(r.pick(LOGS), G.x0 + .9 + i * 1.75, G.lower - .28, 0, a * 2 + .6, .2, PI / 2);
+  for (let i = 0; i < 12; i++) kit.put('box', r.pick(LOGS), G.x0 + 4.8, G.lower - .05, -a + .23 + i * .46, 9.4, .1, .43);
+  for (let i = 0; i < 4; i++) kit.log(r.pick(LOGS), G.x0 + .5, G.lower + .16 + i * .3, 0, a * 2 + .1, .165, PI / 2);
+}
+function oldGate(scene){   // drawn from simple shapes; the fallback, and ?gate=old
   const G = GATE, W = G.half * 2, H = 16.3, skin = .85, core = W - skin * 2, a = G.pass, spring = 11.25, r = rng(1164);
   // the passage: ribs and recesses, following the 1:1 rhythm of the surveyed plan
   let x = G.x0; [1.7, 1.3, 1.3, 1.3, 1.3, 3.6, 1.3, 1.3, 1.3, 1.3, 1.8].forEach((t, i) => { const rib = i % 2 === 0;
@@ -70,10 +78,6 @@ function buildGate(scene, kit){
     const add = (mat, x, y, z, w, h, d) => { const q = at(x, z); block(L, mat, q[0], y, q[1], w, h, d); }; add(MAT.copper, G.x0 + 4.05, .05, 1.36, .22, 7.75, 2.66);
     for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) { add(MAT.gold, G.x0 + 3.92, .22 + i * 1.09, .74 + j * 1.24, .08, .93, 1.08); const q = at(G.x0 + 3.88, .74 + j * 1.24); solid(L, new THREE.SphereGeometry(.13, 8, 6), MAT.gold, q[0], .69 + i * 1.09, q[1]); }
     add(MAT.iron, G.x0 + 3.86, 3.6, .16, .1, .5, .12); mergeStatic(L); L.traverse(o => { o.userData.moving = o.isMesh; }); L.position.set(X, 0, hz); scene.add(L); });
-  // the timber fighting deck across the passage: beams in sockets, planks, a breast-high log front
-  for (let i = 0; i < 6; i++) kit.log(r.pick(LOGS), G.x0 + .9 + i * 1.75, G.lower - .28, 0, a * 2 + .6, .2, PI / 2);
-  for (let i = 0; i < 12; i++) kit.put('box', r.pick(LOGS), G.x0 + 4.8, G.lower - .05, -a + .23 + i * .46, 9.4, .1, .43);
-  for (let i = 0; i < 4; i++) kit.log(r.pick(LOGS), G.x0 + .5, G.lower + .16 + i * .3, 0, a * 2 + .1, .165, PI / 2);
   const door = solid(scene, ext(slit(1.15, 2.1), .06), MAT.dark, G.x0 + 7.2, G.lower, a + .38, PI); door.castShadow = false;   // from the stair inside the south wall
   const win = solid(scene, ext(slit(.4, 1.2), .06), MAT.dark, G.x0 - .02, 13.1, 5.1, -PI / 2); win.castShadow = false;       // a small window lighting that stair (likely, not certain)
 }

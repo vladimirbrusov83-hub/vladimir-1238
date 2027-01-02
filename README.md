@@ -37,7 +37,9 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 | `js/crowd.js` | everyone beyond the Golden Gate scene, group by group |
 | `js/town.js` | outer walls and towers, churches, citadel, houses, woods |
 | `js/terrain.js` | `groundY(x, z)`, the one source of ground height; the walnut case |
-| `js/gate.js` | the Golden Gate and its church |
+| `blender/gate.py` | makes the Golden Gate and its church in Blender and writes `textures/gate-model.js` (and `gate-model-small.js` for phones) |
+| `js/gate-blender.js` | puts that model into the scene |
+| `js/gate.js` | the gate's timber deck, its doors' movement, and the earlier gate, used if the model does not load (or with `?gate=old`) |
 | `js/works.js` | log wall, bridge, houses, trees |
 | `js/figures.js` | people: gym proportions and joints, drawn as instances from a baked pose texture |
 | `js/siege.js` | stone thrower, who stands where, arrows, splinters; all worked out from the clock |

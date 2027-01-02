@@ -42,7 +42,7 @@ const PHOTO_GLSL = `
 const WINTER = [];
 function winterMat(o, w){
   const m = new THREE.MeshStandardMaterial(Object.assign({roughness:.9, metalness:0}, o));
-  w = Object.assign({snow:0, ashlar:false, grain:false, ground:false, ice:false, trod:false, rock:false}, w); w.rock = w.rock || w.ashlar; const uses = {snow:w.ground, wood:w.grain, stone:w.rock || w.ground, ice:w.ice}, names = Object.keys(uses).filter(k => uses[k]);
+  w = Object.assign({snow:0, ashlar:false, grain:false, ground:false, ice:false, trod:false, rock:false, weather:false}, w); w.rock = w.rock || w.ashlar; const uses = {snow:w.ground, wood:w.grain, stone:w.rock || w.ground, ice:w.ice}, names = Object.keys(uses).filter(k => uses[k]);
   WINTER.push(m); m.customProgramCacheKey = () => 'winter' + (LITE.on ? 'L' : '') + JSON.stringify(w);
   m.onBeforeCompile = sh => { if (w.trod) sh.uniforms.trodK = TROD; names.forEach(k => { sh.uniforms['ph_' + k] = PHOTOS[k]; });
     sh.vertexShader = 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'attribute float ice; varying float vIce;\n' : '') + (w.trod ? 'attribute float trod; varying float vTrod;\n' : '') + (w.grain ? 'varying vec3 vGr, vAl, vAc;\n' : '') + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
@@ -68,6 +68,8 @@ function winterMat(o, w){
         vec2 f = vec2(fract(cx) * bw, fract(u.y / rh) * rh); vec2 d = min(f, vec2(bw, rh) - f); float aa = max(length(fwidth(u)), .001);
         float joint = 1. - smoothstep(.006, .016 + aa, min(d.x, d.y)); joint *= clamp(.045 / aa, 0., 1.);
         float tint = h21(vec2(r * 1.7, c * 3.1)); diffuseColor.rgb *= mix(vec3(.84, .82, .79), vec3(1.05, 1.03, .98), tint) * (1. - .34 * joint);
+        diffuseColor.rgb *= .86 + .22 * vn(u * vec2(.35, .16)); diffuseColor.rgb *= mix(vec3(.80, .79, .78), vec3(1.), smoothstep(-.5, 3.5, vWP.y + 2. * vn(u * .8))); }` : ''}
+      ${w.weather ? `{ vec3 a = abs(wn); vec2 u = a.y > .75 ? vWP.xz : (a.x > a.z ? vWP.zy : vWP.xy);   // streaks and a darker foot, as on the drawn stone
         diffuseColor.rgb *= .86 + .22 * vn(u * vec2(.35, .16)); diffuseColor.rgb *= mix(vec3(.80, .79, .78), vec3(1.), smoothstep(-.5, 3.5, vWP.y + 2. * vn(u * .8))); }` : ''}
       ${w.rock ? `{ vec3 a = abs(wn); int f = a.y > .75 ? 0 : (a.x > a.z ? 1 : 2); vec2 u = f == 0 ? vWP.xz : (f == 1 ? vWP.zy : vWP.xy); vec3 p = ph(ph_stone, u * .37), b = ph(ph_stone, u.yx * .083 + .4);
         diffuseColor.rgb *= mix(1., p.z, .5) * mix(1., b.z, .4); vec2 l = p.xy * .8 + b.yx * .35; dn = f == 0 ? vec3(l.x, 0., l.y) : (f == 1 ? vec3(0., l.y, l.x) : vec3(l.x, l.y, 0.)); }` : ''}
