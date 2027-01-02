@@ -59,7 +59,8 @@ function winterMat(o, w){
       vWP = (modelMatrix * wp_).xyz;`);
     sh.fragmentShader = (LITE.on ? '#define LITE\n' : '') + 'varying vec3 vWP; varying vec3 vLP; varying float vSeed;\n' + (w.ice ? 'varying float vIce;\n' : '') + (w.trod ? 'varying float vTrod; uniform float trodK;\n' : '') + (w.grain ? 'varying vec3 vGr, vAl, vAc;\n' : '') + names.map(k => `uniform sampler2D ph_${k};\n`).join('') + NOISE_GLSL + PHOTO_GLSL + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec3 wn = inverseTransformDirection(normal, viewMatrix), dn = vec3(0.);   // dn: lean of the surface taken from the photos, added last so snow still settles by the real shape
-      ${w.grain ? `{ float k = smoothstep(150., 450., length(vViewPosition)) * .85; normal = normalize((viewMatrix * vec4(mix(wn, vec3(wn.x, .1, wn.z) + 1e-4, k), 0.)).xyz); }   // far away, a stack of round logs shades like a flat wall instead of flickering
+      ${w.grain || w.calm ? `{ float k = smoothstep(150., 450., length(vViewPosition)) * .85; normal = normalize((viewMatrix * vec4(mix(wn, vec3(wn.x, .1, wn.z) + 1e-4, k), 0.)).xyz); }` : ''}   // far away, a stack of round logs shades like a flat wall instead of flickering
+      ${w.grain ? `
         { float g = vn(vec2(vLP.x * 1.1 + vSeed * 60., (vLP.y * 5. + vLP.z * 7.) * 1.6)) ; diffuseColor.rgb *= .74 + .5 * g;
         bool end = abs(dot(wn, vAl)) > .8; vec2 uv = end ? vGr.yz * 1.3 : vec2((vGr.y + vGr.z) * 1.5, vGr.x * .6); vec3 p = ph(ph_wood, uv + vec2(vSeed * 37., vSeed * 91.));
         diffuseColor.rgb *= mix(1., p.z, .95); if (!end) { vec3 ac = normalize(vAc - wn * dot(vAc, wn) + 1e-4); dn = (ac * p.x + vAl * p.y) * 1.1; } }` : ''}
@@ -142,17 +143,18 @@ class Bucket {   // many copies of one shape, one draw call
     im.frustumCulled = false; im.castShadow = this.o.cast !== false; im.receiveShadow = true; im.name = name || ''; scene.add(im); this.mesh = im; return im; }
 }
 const FARLOGS = [];   // log piles that switch to the simple shape when far from the camera
-function logDetail(eye, scale){ for (const o of FARLOGS) { const s = o.near.boundingSphere, far = !!eye && eye.distanceTo(s.center) - s.radius > 120 * scale; if (far !== o.far) { o.far = far; o.im.geometry = far ? o.simple : o.near; } } }
+function logDetail(eye, scale){ for (const o of FARLOGS) { const s = o.near.boundingSphere, far = !!eye && eye.distanceTo(s.center) - s.radius > (o.at || 120) * scale; if (far !== o.far) { o.far = far; o.im.geometry = far ? o.simple : o.near; } } }
 class Kit {   // logs, planks, snow caps and cones for everything wooden in the model
   constructor(lo){ this.lo = lo; this.b = {log:new Bucket(lo ? SHAPE.logLo : SHAPE.log, MAT.wood), box:new Bucket(SHAPE.box, MAT.wood), snow:new Bucket(lo ? SHAPE.snowLo : SHAPE.snowcap, MAT.snow), pyr:new Bucket(SHAPE.pyr, MAT.wood), cone:new Bucket(SHAPE.cone, MAT.wood),
-    dry:new Bucket(SHAPE.box, MAT.woodDry), stick:new Bucket(SHAPE.log, MAT.woodDry), black:new Bucket(SHAPE.box, MAT.dark, {cast:false})}; this.at = null; }
+    dry:new Bucket(SHAPE.box, MAT.woodDry), stick:new Bucket(SHAPE.log, MAT.woodDry), black:new Bucket(SHAPE.box, MAT.dark, {cast:false})}; this.at = null; this.parts = []; }
   put(kind, c, x, y, z, sx, sy, sz, rx, ry, rz){ const m = mtx(x, y, z, rx, ry, rz, sx, sy, sz); if (this.at) m.premultiply(this.at); return this.b[kind].add(m, c); }
   log(c, x, y, z, len, r, ry, rz){ return this.put('log', c, x, y, z, len, r, r, 0, ry, rz); }
   post(c, x, y, z, h, r){ return this.put('log', c, x, y + h / 2, z, h, r, r, 0, 0, PI / 2); }   // stands on y
   beam(c, a, b, r, kind){ const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(); d.divideScalar(L);
     const m = new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d), new THREE.Vector3(L, r, r));
     if (this.at) m.premultiply(this.at); return this.b[kind || 'log'].add(m, c); }
-  build(scene, name){ for (const k in this.b) { const all = this.b[k]; if (!all.m.length) continue; const cells = new Map();   // cut into squares of the map, each its own copy, so whatever is out of view (or out of the sun's sharp shadow) is skipped
+  part(name, m, c){ m = m ? m.clone() : new THREE.Matrix4(); if (this.at) m.premultiply(this.at); this.parts.push({name, m, c:c === undefined ? 0xffffff : c, ord:typeof ORD === 'undefined' ? 0 : ORD}); }   // a piece made in Blender, at its real size
+  build(scene, name){ if (this.parts.length) buildParts(scene, this.parts, name || ''); for (const k in this.b) { const all = this.b[k]; if (!all.m.length) continue; const cells = new Map();   // cut into squares of the map, each its own copy, so whatever is out of view (or out of the sun's sharp shadow) is skipped
       if (all.m.length < 700) cells.set('', all); else all.m.forEach((m, i) => { const q = Math.floor(m.elements[12] / 170) + '|' + Math.floor(m.elements[14] / 170); let b = cells.get(q); if (!b) cells.set(q, b = new Bucket(all.geo, all.mat, all.o)); b.m.push(m); b.c.push(all.c[i]); b.ord.push(all.ord[i]); });
       cells.forEach(b => { b.geo = all.geo.clone(); const box = new THREE.Box3(), v = new THREE.Vector3(); b.m.forEach(m => box.expandByPoint(v.setFromMatrixPosition(m))); b.geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); b.geo.boundingSphere.radius += 9;
         const im = b.build(scene, 'kit-' + (name || '') + k); im.frustumCulled = true; if (k === 'log') { const simple = SHAPE.logFar.clone(); simple.boundingSphere = b.geo.boundingSphere; FARLOGS.push({im, near:b.geo, simple, far:false}); } }); } }

@@ -73,6 +73,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - **Shelters.** We follow the note in [P] and show "lesy" as wooden shelters.
 - **The camp.** Rubruck describes Batu's home camp 15 years later, not a war camp in winter. Whether felt tents of this kind stood at Vladimir, how many, and where, is our guess. The chronicle says only that they camped by the Golden Gate.
 - **Batu at Vladimir**, his tent, its size and the horse-hair standards: the brief asks for them; the design is ours.
+- **The Blender woodwork and tents:** how the logs are notched, the board roofs and platforms of the towers, door straps, rope lashings, and the patterns sewn on Batu's tent, the door curtains and the chest carts are ours. Rubruck says only that the felt was decorated and the chests stood on carts; the exact patterns and colours are not recorded.
 - **Horses.** No measurement of a 13th-century Mongol horse was found. We use about 1.33 m at the shoulder, inside the range of the modern breed (1.22 to 1.42 m, search summaries only), drawn at the same slight oversize as the people.
 - Two of the three stone throwers, and which parts of the wall they aim at. The number of machines is not recorded in what we read.
 - The riders on the frozen Lybed and Klyazma, the wooden shields at the side gates, the timber sledges.

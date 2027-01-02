@@ -19,7 +19,7 @@ async function loadEngine(){
       put('position', 0, 3, (q, k) => m.lo[k] + q / 65535 * m.size[k]); put('normal', 3, 3, q => (q > 32767 ? q - 65536 : q) / 32767); put('uv', 6, 2, (q, k) => m.uvlo[k] + q / 65535 * m.uvsize[k]); put('uv2', 8, 2, q => q / 65535); put('color', 10, 3, q => q / 40000);
       g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(m.i)), 1)); made[m.part].push({geo:g, mat:(m.part === 'beam' || m.part === 'pouch' ? bare : mats)[m.mat], steps:m.steps, name:'engine-' + m.part + '-' + m.mat}); });
     for (const k in made) if (!made[k].length) throw new Error('no ' + k);
-    made.stone = paint(made.boulder[0].geo.clone(), () => 1); ENGINE_MADE = made;
+    made.stone = paint(made.boulder[0].geo.clone(), () => 1); made.map = map; made.normalMap = normalMap; ENGINE_MADE = made;
   } catch (e) { console.warn('Blender stone thrower skipped:', e.message); ENGINE_MADE = null; }
 }
 function placeEngineModel(scene, E, n, prog){   // the frame goes up from the ground like the drawn one: its triangles are stored in building order, and a stage shows the first so many of them

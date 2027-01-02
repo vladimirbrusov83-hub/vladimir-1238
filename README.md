@@ -43,6 +43,8 @@ Handy address endings: `?plain` turns the film look off, `?view=gate` (also `her
 | `js/engine-blender.js` | puts it into the scene three times, in building order, with a moving arm and sling (`?engine=old` shows the earlier one) |
 | `blender/cathedral.py` | makes the Dormition Cathedral in Blender, outside and inside, and writes `textures/cathedral-model.js` (and `cathedral-model-small.js` for phones) |
 | `js/cathedral-blender.js` | puts it into the scene so that it can be sliced open (`?cathedral=old` shows the earlier one) |
+| `blender/timber.py` | makes the log wall, towers, bridge, wheeled shields, ladders, tents, carts and horse-hair standards in Blender, and writes `textures/timber-model.js` |
+| `js/timber-blender.js` | unpacks those pieces; `kit.part()` in `js/core.js` places them (`?timber=old` shows the earlier ones). It borrows the stone thrower's wood picture |
 | `js/gate.js` | the gate's timber deck, its doors' movement, and the earlier gate, used if the model does not load (or with `?gate=old`) |
 | `js/works.js` | log wall, bridge, houses, trees |
 | `js/figures.js` | people: gym proportions and joints, drawn as instances from a baked pose texture |

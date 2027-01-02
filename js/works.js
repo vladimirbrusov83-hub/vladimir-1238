@@ -11,24 +11,24 @@ function buildWall(kit, scene){
   for (const side of [-1, 1]) for (let i = 0; i < 11; i++) {
     const z0 = side * (GATE.half + .15 + i * L), z1 = z0 + side * L, zc = (z0 + z1) / 2; if (Math.abs(z1) > 68.5) continue;
     const len = Math.min(Math.abs(z1), 66) - Math.abs(z0), zm = z0 + side * len / 2, X = wallX(zm), yaw = wallYaw(zm), target = side > 0 && Math.abs(zc - BREACH_Z) < L * .8;
-    kit.at = mtx(X, 0, zm, 0, yaw, 0); const at = kit.at.clone(), along = PI / 2;
+    const old = TIMBER_MADE ? new Kit() : kit; old.at = mtx(X, 0, zm, 0, yaw, 0); const at = old.at.clone(), along = PI / 2;
     const rad = .185, step = .345, dy = r.r(-.06, .06);
     let n = 0; for (let y = WALL.base; y < WALL.parapet - .1; y += step, n++) { const c = r.pick(LOGS), jx = r.r(-.03, .03);
       if (target && y > 9.9) { LOOSE.push({at, x:WALL.out + jx, y:y + dy, len:len + .25, r:rad, c, z:zm, k:r()}); }
-      else kit.log(c, WALL.out + jx, y + dy, 0, len + .25, rad, along);
-      if (y < WALL.floor - .2) kit.log(r.pick(LOGS), WALL.inn + jx, y + dy, 0, len + .25, rad, along);
-      if (n % 2 && y < WALL.floor) for (const e of [-len / 2 + .1, len / 2 - .1]) kit.log(r.pick(LOGS), -.08, y + dy + .17, e, 3.5, rad * .95, 0); }   // cross-logs tie the two faces into a crib
-    kit.put('box', 0x6b523a, -.05, WALL.floor - .05, 0, 2.9, .12, len);                                    // walkway floor
-    for (const e of [-len / 2 + .12, 0, len / 2 - .12]) { kit.post(r.pick(LOGS), WALL.out, WALL.parapet - .2, e, WALL.eave - WALL.parapet + .35, .1); kit.post(r.pick(LOGS), WALL.inn, WALL.floor, e, WALL.eave - WALL.floor + .1, .1); }
-    if (!target) kit.log(0x5a4531, WALL.inn, WALL.floor + .95, 0, len, .07, along);                                    // hand rail on the town side
+      else old.log(c, WALL.out + jx, y + dy, 0, len + .25, rad, along);
+      if (y < WALL.floor - .2) old.log(r.pick(LOGS), WALL.inn + jx, y + dy, 0, len + .25, rad, along);
+      if (n % 2 && y < WALL.floor) for (const e of [-len / 2 + .1, len / 2 - .1]) old.log(r.pick(LOGS), -.08, y + dy + .17, e, 3.5, rad * .95, 0); }   // cross-logs tie the two faces into a crib
+    old.put('box', 0x6b523a, -.05, WALL.floor - .05, 0, 2.9, .12, len);                                    // walkway floor
+    for (const e of [-len / 2 + .12, 0, len / 2 - .12]) { old.post(r.pick(LOGS), WALL.out, WALL.parapet - .2, e, WALL.eave - WALL.parapet + .35, .1); old.post(r.pick(LOGS), WALL.inn, WALL.floor, e, WALL.eave - WALL.floor + .1, .1); }
+    if (!target) old.log(0x5a4531, WALL.inn, WALL.floor + .95, 0, len, .07, along);                                    // hand rail on the town side
     const open = i % 4 === 2 && !target;                                                                  // some bays stand unroofed, so you can see who is up there
-    kit.log(0x5a4531, WALL.out, WALL.eave, 0, len + .2, .12, along); kit.log(0x5a4531, WALL.inn, WALL.eave, 0, len + .2, .12, along);
+    old.log(0x5a4531, WALL.out, WALL.eave, 0, len + .2, .12, along); old.log(0x5a4531, WALL.inn, WALL.eave, 0, len + .2, .12, along);
     if (!open) { const half = (WALL.inn - WALL.out) / 2 + .55, mid = (WALL.inn + WALL.out) / 2, rise = WALL.ridge - WALL.eave, sl = Math.hypot(half, rise), an = Math.atan2(rise, half);
       for (const s of [-1, 1]) { const px = mid + s * half / 2, py = WALL.eave + rise / 2 + .02;
-        const nb = 9; for (let b = 0; b < nb; b++) kit.put('box', r.pick(LOGS), px + s * r.r(0, .1), py, -len / 2 + (b + .5) * len / nb, sl + .1, .09, len / nb - .03, 0, 0, -s * an);
-        kit.put('snow', 0xffffff, px, py + .22, r.r(-.05, .05), sl * r.r(.9, 1), .36, len * r.r(.95, 1.02), 0, 0, -s * an); }
-      kit.log(0x5a4531, mid, WALL.ridge + .06, 0, len + .1, .1, along); }
-    kit.at = null;
+        const nb = 9; for (let b = 0; b < nb; b++) old.put('box', r.pick(LOGS), px + s * r.r(0, .1), py, -len / 2 + (b + .5) * len / nb, sl + .1, .09, len / nb - .03, 0, 0, -s * an);
+        old.put('snow', 0xffffff, px, py + .22, r.r(-.05, .05), sl * r.r(.9, 1), .36, len * r.r(.95, 1.02), 0, 0, -s * an); }
+      old.log(0x5a4531, mid, WALL.ridge + .06, 0, len + .1, .1, along); }
+    old.at = null; if (TIMBER_MADE) { kit.at = at; kit.part(target ? 'bayHole' : i === 10 ? 'bayEnd' : open ? 'bayOpen' : ['bayA', 'bayB', 'bayC'][i % 3]); kit.at = null; }   // the drawn one is still worked out, unseen, because the loose logs come from it
   }
   // steps up the inner bank and ladders to the walkway
   for (const z of [-17, 17.5, 47, -45]) { const X = wallX(z); for (let i = 0; i < 24; i++) { const x = X + 12.2 - i * .42, y = Math.max(groundY(x, z), .2 + i * .378); kit.put('box', LOGS[i % 7], x, y + .02, z, .42, .2, 1.7); }
@@ -36,6 +36,7 @@ function buildWall(kit, scene){
     for (let i = 0; i < 8; i++) kit.log(0x84684a, X + 3.0 - i * .19, 9.3 + i * .42, z, .9, .05, PI / 2); }
 }
 function buildBridge(kit){
+  if (TIMBER_MADE) { kit.part('bridge'); return; }
   const r = rng(77), {x0, x1, half} = BRIDGE, y = BRIDGE.y;
   for (let x = x0 + .2; x < x1; x += .36) kit.log(r.pick(LOGS), x, y - .17 + r.r(-.02, .02), r.r(-.08, .08), half * 2 + .6, .17, PI / 2);
   for (const z of [-half + .5, 0, half - .5]) kit.beam(0x57432f, [x0, y - .5, z], [x1, y - .5, z], .2);
