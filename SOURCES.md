@@ -65,7 +65,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - **Reasons in the captions.** The events follow the chronicle; short reasons such as "nobody can leave" or "to keep the defenders down" are our plain reading.
 - **The fence of the last night.** The chronicle says it went round the whole city. Its line, height and openings are ours; it is left open at the road and in front of the crossing so that Sunday's attack can pass.
 - **The ranks on the first day**, how many rode to Suzdal, and their road north. The captives brought back from Suzdal are not shown.
-- **The crossing itself:** four lanes, four ladders, how long it took. The wall opens where the stones hit.
+- **The crossing itself:** four lanes, four ladders, how long it took. The wall opens where the stones hit. Who carried the ladders and the wood, and the ladder that is pushed off the wall, are ours too: no source describes them.
 - **The cathedral fire:** how high the flames rise, and fire on the roof. The chronicle gives only the timber around and inside. The way the warriors take through the Trade Gate, how many they are, the stacks of timber lying in the yard, the spears left standing in the snow and the torches are ours.
 - **The last defenders** leaving the middle town by the street to the Ivan Gate, and the watchmen shot on the wall.
 - **Which houses burn**, and the smoke beyond the middle wall.

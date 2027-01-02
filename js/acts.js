@@ -3,7 +3,6 @@
 // ---------- the filled ditch and the crossing ----------
 const LANES = [30.9, 33.6, 36.4, 39.2];                              // four files go over, between the posts of the walkway
 const UPL0 = -5.2, UPL1 = -1.75, DNL1 = 1.55, DNL0 = 4.6;            // ladders, measured from the line of the wall
-const filled = t => t < S4 + 14 ? 0 : t < S5 ? .2 * (t - S4 - 14) / (S5 - S4 - 14) : .2 + .8 * (t - S5) / 26;
 function pileY(x, z){ const c = ditchX(z), a = c - 12.5, u = (x - a) / 25, g = groundY(x, z); if (u <= 0 || u >= 1) return g; const k = 1 - sstep(6.2, 9.8, Math.abs(z - BREACH_Z)); return Math.max(g, lerp(g, lerp(groundY(a, z), groundY(a + 25, z), u) - 1.1 * Math.sin(PI * u), k)); }
 const bankY = (s, z) => snowY(wallX(z) + s, z);
 class Route {   // a way walked by many, one after another: ask where someone is, w seconds after setting out

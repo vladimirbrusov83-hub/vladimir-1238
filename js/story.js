@@ -29,7 +29,7 @@ const BEATS = [
   [S4 + 16, 'Torches burn along the fence until morning', 'The attack will come after the morning service.'],
   [S5, 'Sunday: after the morning service the attack begins', 'The stone throwers aim at the timber, beside the stone gate.'],
   [S5 + 11.5, 'The log wall gives way', 'Arrows fly at the walkway to keep the defenders down.'],
-  [S5 + 21.5, 'Brushwood and timber fill the ditch', 'The chronicle calls it “primet”. It becomes the way across.'],
+  [S5 + 18.5, 'Brushwood and timber fill the ditch', 'The chronicle calls it “primet”. It becomes the way across.'],
   [S5 + 30, 'They cross beside the gate, by the Church of the Saviour', 'The Golden Gate itself is not broken open.'],
   [S5 + 41, 'The defenders step into the gap', 'On top of the wall they fight hand to hand.'],
   [S5 + 53, 'Others attack from the Lybed and the Klyazma', 'At the Orinin Gate and the Volga Gate the defenders stand their ground.'],
