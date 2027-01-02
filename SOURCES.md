@@ -87,7 +87,7 @@ Covers all six scenes. Figures are representative: the real numbers are not know
 - The Orinin, Copper and Ivan gates as wooden towers, the corner towers, and the ditch on the east side of the middle town.
 - The Princess's Convent church was brick; we show it plastered white.
 - All houses, side streets, the halls of the prince and the bishop, and the wooden churches: positions and shapes invented.
-- **The stone thrower is the rope-pulled type.** We found no direct evidence for which type was used here. General histories date the first certain counterweight machines in Chinese records to about 1268. Its size, crew of 16 and firing rate are ours.
+- **The stone thrower is the rope-pulled type.** We found no direct evidence for which type was used here. General histories date the first certain counterweight machines in Chinese records to about 1268. Its size, crew of 16 and firing rate are ours. So are the details of the Blender model: the arm of three poles bound with rope, the lashed joints, the leather pouch, the plank slide and the stakes. They follow how such a machine could be built, not a find or a description of this one.
 - The wall above the rampart: height, log cribs, roofed walkway, and the unroofed bays (left open so the defenders can be seen).
 - The exact shape of the bridge, houses, yards, fences, well and lanes. House positions are invented.
 - Clothing, armour, colours, shields and the standard: general 13th-century types, simplified.
